@@ -1,0 +1,2290 @@
+<!doctype html>
+<html lang="en" data-standalone data-default-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123e33">
+  <meta name="author" content="Jiale Dai">
+  <title>RallyDesk · 排球技术台</title>
+  <style>:root{color-scheme:light;--ink:#192c27;--sub:#64756c;--line:#dae2da;--green:#126751;--mint:#deede3;--clay:#a84e2b;--amber:#df9b5b;--paper:#f4f6f2;--mono:"Bahnschrift","Consolas",monospace;font-family:"Inter","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0;font-size:16px}button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none}button:disabled{opacity:.43;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bb7c25;outline-offset:2px}button:active:not(:disabled){transform:translateY(1px)}h1,h2,h3,p{margin:0}button svg, .ic{width:18px;height:18px;flex:none;vertical-align:middle}i[data-icon]{display:inline-flex;font-style:normal}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line)}.topinner,.wrap{width:min(1660px,100%);margin:auto;padding:0 clamp(14px,2.6vw,48px)}.topinner{display:flex;align-items:center;height:100%;gap:22px}.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}.brand b{font:italic 800 30px/1 "Arial",sans-serif;letter-spacing:-1.9px}.brand b span{color:var(--green)}#brand-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#12644e;transform:rotate(-5deg);color:#f1ffdd}#brand-icon svg{height:30px;width:30px}.brand-sub{font-size:14px;color:var(--sub);padding-left:17px;border-left:1px solid var(--line)}nav{align-self:stretch;display:flex;margin-left:16px;gap:21px}nav button{font-size:14px;color:var(--sub);padding:2px 2px 0;position:relative}nav .nav-active{color:var(--green);font-weight:700}nav .nav-active:after{position:absolute;content:"";height:3px;border-radius:2px;background:var(--green);bottom:0;left:0;right:0}.head-actions,.head-tools{display:flex;align-items:center;gap:16px;margin-left:auto}.saved{color:var(--sub);font-size:13px;display:inline-flex;align-items:center;gap:5px}.saved svg{color:var(--green);width:16px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d0dacf;background:white;font-size:14px;border-radius:7px;font-weight:600;padding:8px 12px;line-height:1.4}.btn:hover,.simple:hover{background:#edf4ec}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn.primary:hover{background:#084f3c}.page-head{display:flex;align-items:center;padding:23px 0 16px}.page-title{display:flex;align-items:center;gap:10px}.section-mark{display:block;width:5px;height:23px;background:var(--green);border-radius:3px}.page-title h1{font-size:26px;letter-spacing:-1px}.head-tools{gap:12px}.sample-label{font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:3px 7px}
+.scoreboard{isolation:isolate;position:relative;overflow:hidden;border-radius:14px;background:#143c32;color:#fff;padding:15px clamp(22px,5vw,80px) 22px}.court-art{position:absolute;z-index:-1;inset:0;width:100%;height:100%;pointer-events:none}.board-meta{display:flex;justify-content:center;align-items:center;gap:9px;height:22px}.board-set,.board-status{font-size:12px;letter-spacing:.05em;font-weight:600}.board-set{color:#cfddcc;border-right:1px solid #7b9786;padding-right:11px}.board-status{color:#cdeabb;display:inline-flex;align-items:center;gap:6px}.board-status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#bada9d}.board-line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,55px);max-width:1100px;margin:5px auto 0}.board-team{display:flex;align-items:center;gap:14px;justify-content:flex-end;min-width:0;text-align:right}.board-team.away{flex-direction:row-reverse;text-align:left}.team-word{min-width:0}.team-word strong{display:block;font-size:clamp(17px,1.8vw,30px);font-weight:740;letter-spacing:.025em;overflow-wrap:anywhere}.team-word small{display:block;color:#b8cbbf;font-size:12px;letter-spacing:.14em;margin-top:5px}.crest{width:51px;height:58px;flex:none}.score-numbers{display:flex;gap:15px;align-items:center;justify-content:center}.score-numbers b{font:700 clamp(48px,4.8vw,75px)/1 var(--mono);letter-spacing:-.06em;font-variant-numeric:tabular-nums;min-width:1.1em;text-align:center}.score-numbers span{color:#9fbaa8;font-size:29px;line-height:1;align-self:center}.workspace{display:grid;grid-template-columns:minmax(182px,.74fr) minmax(415px,2.45fr) minmax(235px,.99fr);gap:14px;align-items:start;margin:18px 0 32px}.panel{background:white;border:1px solid var(--line);border-radius:11px;min-width:0;box-shadow:0 2px 4px #163b2504}.panel-heading{display:flex;align-items:center;gap:9px}.panel-heading h2,.stats h2{font-size:19px;font-weight:740;letter-spacing:-.03em}.heading-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:7px;background:#eaf1e9;color:var(--green)}.panel-heading .misc{margin-left:auto}.history{padding:17px 14px}.history select{width:100%;margin-top:16px;padding:8px 25px 8px 10px;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:6px;background-color:#fbfcfa}.trend-head,.list-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;color:var(--sub)}.trend-head{margin:17px 0 6px}.trend{width:100%;height:73px;display:block;background:#f6f8f4;border-radius:5px}.list-head{margin:15px 0 8px;border-top:1px solid var(--line);padding-top:14px}.list-head span{font-weight:400;font-size:12px}.point-list{display:flex;flex-direction:column;gap:3px;max-height:391px;overflow:auto;scrollbar-width:thin}.hist-item{border:1px solid transparent;border-radius:6px;display:grid;grid-template-columns:23px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px;min-height:34px;padding:5px 7px}.hist-item:hover{background:#f4f7f2}.hist-item.sel{background:#e7f1e7;border-color:#c5d9c8}.hist-no{font:600 13px var(--mono);color:#7b8a80}.hist-label{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist-label i,.team-dot{display:inline-block;border-radius:50%;width:7px;height:7px;margin-right:6px;background:var(--green)}.hist-label .away,.team-dot.away{background:var(--amber)}.hist-score{font:700 15px var(--mono);white-space:nowrap}.hist-item.sel .hist-no,.hist-item.sel .hist-label{color:var(--green)}.entry{overflow:hidden}.entry-head{padding:17px 19px 13px;display:flex;align-items:center;justify-content:space-between;gap:6px}.point-num{padding:4px 8px;color:var(--green);background:#e8f2e7;font:650 13px var(--mono);letter-spacing:.06em;border-radius:4px}.team-switch{display:flex;gap:4px;margin:0 18px 14px;padding:4px;border:1px solid #dfe5dc;border-radius:8px;background:#f2f5f0}.team-switch button{font-size:14px;border-radius:5px;flex:1;min-width:0;padding:7px 5px;font-weight:650;color:var(--sub);overflow-wrap:anywhere}.team-switch .active{color:#fff;background:var(--green);box-shadow:0 1px 3px #183a2524}.team-switch .active.away{background:#944e2c}.team-switch .active .team-dot{background:#c4e5b1}.team-switch .active.away .team-dot{background:#ffd2a6}.tech-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fbfcfa;padding:0 14px}.tech-tabs button{padding:12px 2px 10px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--sub);font-size:14px}.tech-tabs .active{color:var(--green);font-weight:700}.tech-tabs .active:after{position:absolute;content:"";height:3px;background:var(--green);left:12%;right:12%;bottom:-1px;border-radius:2px}.tech-tabs svg{width:18px;height:18px}.entry-table-wrap{padding:5px 18px 0;overflow-x:auto}.entry-table{width:100%;border-collapse:collapse;text-align:center;table-layout:fixed}.entry-table th{height:36px;color:var(--sub);font-size:13px;font-weight:550}.entry-table th:first-child,.entry-table td:first-child{width:35%;text-align:left}.entry-table td{height:47px;border-top:1px solid #e8ece6;font-size:14px}.p-name{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}.p-name strong{font-size:14px;max-width:72%}.role{font:650 11px var(--mono);padding:3px 5px;background:#eef1ed;border-radius:4px;color:#637568;white-space:nowrap}.counter{border:1px solid #d8e1d8;border-radius:6px;display:inline-flex;align-items:center;justify-content:space-around;gap:6px;min-width:54px;max-width:94%;height:31px;padding:0 8px;background:#fafcf9;font:600 16px var(--mono)}.counter span{font:500 15px sans-serif;color:#89a18d}.counter:hover{border-color:#73a687;background:#ebf5e9}.counter.filled{background:#dceede;border-color:#b7d8bd;color:#146347}.entry-foot{border-top:1px solid var(--line);background:#fafbf8;padding:12px 17px}.result-line,.entry-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.result-line{font-size:13px;color:var(--sub);margin-bottom:10px;min-height:24px}.simple{color:var(--green);font-size:13px;border-radius:4px;padding:4px 6px}.entry-actions .primary{padding:8px 15px}.undo{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);padding:6px 2px}.entry-foot kbd{font:11px var(--mono);padding:2px 4px;background:#ffffff1c;border:1px solid #ffffff56;border-radius:3px;color:#f2fff0;margin-left:3px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#193e31;color:white;padding:10px 17px;border-radius:7px;box-shadow:0 4px 16px #0002;z-index:20;font-size:14px;pointer-events:none;opacity:0;transition:opacity .15s;max-width:min(90vw,650px)}#toast.on{opacity:1}.rd-dialog{border:1px solid var(--line);color:var(--ink);width:min(435px,92vw);border-radius:13px;padding:22px;box-shadow:0 15px 80px #112e2829}.rd-dialog::backdrop{background:#122b245f}.rd-dialog h2{font-size:21px}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dialog-head button{font-size:24px}.rd-dialog p{font-size:14px;color:var(--sub);line-height:1.65;margin:9px 0}.dialog-options{display:grid;gap:9px;margin-top:14px}.dialog-options .btn{justify-content:flex-start;padding:11px 13px}.dialog-options .primary{justify-content:center}.dialog-options input{min-width:0}
+@media(min-width:1550px){.entry-table td{height:53px}.workspace{gap:19px}.history{padding:20px}.entry-head{padding:20px}.scoreboard{padding-top:19px;padding-bottom:27px}}
+@media(max-width:1090px){.workspace{grid-template-columns:170px minmax(368px,1fr) 236px;gap:10px}.wrap,.topinner{padding-left:14px;padding-right:14px}.history{padding:13px 10px}.entry-head,.entry-foot{padding-left:12px;padding-right:12px}.entry-table-wrap{padding-left:10px;padding-right:10px}.team-switch{margin-left:11px;margin-right:11px}.brand-sub{display:none}}
+@media(max-width:830px){.workspace{grid-template-columns:minmax(0,1fr) 250px}.entry{grid-column:1;grid-row:1}.stats{grid-column:2;grid-row:1}.history{grid-row:2;grid-column:1/-1}.point-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.trend{height:85px}.topinner{gap:12px}nav{margin:0;gap:10px}.saved{font-size:0}.head-actions{gap:7px}.board-team{gap:7px}.crest{width:39px;height:46px}}
+@media(max-width:650px){.workspace{display:flex;flex-direction:column;gap:12px}.entry{order:0}.stats{order:1}.history{order:2}.panel{width:100%}.brand b{font-size:25px}#brand-icon{width:30px;height:30px}#brand-icon svg{width:25px;height:25px}.topbar{height:55px}.topinner{gap:9px}.topinner nav button{font-size:13px}.topinner nav{gap:7px;margin-left:auto}.head-actions{margin-left:0}.head-actions .btn{padding:6px}.head-actions .btn span,.saved{display:none}.page-head{padding:15px 0 12px}.page-title h1{font-size:22px}.head-tools{gap:7px}.scoreboard{padding:12px 8px 18px}.board-line{gap:5px}.board-team .crest{display:none}.score-numbers{gap:4px}.score-numbers b{font-size:43px}.score-numbers span{font-size:20px}.team-word small{font-size:10px}.team-word strong{font-size:16px}.workspace{margin-top:12px}.tech-tabs{padding:0 5px}.counter{min-width:42px}.entry-table th:first-child,.entry-table td:first-child{width:29%}.role{padding:2px 3px}.p-name{gap:4px}.sample-label{font-size:11px}.btn{font-size:13px}.result-line{flex-wrap:wrap}}
+.tech-tabs{grid-template-columns:repeat(6,1fr)}
+.correction-tools{display:flex;align-items:center;gap:8px}.fix{color:#697a6e;font-size:12px;border-left:1px solid var(--line);border-radius:0;padding-left:10px}.fix.on,.counter.minus{color:#944e2c}.fix.on{background:#fae8d8}.end-set{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px 0;margin-top:9px;border-top:1px solid var(--line);color:var(--sub);font-size:13px;width:100%}.end-set .ic{width:15px}.dialog-options a{text-decoration:none}
+.entry-table-wrap{max-height:max(270px,calc(100dvh - 460px));overflow:auto;scrollbar-width:thin}.entry-table th{position:sticky;top:0;z-index:1;background:#fff}
+@media(min-width:831px) and (max-height:820px){.topbar{height:54px}.page-head{padding:12px 0}.scoreboard{padding:9px 32px 12px}.score-numbers b{font-size:50px}.crest{height:47px}.workspace{margin-top:12px}.entry-head{padding-top:11px;padding-bottom:9px}.team-switch{margin-bottom:8px}.tech-tabs button{padding-top:9px;padding-bottom:8px}.entry-table td{height:39px}.entry-table-wrap{max-height:max(180px,calc(100dvh - 480px))}.entry-foot{padding-top:8px;padding-bottom:8px}.result-line{margin-bottom:4px}.point-list{max-height:260px}}
+@media(max-width:650px){.entry-table-wrap{max-height:435px}.tech-tabs button{gap:3px}.tech-tabs svg{width:15px}.result-line>span{max-width:73%;line-height:1.45}}
+.app-credit {
+  padding: 0 14px 22px;
+  color: var(--sub);
+  text-align: center;
+}
+.app-credit small { font-size: .8125rem; }
+.app-credit a { color: inherit; text-underline-offset: .18em; }
+.app-credit span { margin: 0 .3em; }
+.language-toggle { color: var(--green); }
+@media (max-width:650px) {
+  .page-head, .head-tools { flex-wrap: wrap; row-gap: 6px; }
+  .head-tools { justify-content: flex-end; }
+}
+</style>
+  <style>.workspace {
+  display:grid;
+  grid-template-columns:clamp(175px,15vw,235px) minmax(0,1fr);
+  align-items:start;
+}
+.workspace > .history {grid-column:1;grid-row:1 / span 2}
+.workspace > .entry {grid-column:2;grid-row:1;overflow:visible}
+.workspace > .stats {grid-column:2;grid-row:2}
+.history:empty,.stats:empty {display:none}
+.sheet-toolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:sticky;top:0;z-index:3;
+  padding:12px 15px;background:white;border-radius:11px 11px 0 0;
+  border-bottom:1px solid var(--line);
+}
+.sheet-toolbar .panel-heading {flex-wrap:wrap}
+.sheet-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.sheet-actions kbd {font:11px var(--mono);border:1px solid #ffffff55;border-radius:3px;padding:1px 4px;margin-left:2px}
+.sheet-status {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 15px;background:#fafcf8;color:var(--sub);font-size:13px}
+.rally-sheet {width:100%;table-layout:fixed;text-align:center;border-spacing:0;overflow-wrap:anywhere}
+.rally-sheet .athlete-col {width:clamp(84px,8.6vw,149px)}
+.rally-sheet thead {position:sticky;top:61px;z-index:2;background:#fff}
+.rally-sheet thead th {color:#40584a;font-weight:650}
+.group-names th {height:30px;font-size:14px;background:#e8f0e7;border-top:1px solid #ccdbcb;border-left:1px solid #ccdbcb}
+.group-names th:first-child {border-left:0}
+.group-names th .ic {width:15px;height:15px;margin:0 4px 2px 0}
+.metric-names th {background:#f1f5ee;height:32px;font-size:13px;line-height:1.25;padding:3px 2px;border-top:1px solid #e0e8dd}
+.rally-sheet .boundary {border-left:1px solid #d4dfd2}
+.rally-sheet .keep-word {white-space:nowrap}
+.rally-sheet .team-band th {padding:5px 12px;background:#e7f1e9;color:#155c48;text-align:left;border-top:1px solid #cbdccf;border-bottom:1px solid #d6e4d7;font-size:14px}
+.rally-sheet .team-b .team-band th {background:#fbf0e5;color:#8f4f2a;border-color:#ead9c7}
+.team-stripe {display:inline-block;width:4px;height:13px;border-radius:2px;background:currentColor;margin-right:8px;vertical-align:-1px}
+.team-band small {font:600 11px var(--mono);letter-spacing:.12em;margin-left:10px;opacity:.76}
+.team-band .roster-size {float:right;font-size:12px;font-weight:450}
+.athlete-row th {text-align:left;padding:4px 5px 4px 12px;font-size:14px;line-height:1.1}
+.athlete-id {margin-right:5px}
+.athlete-row td,.athlete-row th {border-bottom:1px solid #e5ebe3}
+.athlete-row:last-child td,.athlete-row:last-child th {border-bottom:0}
+.athlete-row:nth-child(odd) {background:#f7f9f5}
+.athlete-row:hover,.athlete-row:focus-within {background:#edf4eb}
+.athlete-row td {padding:2px 3px}
+.matrix-count {
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  width:100%;min-height:27px;line-height:1;padding:3px 1px;
+  border:1px solid transparent;border-radius:4px;color:#55695b;
+  font:550 15px/1 var(--mono);font-variant-numeric:tabular-nums;touch-action:manipulation;
+}
+.matrix-count span {font:12px/1 sans-serif;color:#98a99a}
+.matrix-count:hover {background:#dfeee0;border-color:#a2c2aa;color:var(--green)}
+.matrix-count.has-count {color:#0e5941;background:#d8ecdc;border-color:#bedbc5;font-weight:720}
+.team-b .matrix-count.has-count {color:#924d28;background:#f8e9d9;border-color:#e9d0b5}
+.matrix-count.minus:hover {background:#fae3d4;border-color:#dfb599}
+.card-metric {display:none}
+@media (max-width:1100px) {
+  .workspace {grid-template-columns:155px minmax(0,1fr)}
+  .group-names th .ic {display:none}
+  .matrix-count {gap:3px}
+  .athlete-row td {padding:2px}
+}
+@media (max-width:950px) {
+  .workspace {grid-template-columns:minmax(0,1fr)}
+  .workspace > .entry {grid-column:1;grid-row:1}
+  .workspace > .stats {grid-column:1;grid-row:2}
+  .workspace > .history {grid-column:1;grid-row:3}
+  .point-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+@media (min-width:761px) and (max-height:820px) {
+  .sheet-toolbar {padding:8px 12px}
+  .rally-sheet thead {top:53px}
+  .sheet-status {padding:3px 12px}
+  .matrix-count {min-height:23px}
+  .group-names th {height:27px}
+  .metric-names th {height:28px}
+}
+@media (max-width:760px) {
+  .workspace {display:flex;flex-direction:column}
+  .workspace > * {width:100%}
+  .sheet-toolbar {gap:7px;flex-wrap:wrap;padding:9px 10px}
+  .sheet-toolbar h2 {font-size:17px}
+  .sheet-actions {gap:5px;flex-wrap:wrap}
+  .sheet-toolbar .heading-icon {display:none}
+  .sheet-actions kbd {display:none}
+  .sheet-status {padding:4px 10px;font-size:12px}
+  .rally-sheet,.rally-sheet tbody,.team-band,.team-band th {display:block;width:100%}
+  .rally-sheet colgroup,.rally-sheet thead {display:none}
+  .athlete-row {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:7px 9px 10px;border-bottom:1px solid var(--line)}
+  .athlete-row th {grid-column:1/-1;padding:4px 0 5px}
+  .athlete-row td,.athlete-row th,.athlete-row .boundary {border:0}
+  .athlete-row td {padding:0}
+  .card-metric {display:block;font-size:12px;line-height:1.25;color:var(--sub);min-height:30px;text-align:center;align-content:end;margin-bottom:3px}
+  .matrix-count {min-height:32px;background:#fff;border-color:#dce4d9}
+  .sheet-actions .undo,.sheet-actions .fix {font-size:12px}
+}
+@media (max-width:490px) {
+  .athlete-row {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sheet-toolbar .point-num {font-size:12px;padding:3px 5px}
+  .sheet-toolbar {padding:8px}
+  .sheet-toolbar h2 {font-size:16px}
+  .sheet-toolbar .panel-heading {gap:5px}
+  .sheet-actions .primary {padding:7px}
+  .card-metric {min-height:16px}
+  .sheet-actions .undo svg {display:none}
+}
+#game-report[hidden] {display:none}
+.rd-dialog.game-report-dialog {width:min(890px,94vw);max-height:90dvh;padding:18px;overflow:auto}
+.game-match {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 12px;border-radius:8px;background:#174535;color:#fff;text-align:center}
+.game-match strong {font-size:clamp(16px,2vw,23px);overflow-wrap:anywhere}
+.game-match small,.game-set small {display:block;font-size:12px}
+.game-match b {font:700 31px var(--mono)}
+.game-scorelist {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+.game-set {padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:#f2f6ef}
+.game-set strong {font:600 16px var(--mono)}
+.game-export {display:flex;justify-content:flex-end;margin-top:12px}
+.game-report-dialog .vb-stats {padding:16px 0 0}
+@media(max-width:480px){.game-match{gap:7px}.rd-dialog.game-report-dialog{padding:12px}}
+
+:lang(en) .sheet-toolbar {flex-wrap:wrap}
+:lang(en) .sheet-actions {flex-wrap:wrap}
+:lang(en) .rally-sheet .metric-names th {hyphens:auto}
+:lang(en) .vb-stats h2,:lang(en) .vb-stats h3 {line-height:1.25}
+:lang(en) .vb-stats .vs-player-table thead th {hyphens:auto;overflow-wrap:anywhere}
+:lang(en) .vb-stats .vs-player-table col:first-child {width:18%}
+@media(min-width:761px) and (max-width:1300px) {
+  :lang(en) .group-names th .ic {display:none}
+}
+@media(max-width:760px) {
+  :lang(en) .athlete-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr))}
+  :lang(en) .athlete-row td {display:flex;flex-direction:column;justify-content:flex-end}
+  :lang(en) .card-metric {line-height:1.35;min-height:2.7em;font-size:13px;overflow-wrap:normal}
+  :lang(en) .sheet-status {flex-wrap:wrap}
+}
+@container (max-width:440px) {
+  :lang(en) .vb-stats > .panel-heading {flex-wrap:wrap}
+  :lang(en) .vb-stats .vs-point {max-width:100%;flex-wrap:wrap}
+  :lang(en) .vb-stats .vs-player-table,:lang(en) .vb-stats .vs-player-table tbody {display:block}
+  :lang(en) .vb-stats .vs-player-table colgroup {display:none}
+  :lang(en) .vb-stats .vs-player-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  :lang(en) .vb-stats .vs-player-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 0;gap:3px 12px;}
+  :lang(en) .vb-stats .vs-player-table tbody th {grid-column:1/-1;background:#f4f7f3}
+  :lang(en) .vb-stats .vs-player-table tbody th,:lang(en) .vb-stats .vs-player-table tbody td {text-align:left;border:0;padding:3px 5px}
+  :lang(en) .vb-stats .vs-player-table td::before {content:attr(data-label);display:block;margin-bottom:2px;font:500 13px/1.35 system-ui,sans-serif;color:var(--sub);letter-spacing:normal}
+}
+</style>
+</head>
+<body>
+  <header class="topbar"><div class="topinner">
+    <a class="brand" href="#" aria-label="RallyDesk 首页" data-en-label="RallyDesk home"><span id="brand-icon"></span><b>Rally<span>Desk</span></b></a>
+    <span class="brand-sub" data-en="Volleyball stats">排球技术统计台</span>
+    <nav aria-label="主导航" data-en-label="Main navigation"><button class="nav-active" data-do="desk" data-en="Match desk">比赛工作台</button><button data-do="teams" data-en="Teams">球队管理</button></nav>
+    <div class="head-actions"><span class="saved" id="saved" role="status"></span><button class="btn" data-do="data" aria-label="数据管理" data-en-label="Match data"><i data-icon="archive"></i><span data-en="Match data">数据管理</span></button></div>
+  </div></header>
+  <main class="wrap">
+    <div class="page-head"><div class="page-title"><span class="section-mark"></span><h1 data-en="Match desk">比赛工作台</h1></div><div class="head-tools"><button class="btn language-toggle" type="button" id="language-toggle" lang="en">English</button><span id="sample"></span><button class="btn" id="game-report" data-do="game-report" data-en="Match report" hidden>整场统计</button><button class="btn" data-do="newset"><i data-icon="plus"></i><span data-en="New set">新建局</span></button></div></div>
+    <section class="scoreboard" id="scoreboard" aria-label="本局比分" data-en-label="Set score"></section>
+    <div class="workspace">
+      <aside class="panel history" id="history" aria-label="逐分导航" data-en-label="Point history"></aside>
+      <section class="panel entry" id="entry" aria-label="逐球录入" data-en-label="Rally entry"></section>
+      <aside class="panel stats" id="stats" aria-label="本局累计统计" data-en-label="Set statistics"></aside>
+    </div>
+  </main>
+  <footer class="app-credit"><small>© 2026 Jiale Dai <span aria-hidden="true">·</span> <a href="mailto:daijiale2022@gmail.com">daijiale2022@gmail.com</a></small></footer>
+  <div id="overlay"></div><div id="toast" role="status"></div>
+  <script>(() => {
+  'use strict';
+  const key = 'rallydesk.language';
+  const url = new URL(location.href);
+  const normalize = value => value === 'en' ? 'en' : value === 'zh' || value === 'zh-CN' ? 'zh' : null;
+  let preference;
+  try { preference = localStorage.getItem(key); } catch { /* Storage may be disabled. */ }
+  let language = normalize(url.searchParams.get('lang')) || normalize(document.documentElement.dataset.defaultLang) || normalize(preference) || 'zh';
+  const text = (zh, en) => language === 'en' ? en : zh;
+  globalThis.RDI18n = Object.freeze({text, get language() { return language; }});
+
+  const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent, node.dataset.en]);
+  const descriptions = [...document.querySelectorAll('[data-en-label]')].map(node => [node, node.getAttribute('aria-label'), node.dataset.enLabel]);
+  const toggle = document.getElementById('language-toggle');
+  function render() {
+    document.documentElement.lang = text('zh-CN', 'en');
+    document.title = text('RallyDesk · 排球技术台', 'RallyDesk · Volleyball Stats');
+    for (const [node, zh, en] of labels) node.textContent = text(zh, en);
+    for (const [node, zh, en] of descriptions) node.setAttribute('aria-label', text(zh, en));
+    toggle.textContent = text('English', '中文');
+    toggle.lang = text('en', 'zh-CN');
+    toggle.title = text('Switch to English', '切换到中文');
+  }
+  toggle.addEventListener('click', () => {
+    language = text('en', 'zh');
+    try { localStorage.setItem(key, language); } catch { /* Keep the in-memory choice. */ }
+    url.searchParams.set('lang', language);
+    try { history.replaceState(history.state, '', url); } catch { /* Local files may restrict history. */ }
+    render();
+    window.dispatchEvent(new Event('rallydesk-language'));
+  });
+  render();
+})();
+</script><script>/* The recording model is shared by the hosted page and the offline edition. */
+(() => {
+  'use strict';
+
+  const t = (zh, en) => globalThis.RDI18n?.text(zh, en) ?? zh;
+
+  const stats = Object.freeze([
+    'serve', 'ace', 'serveErr', 'receive', 'receiveErr', 'receiveHalf',
+    'receiveGood', 'receivePerfect', 'attack', 'kill', 'attackErr', 'dig', 'block', 'blockTouch', 'foul'
+  ]);
+  const positions = Object.freeze(['S', 'OH', 'OPP', 'MB', 'L', 'DS']);
+  const storageKey = 'volley-desk.record.v1';
+  const emptyCounts = () => Object.fromEntries(stats.map(key => [key, 0]));
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const cleanText = value => typeof value === 'string' ? value.trim() : '';
+  const lower = value => value.toLocaleLowerCase();
+
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  function id(prefix) {
+    const words = new Uint32Array(4);
+    globalThis.crypto.getRandomValues(words);
+    return prefix + '_' + Array.from(words, word => word.toString(36)).join('-');
+  }
+
+  function isId(value) {
+    return typeof value === 'string' && /^[A-Za-z0-9_-]+$/.test(value) && !(value in Object.prototype);
+  }
+
+  function createState() {
+    return {version: 1, teams: [], sets: []};
+  }
+
+  function makePoint() {
+    return {id: id('point'), counts: {}, winner: null, confirmed: false};
+  }
+
+  function cleanTeam(state, oldTeam, name, roster) {
+    name = cleanText(name);
+    check(name, t('请填写队名。', 'Enter a team name.'));
+    check(!state.teams.some(team => team !== oldTeam && lower(team.name) === lower(name)), t('已有同名队伍，请换一个队名。', 'A team already uses that name. Choose a different name.'));
+    check(Array.isArray(roster) && roster.length, t('请至少添加一名队员。', 'Add at least one player.'));
+    const codes = new Set();
+    const ids = new Set();
+    const players = roster.map((input, index) => {
+      const code = cleanText(input?.code);
+      const pos = cleanText(input?.pos).toUpperCase();
+      check(code, t('请填写第 ' + (index + 1) + ' 名队员的代号。', 'Enter a code for player ' + (index + 1) + '.'));
+      check(!codes.has(lower(code)), t('队员代号「' + code + '」重复。', 'Player code “' + code + '” is already in use.'));
+      check(positions.includes(pos), t('请选择「' + code + '」的位置。', 'Select a position for ' + code + '.'));
+      codes.add(lower(code));
+      const retained = oldTeam?.players.find(player => player.id === input.id);
+      const playerId = retained ? retained.id : id('p');
+      check(!ids.has(playerId), t('同一名队员出现多次。', 'The same player appears more than once.'));
+      ids.add(playerId);
+      return {id: playerId, code, pos};
+    });
+    return {id: oldTeam?.id ?? id('team'), name, players};
+  }
+
+  function addTeam(state, name, players) {
+    const team = cleanTeam(state, null, name, players);
+    state.teams.push(team);
+    return team;
+  }
+
+  function updateTeam(state, teamId, name, players) {
+    const index = state.teams.findIndex(team => team.id === teamId);
+    check(index >= 0, t('找不到这支队伍。', 'Team not found.'));
+    const team = cleanTeam(state, state.teams[index], name, players);
+    state.teams[index] = team;
+    return team;
+  }
+
+  function addSet(state, teamAId, teamBId) {
+    check(teamAId !== teamBId, t('请选择两支不同的队伍。', 'Select two different teams.'));
+    const teamIds = [teamAId, teamBId];
+    const rosters = teamIds.map(teamId => {
+      const team = state.teams.find(item => item.id === teamId);
+      check(team, t('找不到所选的队伍。', 'Selected team not found.'));
+      return copy(team);
+    });
+    const set = {id: id('set'), teamIds, rosters, points: [makePoint()], closed: false};
+    state.sets.push(set);
+    return set;
+  }
+
+  const statGroups = [
+    ['serve', 'ace', 'serveErr'],
+    ['receive', 'receiveErr', 'receiveHalf', 'receiveGood', 'receivePerfect'],
+    ['attack', 'kill', 'attackErr']
+  ];
+  const singleGroups = statGroups.slice(0, 2);
+  const singleFields = singleGroups.flat();
+  const groupLabels = {serve: ['发球', 'serve'], receive: ['一传', 'reception'], attack: ['进攻', 'attack attempt']};
+  const fieldsFor = stat => statGroups.find(group => group.includes(stat)) ?? [stat];
+  const isSingle = group => group[0] === 'serve' || group[0] === 'receive';
+  const resultSum = (row, fields) => fields.slice(1).reduce((n, key) => n + (row[key] ?? 0), 0);
+  const readGroup = (row, fields) => Object.fromEntries(fields.map(key => [key, row?.[key] ?? 0]));
+
+  function scopedIssues(set, counts, focus) {
+    const sides = set.rosters.map(team => {
+      const side = {serve: 0, ace: 0, serveErr: 0, receive: 0};
+      for (const player of team.players) {
+        const row = counts[player.id];
+        if (!row) continue;
+        // Legacy data can have a result without its attempt. This still
+        // occupies the team's one serve/reception for the rally.
+        for (const fields of singleGroups) {
+          const total = fields[0];
+          side[total] += Math.max(row[total] ?? 0, resultSum(row, fields));
+        }
+        side.ace += row.ace ?? 0;
+        side.serveErr += row.serveErr ?? 0;
+      }
+      return side;
+    });
+    const issues = [];
+    const serves = sides[0].serve + sides[1].serve;
+    const receptions = sides[0].receive + sides[1].receive;
+    if (focus !== 'receive' && serves > 1)
+      issues.push(t('这一分双方合计只能发球一次。请先减去原有发球记录，再更换队员或结果。', 'Only one serve is allowed per rally across both teams. Remove the existing serve before changing the server or result.'));
+    if (focus !== 'serve' && receptions > 1)
+      issues.push(t('这一分双方合计只能记一次一传。请先减去原有一传记录，再更换队员或结果。', 'Only one reception is allowed per rally across both teams. Remove the existing reception before changing the receiver or result.'));
+    if (sides.some(side => side.serve && side.receive))
+      issues.push(t('同一分的发球队和一传队必须是对手，请核对两队记录。', 'The serving and receiving teams must be opponents. Check both teams’ entries.'));
+    if (receptions && sides.some(side => side.serveErr))
+      issues.push(t('发球失误直接结束这一分，不能同时记录一传。', 'A service error ends the rally. Remove the reception or correct the serve.'));
+    // During entry, the two recorders may log the serve and reception in either order.
+    if (focus === undefined && serves === 1 && receptions === 0) {
+      const server = sides.findIndex(side => side.serve === 1);
+      if (!sides[server].ace && !sides[server].serveErr)
+        issues.push(t('普通发球后缺少一传，请给「' + set.rosters[1 - server].name + '」的接发队员记一次一传。', 'Record a reception for the player on ' + set.rosters[1 - server].name + ' who received this serve.'));
+    }
+    return issues;
+  }
+
+  function editTarget(set, pointId, playerId, stat) {
+    const point = set.points.find(item => item.id === pointId);
+    check(point, t('找不到这一分。', 'Rally not found.'));
+    check(stats.includes(stat), t('统计项目无效。', 'Unknown statistic.'));
+    check(set.rosters.some(team => team.players.some(player => player.id === playerId)), t('这名队员没有参加本局。', 'This player is not on a roster for this set.'));
+    return {point, fields: fieldsFor(stat)};
+  }
+
+  function changeGroup(before, fields, stat, delta) {
+    const total = fields[0], next = {...before};
+    next[stat] += delta;
+    check(next[stat] >= 0, t('这一项已经是 0。', 'This count is already zero.'));
+    if (stat !== total && delta !== 0) {
+      if (delta < 0) next[total] = Math.max(0, before[total] + delta);
+      else next[total] = isSingle(fields) ? Math.max(1, before[total]) : before[total] + delta;
+    } else if (delta < 0) {
+      check(next[total] >= resultSum(next, fields), t('总数不能低于已记录的结果，请先修正结果。', 'The total must cover all recorded outcomes. Correct the outcomes first.'));
+    }
+    check(Object.values(next).every(Number.isSafeInteger), t('计数超出可保存范围。', 'This count is too large to save.'));
+    return next;
+  }
+
+  function withGroup(counts, playerId, values) {
+    const updated = {...counts}, row = {...counts[playerId]};
+    for (const [key, value] of Object.entries(values)) {
+      if (value) row[key] = value;
+      else delete row[key];
+    }
+    if (Object.keys(row).length) updated[playerId] = row;
+    else delete updated[playerId];
+    return updated;
+  }
+
+  function peerContext(counts, playerId, fields) {
+    const context = [];
+    for (const id of Object.keys(counts).sort()) {
+      const values = singleFields.map(key => id === playerId && fields.includes(key) ? 0 : counts[id][key] ?? 0);
+      if (values.some(Boolean)) context.push([id, ...values]);
+    }
+    return context;
+  }
+
+  function change(set, pointId, playerId, stat, delta, clamp) {
+    const {point, fields} = editTarget(set, pointId, playerId, stat);
+    const before = readGroup(point.counts[playerId], fields);
+    if (clamp) delta = Math.max(-before[stat], delta);
+    const after = changeGroup(before, fields, stat, delta);
+    const counts = withGroup(point.counts, playerId, after);
+    const receipt = {playerId, key: stat, before, after};
+    if (isSingle(fields)) {
+      if (delta > 0) {
+        const issues = scopedIssues(set, counts, fields[0]);
+        check(!issues.length, issues[0]);
+      }
+      if (scopedIssues(set, point.counts, fields[0]).length)
+        receipt.legacyPeers = peerContext(point.counts, playerId, fields);
+    }
+    point.counts = counts;
+    return receipt;
+  }
+
+  function adjust(set, pointId, playerId, stat, delta = 1) {
+    check(delta === 1 || delta === -1, t('点选每次只能加一或减一。', 'Each click can add or subtract one.'));
+    return change(set, pointId, playerId, stat, delta, false);
+  }
+
+  function bump(set, pointId, playerId, stat, delta = 1) {
+    check(Number.isSafeInteger(delta), t('计数只能按整数调整。', 'Adjust counts using whole numbers.'));
+    return change(set, pointId, playerId, stat, delta, true).after[stat];
+  }
+
+  function undo(set, pointId, receipt) {
+    check(isRecord(receipt), t('找不到可撤销的点选记录。', 'No recorded click is available to undo.'));
+    const {playerId, key, before, after} = receipt;
+    const {point, fields} = editTarget(set, pointId, playerId, key);
+    const validGroup = group => isRecord(group) && Object.keys(group).length === fields.length &&
+      fields.every(field => Number.isSafeInteger(group[field]) && group[field] >= 0);
+    check(validGroup(before) && validGroup(after), t('撤销记录无效。', 'Invalid undo record.'));
+    const delta = after[key] - before[key];
+    check(Math.abs(delta) === 1, t('撤销记录的计数变化无效。', 'The undo record contains an invalid change in count.'));
+    const expected = changeGroup(before, fields, key, delta);
+    check(fields.every(field => expected[field] === after[field]), t('撤销记录的关联计数无效。', 'The linked counts in the undo record are inconsistent.'));
+    const current = readGroup(point.counts[playerId], fields);
+    check(fields.every(field => current[field] === after[field]), t('这组计数已被更新，请核对最新数据后修正。', 'These counts have changed. Review the latest entries before correcting them.'));
+    const counts = withGroup(point.counts, playerId, before);
+    if (isSingle(fields) && scopedIssues(set, counts, fields[0]).length) {
+      const peers = peerContext(point.counts, playerId, fields);
+      check(Array.isArray(receipt.legacyPeers) && JSON.stringify(peers) === JSON.stringify(receipt.legacyPeers),
+        t('其他发球或一传记录与撤销操作冲突，请核对最新记录。', 'Another serve or reception conflicts with this undo. Review the latest entries.'));
+    }
+    point.counts = counts;
+  }
+
+  function infer(state, set, point) {
+    if (set.teamIds.includes(point.winner)) return {winner: point.winner, status: 'manual'};
+    const candidates = new Set();
+    set.rosters.forEach((team, side) => {
+      for (const player of team.players) {
+        const row = point.counts[player.id];
+        if (!row) continue;
+        if (row.ace || row.kill || row.block) candidates.add(team.id);
+        if (row.serveErr || row.receiveErr || row.attackErr || row.foul) candidates.add(set.teamIds[1 - side]);
+      }
+    });
+    if (candidates.size === 1) return {winner: candidates.values().next().value, status: 'auto'};
+    return {winner: null, status: candidates.size ? 'conflict' : 'unknown'};
+  }
+
+  function validatePoint(state, set, point) {
+    const issues = [];
+    for (const team of set.rosters) {
+      for (const player of team.players) {
+        const row = point.counts[player.id];
+        if (!row) continue;
+        const playerLabel = team.name + ' · ' + player.code;
+        for (const fields of statGroups) {
+          const total = fields[0], used = resultSum(row, fields);
+          if (used > (row[total] ?? 0)) {
+            const [zh, en] = groupLabels[total];
+            issues.push(t(playerLabel + '：' + zh + '总数至少需要 ' + used + ' 次。',
+              playerLabel + ' needs at least ' + used + ' ' + en + (used === 1 ? '.' : 's.')));
+          }
+        }
+      }
+    }
+    issues.push(...scopedIssues(set, point.counts));
+    const result = infer(state, set, point);
+    if (result.status === 'unknown') issues.push(t('请记录得分或失误，也可以手动选择得分队。', 'Record a scoring action or error, or choose the point winner manually.'));
+    if (result.status === 'conflict') issues.push(t('两队都有得分信号，请核对记录或手动选择得分队。', 'Both teams have scoring actions. Review the entries or choose the point winner manually.'));
+    return issues;
+  }
+
+  function checkedPoint(state, set, index) {
+    const point = set.points[index];
+    check(point, t('找不到这一分。', 'Rally not found.'));
+    const issues = validatePoint(state, set, point);
+    check(issues.length === 0, issues.join('\n'));
+    return point;
+  }
+
+  function advance(state, set, index) {
+    const point = checkedPoint(state, set, index);
+    point.confirmed = true;
+    if (index + 1 < set.points.length) return index + 1;
+    if (set.closed) return index;
+    set.points.push(makePoint());
+    return index + 1;
+  }
+
+  function finish(state, set) {
+    // Validate the entire set before modifying it, including earlier edited rallies.
+    const last = set.points.at(-1);
+    const hasCounts = Object.values(last.counts).some(row => Object.values(row).some(Boolean));
+    const emptyTail = !last.confirmed && !hasCounts && !last.winner;
+    const played = emptyTail ? set.points.slice(0, -1) : set.points;
+    check(played.length, t('请先完成本局的第一分。', 'Finish the first rally before ending this set.'));
+    played.forEach((point, index) => {
+      const issues = validatePoint(state, set, point);
+      check(!issues.length, t('第 ' + (index + 1) + ' 分：', 'Rally ' + (index + 1) + ' — ') + issues.join('\n'));
+    });
+    if (emptyTail) set.points.pop();
+    played.forEach(point => { point.confirmed = true; });
+    set.closed = true;
+    return set.points.length - 1;
+  }
+
+  function score(state, set, endIndex = set.points.length - 1) {
+    const result = [0, 0];
+    for (let i = 0; i <= endIndex && i < set.points.length; i++) {
+      const winner = infer(state, set, set.points[i]).winner;
+      const side = set.teamIds.indexOf(winner);
+      if (side >= 0) result[side]++;
+    }
+    return result;
+  }
+
+  function calculateRates(row) {
+    row.success = row.attack ? row.kill / row.attack : null;
+    row.efficiency = row.attack ? (row.kill - row.attackErr) / row.attack : null;
+    row.positiveReceptionRate = row.receive ? (row.receiveGood + row.receivePerfect) / row.receive : null;
+  }
+
+  function totals(state, set, endIndex = set.points.length - 1) {
+    const players = {};
+    const teams = {};
+    const membership = {};
+    for (const team of set.rosters) {
+      teams[team.id] = emptyCounts();
+      for (const player of team.players) {
+        players[player.id] = emptyCounts();
+        membership[player.id] = team.id;
+      }
+    }
+    for (let i = 0; i <= endIndex && i < set.points.length; i++) {
+      for (const [playerId, row] of Object.entries(set.points[i].counts)) {
+        for (const [stat, value] of Object.entries(row)) {
+          players[playerId][stat] += value;
+          teams[membership[playerId]][stat] += value;
+        }
+      }
+    }
+    for (const row of [...Object.values(players), ...Object.values(teams)]) calculateRates(row);
+    return {players, teams};
+  }
+
+  function validateRoster(team) {
+    check(isRecord(team) && isId(team.id) && cleanText(team.name), t('备份中的队伍资料无效。', 'The backup contains invalid team details.'));
+    check(Array.isArray(team.players) && team.players.length, t('队伍缺少名单。', 'A team roster is missing.'));
+    const ids = new Set();
+    const codes = new Set();
+    for (const p of team.players) {
+      check(isRecord(p) && isId(p.id) && !ids.has(p.id) && cleanText(p.code) && positions.includes(p.pos), t('备份中的队员资料无效。', 'The backup contains invalid player details.'));
+      const code = lower(p.code.trim());
+      check(!codes.has(code), t('备份中有重复的队员代号。', 'The backup contains duplicate player codes.'));
+      ids.add(p.id);
+      codes.add(code);
+    }
+  }
+
+  function parse(json) {
+    let state;
+    try { state = JSON.parse(json); } catch { throw new Error(t('文件内容不是有效的 JSON。', 'This file does not contain valid JSON.')); }
+    check(isRecord(state) && state.version === 1 && Array.isArray(state.teams) && Array.isArray(state.sets), t('无法识别此比赛备份或版本。', 'Unrecognized match backup or backup version.'));
+    const teamIds = new Set();
+    const teamNames = new Set();
+    const rosterPlayerIds = new Set();
+    for (const team of state.teams) {
+      validateRoster(team);
+      const name = lower(team.name.trim());
+      check(!teamIds.has(team.id) && !teamNames.has(name), t('备份中有重复的队伍。', 'The backup contains duplicate teams.'));
+      teamIds.add(team.id);
+      teamNames.add(name);
+      for (const player of team.players) {
+        check(!rosterPlayerIds.has(player.id), t('两队队员标识重复。', 'Player IDs overlap between teams.'));
+        rosterPlayerIds.add(player.id);
+      }
+    }
+    const setIds = new Set();
+    for (const set of state.sets) {
+      check(isRecord(set) && isId(set.id) && !setIds.has(set.id) && typeof set.closed === 'boolean', t('局信息无效。', 'Invalid set details.'));
+      setIds.add(set.id);
+      check(Array.isArray(set.teamIds) && set.teamIds.length === 2 && set.teamIds[0] !== set.teamIds[1] && set.teamIds.every(teamId => teamIds.has(teamId)), t('对阵双方信息无效。', 'The matchup contains invalid team details.'));
+      check(Array.isArray(set.rosters) && set.rosters.length === 2, t('本局缺少出场名单。', 'The set is missing its rosters.'));
+      const players = new Set();
+      set.rosters.forEach((team, side) => {
+        validateRoster(team);
+        check(team.id === set.teamIds[side], t('出场名单与队伍不匹配。', 'A set roster does not match its team.'));
+        for (const p of team.players) {
+          check(!players.has(p.id), t('两队队员标识重复。', 'Player IDs overlap between teams.'));
+          players.add(p.id);
+        }
+      });
+      check(Array.isArray(set.points) && set.points.length, t('本局缺少逐分记录。', 'The set is missing its rally records.'));
+      const pointIds = new Set();
+      for (const point of set.points) {
+        check(isRecord(point) && isId(point.id) && !pointIds.has(point.id) && typeof point.confirmed === 'boolean', t('逐分记录无效。', 'Invalid rally record.'));
+        pointIds.add(point.id);
+        check(point.winner === null || set.teamIds.includes(point.winner), t('得分队信息无效。', 'Invalid point winner.'));
+        check(isRecord(point.counts), t('缺少逐分计数。', 'Rally counts are missing.'));
+        for (const [playerId, row] of Object.entries(point.counts)) {
+          check(players.has(playerId) && isRecord(row), t('逐分记录中的队员无效。', 'A rally record contains an unknown player.'));
+          for (const [key, value] of Object.entries(row)) {
+            check(stats.includes(key) && Number.isSafeInteger(value) && value >= 0, t('统计项或计数无效。', 'A statistic or count is invalid.'));
+          }
+        }
+      }
+    }
+    return state;
+  }
+
+  function load() {
+    const json = globalThis.localStorage.getItem(storageKey);
+    return json === null ? null : parse(json);
+  }
+
+  function save(state) {
+    globalThis.localStorage.setItem(storageKey, JSON.stringify(state));
+  }
+
+  function demo() {
+    const state = createState();
+    const makeRoster = codes => codes.map((code, index) => ({
+      code, pos: ['S', 'OH', 'MB', 'OPP', 'OH', 'MB', 'L'][index]
+    }));
+    const a = addTeam(state, t('海风排球队', 'Sea Breeze'), makeRoster(t('小川 阿澈 北辰 小满 阿泽 云帆 小禾', 'Kai Finn Luca Alex Jay River Sam').split(' ')));
+    const b = addTeam(state, t('赤焰排球队', 'Embers'), makeRoster(t('小宇 阿阳 岩岩 南星 林森 小岳 阿闪', 'Leo Max Ash Nova Eli Robin Quinn').split(' ')));
+    const set = addSet(state, a.id, b.id);
+    set.demo = true;
+    const trace = [
+      [[a,0,{serve:1}], [b,6,{receive:1,receiveGood:1}], [b,1,{attack:1}], [a,6,{dig:1}], [a,1,{attack:1,kill:1}]],
+      [[a,0,{serve:1}], [b,4,{receive:1,receiveHalf:1}], [b,3,{attack:1,kill:1}]],
+      [[b,3,{serve:1,ace:1}], [a,6,{receive:1,receiveErr:1}]],
+      [[b,3,{serve:1,serveErr:1}]],
+      [[a,1,{serve:1}], [b,6,{receive:1,receiveGood:1}], [b,4,{attack:1,attackErr:1}], [a,2,{block:1}]],
+      [[a,1,{serve:1}], [b,1,{receive:1,receiveGood:1,attack:1,kill:1}]],
+      [[b,4,{serve:1}], [a,6,{receive:1,receiveGood:1}], [a,3,{attack:1,kill:1}]],
+      [[a,2,{serve:1,ace:1}], [b,6,{receive:1,receiveErr:1}]]
+    ];
+    trace.forEach((events, index) => {
+      const point = set.points[index];
+      for (const [team, playerIndex, row] of events) point.counts[team.players[playerIndex].id] = row;
+      advance(state, set, index);
+    });
+    return state;
+  }
+
+  globalThis.VB = Object.freeze({
+    stats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer,
+    validatePoint, advance, finish, score, totals, calculateRates, demo, parse, save, load
+  });
+})();
+</script><script>(() => {
+  'use strict';
+
+  const t = (zh, en) => globalThis.RDI18n?.text(zh, en) ?? zh;
+
+  const normalize = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const blankStats = () => Object.fromEntries(VB.stats.map(key => [key, 0]));
+  function requireValue(value, message) {
+    if (!value) throw new Error(message);
+  }
+
+  function inspect(state, setId) {
+    const set = state.sets.find(item => item.id === setId);
+    const result = {valid: false, reason: '', score: [0, 0], teamNames: [], played: 0};
+    if (!set) return {...result, reason: t('找不到所选的局。', 'Selected set not found.')};
+    result.teamNames = set.rosters.map(team => team.name);
+    const tail = set.points.at(-1);
+    const emptyTail = !tail.confirmed && !tail.winner &&
+      !Object.values(tail.counts).some(row => Object.values(row).some(Boolean));
+    const played = set.points.length - (emptyTail ? 1 : 0);
+    result.played = played;
+    result.score = VB.score(state, set, played - 1);
+    if (!played) return {...result, reason: t('本局没有已记录的分。', 'No rallies have been recorded in this set.')};
+    for (let index = 0; index < played; index++) {
+      const issues = VB.validatePoint(state, set, set.points[index]);
+      if (issues.length) return {...result, reason: t('第 ' + (index + 1) + ' 分：', 'Rally ' + (index + 1) + ' — ') + issues.join(' ')};
+    }
+    if (result.score[0] === result.score[1]) return {...result, reason: t('本局比分持平，尚未决出胜队。', 'The set score is tied. A set winner is required.')};
+    return {...result, valid: true};
+  }
+
+
+  function orderedEntries(entries) {
+    requireValue(Array.isArray(entries) && entries.length, t('请至少选择一局。', 'Select at least one set.'));
+    const result = [...entries].sort((a, b) => a.number - b.number);
+    const setIds = new Set();
+    return result.map(({state, setId, number}, index) => {
+      requireValue(Number.isSafeInteger(number) && number === index + 1, t('局号须从 1 开始连续排列，每局使用一个局号。', 'Assign consecutive set numbers starting at 1. Each number can be used once.'));
+      requireValue(!setIds.has(setId), t('同一局记录被选中多次，请去掉重复项。', 'The same set was selected more than once. Remove the duplicate selection.'));
+      setIds.add(setId);
+      const info = inspect(state, setId);
+      requireValue(info.valid, t('第 ' + number + ' 局：', 'Set ' + number + ' — ') + info.reason);
+      return {number, set: state.sets.find(set => set.id === setId), played: info.played};
+    });
+  }
+
+  function setNumbers(records) {
+    return [...new Set(records.map(record => record.number))].sort((a, b) => a - b);
+  }
+
+  function targetKey(record, kind, scope) {
+    return kind + ':' + scope + ':' + record.setId + ':' + record.id;
+  }
+
+  function targetOption(target, player) {
+    const {original} = target;
+    const option = {value: target.value, label: original.label, setNumbers: setNumbers(target.members)};
+    if (player) return {...option, code: original.label, pos: original.pos};
+    return {...option, teamName: original.label};
+  }
+
+  function attach(target, group) {
+    for (const record of group) {
+      target.members.push(record);
+      target.setIds.add(record.setId);
+      target.ids.add(record.id);
+    }
+  }
+
+  // A visible label identifies one participant on each device. Different
+  // spellings require a decision, even when a shared internal ID suggests one.
+  function matchLabels(records, kind, scope, teamName, choices) {
+    const player = kind === 'players';
+    const groups = new Map();
+    const targets = [], issues = [];
+    const initialLabels = new Set(records.filter(row => row.number === 1).map(row => normalize(row.label)));
+    const firstLabelById = new Map();
+    for (const record of records) {
+      const label = normalize(record.label);
+      if (!firstLabelById.has(record.id)) firstLabelById.set(record.id, label);
+      const previous = firstLabelById.get(record.id);
+      // A changed label may happen to be a *different* first-set player's
+      // existing code. Keep that case open for confirmation too.
+      const key = JSON.stringify(initialLabels.has(label) && label !== previous ? [label, previous] : [label]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(record);
+    }
+    const createTarget = group => {
+      const original = group[0];
+      const target = {value: targetKey(original, kind, scope), original, members: [], setIds: new Set(), ids: new Set()};
+      attach(target, group);
+      targets.push(target);
+      return target;
+    };
+    const unmatched = [];
+    for (const group of groups.values()) {
+      const original = group[0];
+      requireValue(new Set(group.map(row => row.setId)).size === group.length,
+        t((player ? '同一局的队员代号' : '同一局的两支队名') + '「' + original.label + '」经标准化后重复，请核对来源。',
+          (player ? 'The player code “' : 'The team name “') + original.label + '” appears twice in one set after normalization. Check the source roster.'));
+      if (original.number === 1) createTarget(group);
+      else unmatched.push(group);
+    }
+    for (const group of unmatched) {
+      const original = group[0];
+      const key = targetKey(original, kind, scope);
+      // Once an actor appears in a set, another actor in that same roster
+      // cannot be an alias for them. Check all occurrences of a repeated alias.
+      const eligible = targets.filter(target => group.every(row => !target.setIds.has(row.setId)));
+      const options = eligible.map(target => targetOption(target, player));
+      if (player) options.push({value: 'new', label: t('作为新队员保留', 'Keep as a new player'), code: original.label,
+        pos: original.pos, setNumbers: setNumbers(group)});
+      const saved = choices?.[kind]?.[key];
+      const selected = options.some(option => option.value === saved) ? saved : '';
+      const sharedIds = eligible.filter(target => group.some(row => target.ids.has(row.id)));
+      const occurrences = group.map(row => ({number: row.number, teamName: player ? row.sourceTeamName : row.label,
+        code: player ? row.label : '', pos: row.pos || ''}));
+      issues.push({key, label: original.label, teamName, pos: original.pos || '', setNumbers: setNumbers(group), occurrences,
+        options, selected, suggested: sharedIds.length === 1 ? sharedIds[0].value : '', newTarget: player ? key : ''});
+      if (selected === 'new') createTarget(group);
+      else if (selected) attach(eligible.find(target => target.value === selected), group);
+    }
+    return {targets, issues, ready: issues.every(issue => issue.selected)};
+  }
+
+  function outputLabel(target, overrides) {
+    const custom = overrides?.[target.value];
+    return (typeof custom === 'string' ? custom.trim() : '') || target.original.label.trim();
+  }
+
+  function plan(sources, choices) {
+    const teamRows = sources.flatMap(({number, set}) => set.rosters.map(team => ({
+      number, setId: set.id, id: team.id, label: team.name, team
+    })));
+    const teamPlan = matchLabels(teamRows, 'teams', '', '', choices);
+    const result = {teamIssues: teamPlan.issues, playerIssues: [], ready: false, errors: []};
+    const assignments = new Map(sources.map(({set}) => [set.id, new Map()]));
+    const libraries = [];
+    if (!teamPlan.ready) {
+      if (teamPlan.issues.some(issue => !issue.options.length)) {
+        result.errors.push(t('目前的队伍对应关系无法覆盖两侧名单，请核对前面的队伍选择。', 'The team matches leave a roster unassigned. Review your earlier team selections.'));
+      }
+      return {result, assignments, libraries};
+    }
+
+    const usedIds = new Set(), teamNames = new Set();
+    teamPlan.targets.forEach((target, side) => {
+      const team = {id: target.original.id, name: outputLabel(target, choices?.teamNames), players: []};
+      libraries.push(team);
+      const teamKey = normalize(team.name);
+      if (teamNames.has(teamKey)) result.errors.push(t('两支队伍的统一队名须各不相同。', 'Choose a different final name for each team.'));
+      teamNames.add(teamKey);
+      const rows = [];
+      // Aliases join a target after the original group. Restore chronological
+      // order so a newcomer's first appearance determines their default code.
+      for (const member of [...target.members].sort((a, b) => a.number - b.number)) {
+        const playerMap = new Map();
+        assignments.get(member.setId).set(member.id, {team, playerMap, side});
+        for (const p of member.team.players) {
+          rows.push({number: member.number, setId: member.setId, id: p.id, label: p.code, pos: p.pos,
+            sourceTeamName: member.team.name, playerMap});
+        }
+      }
+      const playerPlan = matchLabels(rows, 'players', target.value, team.name, choices);
+      result.playerIssues.push(...playerPlan.issues);
+      const codes = new Set();
+      playerPlan.targets.forEach((participant, index) => {
+        const originalId = participant.original.id;
+        let id = originalId, suffix = 0;
+        while (usedIds.has(id)) id = 'game_p_' + side + '_' + index + '_' + (++suffix);
+        usedIds.add(id);
+        const code = outputLabel(participant, choices?.playerCodes);
+        const norm = normalize(code);
+        if (codes.has(norm)) result.errors.push(t('「' + team.name + '」的统一队员代号「' + code + '」重复。',
+          'The final player code “' + code + '” is already in use on ' + team.name + '.'));
+        codes.add(norm);
+        const last = participant.members.reduce((a, b) => a.number > b.number ? a : b);
+        const canonical = {id, code, pos: last.pos};
+        team.players.push(canonical);
+        for (const member of participant.members) member.playerMap.set(member.id, canonical);
+      });
+    });
+    result.ready = result.playerIssues.every(issue => issue.selected) && !result.errors.length;
+    return {result, assignments, libraries};
+  }
+
+  function reconcile(entries, choices = {}) {
+    return plan(orderedEntries(entries), choices).result;
+  }
+
+  function remap(source, teams) {
+    const {set, number, played} = source;
+    const rosters = new Array(2);
+    const playerIds = new Map();
+    for (const roster of set.rosters) {
+      const {team, playerMap, side} = teams.get(roster.id);
+      rosters[side] = {
+        id: team.id, name: team.name,
+        players: roster.players.map(player => {
+          const canonical = playerMap.get(player.id);
+          playerIds.set(player.id, canonical.id);
+          return {...player, id: canonical.id, code: canonical.code};
+        })
+      };
+    }
+    const points = set.points.slice(0, played).map(point => {
+      const counts = {};
+      for (const [id, row] of Object.entries(point.counts)) counts[playerIds.get(id)] = {...row};
+      return {...point, counts, winner: point.winner ? teams.get(point.winner).team.id : null, confirmed: true};
+    });
+    return {...set, number, rosters, teamIds: rosters.map(team => team.id), points, closed: true};
+  }
+
+  function signature(state, set) {
+    return JSON.stringify(set.points.map(point => {
+      const rows = Object.keys(point.counts).sort().map(id => [
+        id, ...VB.stats.map(key => point.counts[id][key] ?? 0)
+      ]).filter(row => row.slice(1).some(Boolean));
+      return [VB.infer(state, set, point).winner, rows];
+    }));
+  }
+
+  function merge(entries, choices = {}) {
+    const sources = orderedEntries(entries);
+    const {result, libraries, assignments} = plan(sources, choices);
+    requireValue(!result.errors.length, result.errors.join('\n'));
+    requireValue(result.ready, t('请先核对不同备份中的队名和队员代号，再合并比赛。', 'Match the team names and player codes across the backups before merging the match.'));
+    const state = VB.createState();
+    state.teams = libraries;
+    state.sets = sources.map(source => remap(source, assignments.get(source.set.id)));
+    const seen = new Map();
+    const warnings = [];
+    for (const set of state.sets) {
+      const key = signature(state, set);
+      if (seen.has(key)) {
+        warnings.push(t('第 ' + seen.get(key) + ' 局与第 ' + set.number + ' 局的逐分记录相同，请核对来源。',
+          'Sets ' + seen.get(key) + ' and ' + set.number + ' have identical rally records. Check their source files.'));
+      } else seen.set(key, set.number);
+    }
+    state.game = {version: 1, setIds: state.sets.map(set => set.id), teamIds: libraries.map(team => team.id), warnings};
+    // Parse also ensures that future changes to the native backup schema are
+    // applied when we emit an independently writable, serializable game.
+    return VB.parse(JSON.stringify(state));
+  }
+
+  function addStats(target, source) {
+    for (const key of VB.stats) target[key] += source[key] ?? 0;
+  }
+
+  function summary(state) {
+    const marker = state?.game;
+    if (marker?.version !== 1 || !Array.isArray(marker.teamIds) || marker.teamIds.length !== 2 ||
+        !Array.isArray(marker.setIds) || !marker.setIds.length ||
+        new Set(marker.teamIds).size !== 2 || new Set(marker.setIds).size !== marker.setIds.length) return null;
+    const teamIds = [...marker.teamIds];
+    const memberTeams = teamIds.map(id => state.teams.find(t => t.id === id));
+    const games = marker.setIds.map(id => state.sets.find(s => s.id === id));
+    if (memberTeams.some(t => !t) || games.some(s => !s || !teamIds.every(id => s.teamIds.includes(id)))) return null;
+    const wins = [0, 0], players = {}, teams = {};
+    const rosterMaps = memberTeams.map(() => new Map());
+    for (const id of teamIds) teams[id] = blankStats();
+    const sets = games.map((set, index) => {
+      const totals = VB.totals(state, set);
+      const localScore = VB.score(state, set);
+      const score = teamIds.map(id => localScore[set.teamIds.indexOf(id)]);
+      const winningSide = score[0] > score[1] ? 0 : 1;
+      const winner = set.closed && score[0] !== score[1] ? teamIds[winningSide] : null;
+      if (winner) wins[winningSide]++;
+      teamIds.forEach((id, side) => {
+        addStats(teams[id], totals.teams[id]);
+        const roster = set.rosters.find(t => t.id === id);
+        for (const p of roster.players) {
+          rosterMaps[side].set(p.id, {...p});
+          players[p.id] ??= blankStats();
+          addStats(players[p.id], totals.players[p.id]);
+        }
+      });
+      return {id: set.id, number: index + 1, score, winner};
+    });
+    for (const row of [...Object.values(players), ...Object.values(teams)]) VB.calculateRates(row);
+    const rosters = memberTeams.map((team, side) => ({id: team.id, name: team.name, players: [...rosterMaps[side].values()]}));
+    return {teamIds, sets, wins, teams, players, rosters};
+  }
+
+  globalThis.VolleyGame = Object.freeze({inspect, reconcile, merge, summary});
+})();
+</script><script>(() => {
+  'use strict';
+
+  const t = (zh, en) => window.RDI18n.text(zh, en);
+
+  const css = document.createElement('style');
+  css.textContent = `
+    .vb-merge {color:var(--ink,#192c27);width:min(760px,94vw);max-height:92dvh;overflow:auto;margin:auto;padding:0;border:1px solid #cbd6cd;border-radius:12px;background:#fff;box-shadow:0 15px 70px #112d2440;}
+    .vb-merge::backdrop {background:#10271f6b;}
+    .vb-merge header,.vb-merge footer,.vb-merge .vm-files {padding:16px clamp(14px,3vw,24px);}
+    .vb-merge header {display:flex;gap:12px;align-items:center;border-bottom:1px solid #dae3da;}
+    .vb-merge h2 {margin:0;font-size:21px;}
+    .vb-merge .vm-close {margin-left:auto;font-size:24px;line-height:1;padding:3px 7px;}
+    .vb-merge .vm-files {background:#f5f8f4;display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;border-bottom:1px solid #dae3da;}
+    .vb-merge p {margin:0;font-size:14px;line-height:1.6;color:#516257;}
+    .vb-merge .vm-list {padding:0 clamp(14px,3vw,24px);}
+    .vb-merge .vm-group {padding:13px 0 6px;}
+    .vb-merge .vm-file {margin:0 0 5px;font-size:14px;color:#516257;overflow-wrap:anywhere;}
+    .vb-merge .vm-row {display:grid;grid-template-columns:20px minmax(0,1fr) auto minmax(96px,auto);align-items:center;gap:10px;padding:9px 0;border-top:1px solid #e5ebe4;}
+    .vb-merge .vm-row input[type=checkbox] {width:18px;height:18px;accent-color:#126751;}
+    .vb-merge .vm-match {display:block;min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.4;cursor:pointer;}
+    .vb-merge .vm-match small {display:block;color:#607167;font-size:13px;margin-top:2px;}
+    .vb-merge .vm-score {font:650 17px/1.3 var(--mono,monospace);white-space:nowrap;color:#234d3e;}
+    .vb-merge .vm-number {display:flex;align-items:center;gap:6px;font-size:13px;color:#536359;}
+    .vb-merge .vm-number input {max-width:4.2em;padding:5px 3px 5px 7px;border-radius:5px;border:1px solid #c8d6c9;background:#fff;font:600 15px/1.3 var(--mono,monospace);}
+    .vb-merge .vm-number input:disabled {background:#f2f4f1;color:#728075;}
+    .vb-merge .vm-issue {font-size:14px;color:#804720;background:#fff5e7;padding:8px 10px;border-radius:5px;}
+    .vb-merge .vm-issue:empty {display:none;}
+    .vb-merge footer {border-top:1px solid #dae3da;display:grid;gap:11px;}
+    .vb-merge .vm-tools,.vb-merge .vm-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .vb-merge .vm-tools {justify-content:space-between;}
+    .vb-merge .vm-confirm {border:1px solid #e9d4b3;background:#fff8ec;border-radius:7px;padding:12px;}
+    .vb-merge .vm-confirm p {margin-bottom:8px;}
+    .vb-merge .vm-alias-body {padding:16px clamp(14px,3vw,24px);}
+    .vb-merge .vm-alias-card {border-top:1px solid #dbe3da;padding:12px 0;}
+    .vb-merge .vm-alias-card:first-child {border-top:0;}
+    .vb-merge .vm-alias-card label,.vb-merge .vm-alias-card small {display:block;overflow-wrap:anywhere;}
+    .vb-merge .vm-alias-card label {font-size:16px;font-weight:650;}
+    .vb-merge .vm-alias-card small {font-size:13px;color:#53665b;margin:4px 0 8px;line-height:1.5;}
+    .vb-merge .vm-alias-card select {width:100%;border:1px solid #c8d6c9;border-radius:6px;background:white;padding:8px;min-height:38px;font:inherit;}
+    .vb-merge .vm-output {display:grid;gap:9px;background:#f4f7f3;padding:12px;border-radius:6px;}
+    .vb-merge .vm-output:empty {display:none;}
+    .vb-merge .vm-output label {display:grid;gap:4px;font-size:14px;overflow-wrap:anywhere;}
+    .vb-merge .vm-output input {width:100%;padding:7px 9px;background:#fff;border:1px solid #c8d6c9;border-radius:5px;font:inherit;}
+    .vb-merge .vm-alias-foot {display:flex;justify-content:space-between;align-items:center;}
+    .vb-merge [hidden] {display:none!important;}
+    @media(max-width:480px) {
+      .vb-merge .vm-row {grid-template-columns:20px minmax(0,1fr) auto;gap:5px 8px;}
+      .vb-merge .vm-number {grid-column:2/4;}
+      .vb-merge .vm-actions .btn {flex:1;}
+    }
+  `;
+  document.head.append(css);
+  const html = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+  function matchDialog({entries, sourceRows, choices, plan, action, complete}) {
+    const modal = document.createElement('dialog');
+    modal.className = 'vb-merge vm-alias';
+    modal.setAttribute('aria-labelledby','vm-alias-title');
+    modal.innerHTML = `<header><h2 id="vm-alias-title"></h2><button class="vm-close" aria-label="${t('返回选局', 'Back to set selection')}">×</button></header>
+      <div class="vm-alias-body"><p class="vm-alias-hint"></p><div class="vm-alias-list"></div><div class="vm-output"></div><p class="vm-issue" role="alert"></p></div>
+      <footer class="vm-alias-foot"><button class="btn" data-step="back"></button><button class="btn primary" data-step="next"></button></footer>`;
+    document.body.append(modal);
+    const get = selector => modal.querySelector(selector);
+    const back = get('[data-step="back"]');
+    const next = get('[data-step="next"]');
+    const alert = get('.vm-issue');
+    const sourceByNumber = new Map(sourceRows.map(row => [Number(row.number),row]));
+    let stage = plan.teamIssues.length ? 'teams' : 'players';
+    const issues = () => stage === 'teams' ? plan.teamIssues : plan.playerIssues;
+    let outputs = [];
+    const outputNames = () => stage === 'teams' ? choices.teamNames : choices.playerCodes;
+
+    function sources(numbers) {
+      return (numbers || []).map(number => {
+        const row = sourceByNumber.get(Number(number));
+        return row ? t(row.sourceName + '（源第 ' + row.sourceNumber + ' 局，合并第 ' + number + ' 局）',
+          row.sourceName + ' (source set ' + row.sourceNumber + ', match set ' + number + ')')
+          : t('第 ' + number + ' 局', 'Set ' + number);
+      }).join(t('、', ', '));
+    }
+
+    function blocked() {
+      const canReviewPlayers = stage === 'teams' && plan.playerIssues.length > 0;
+      return issues().some(issue => !issue.selected) || (!canReviewPlayers && Boolean(plan.errors?.length));
+    }
+
+    function draw() {
+      const teamStep = stage === 'teams';
+      get('h2').textContent = teamStep ? t('对照队名', 'Match team names') : t('对照球员代号', 'Match player codes');
+      get('.vm-alias-hint').textContent = teamStep ? t('请将来源队名对应到本场球队。', 'Choose which team each name in the source files refers to.') : t('请为每个代号选择同队球员，或将其保留为独立球员。', 'Match each player code to a teammate on the roster, or keep it as a separate player.');
+      const targets = new Map();
+      get('.vm-alias-list').innerHTML = issues().map((issue,i) => {
+        const options = issue.options.map(opt => {
+          const source = sources(opt.value === 'new' ? issue.setNumbers : opt.setNumbers);
+          const detail = teamStep ? opt.label : opt.value === 'new'
+            ? [opt.label,issue.teamName,issue.label,issue.pos].filter(Boolean).join(' · ')
+            : [issue.teamName,opt.code || opt.label,opt.pos].filter(Boolean).join(' · ');
+          const suggestion = issue.suggested === opt.value ? t('同一标识，待确认', 'Same ID · confirm match') : '';
+          const label = [detail,source,suggestion].filter(Boolean).join(' · ');
+          if (issue.selected === opt.value) {
+            const isNew = opt.value === 'new';
+            const key = isNew ? issue.newTarget : opt.value;
+            if (key) targets.set(key,{key,label:isNew ? issue.label : opt.label,defaultValue:isNew ? issue.label : (teamStep ? opt.teamName : opt.code)});
+          }
+          return '<option value="' + html(opt.value) + '" ' + (issue.selected === opt.value ? 'selected' : '') + '>' + html(label) + '</option>';
+        }).join('');
+        const name = [issue.teamName,issue.label,issue.pos].filter(Boolean).join(' · ');
+        const origin = issue.occurrences.map(record => {
+          const who = [record.teamName,record.code,record.pos].filter(Boolean).join(' · ');
+          return sources([record.number]) + ' · ' + who;
+        }).join(t('、', ', '));
+        return `<div class="vm-alias-card"><label for="vm-alias-${i}">${html(name)}</label>
+          <small>${html(origin)}</small><select id="vm-alias-${i}" data-alias="${i}">
+          <option value="">${teamStep ? t('请选择球队', 'Choose team') : t('请选择对应球员', 'Choose player')}</option>${options}</select></div>`;
+      }).join('');
+      outputs = Array.from(targets.values());
+      const fieldLabel = teamStep ? t('合并后的队名（选填）', 'Team name in merged match (optional)')
+        : t('合并后的代号（选填）', 'Player code in merged match (optional)');
+      const existingLabel = teamStep ? t('沿用所选记录中的队名', 'Keep the selected team name')
+        : t('沿用所选记录中的代号', 'Keep the selected player code');
+      get('.vm-output').innerHTML = outputs.map((target,i) =>
+        '<label>' + html(target.label) + ' · ' + fieldLabel +
+        '<input data-output="' + i + '" placeholder="' + html(target.defaultValue || existingLabel) +
+        '" value="' + html(outputNames()[target.key] || '') + '"></label>'
+      ).join('');
+      const hasTeamBack = !teamStep && plan.teamIssues.length;
+      back.textContent = hasTeamBack ? t('返回队名对照', 'Back to team names') : t('返回选局', 'Back to set selection');
+      next.disabled = blocked();
+      if (plan.errors?.length) alert.textContent = plan.errors.join(' ');
+      next.textContent = teamStep && (next.disabled || plan.playerIssues.length) ? t('确认队名并继续', 'Continue to players') : (action === 'download' ? t('确认并下载', 'Confirm and download') : t('确认并继续打开', 'Continue to open match'));
+    }
+    modal.addEventListener('input', event => {
+      const input = event.target;
+      if (!input.hasAttribute('data-output')) return;
+      const key = outputs[Number(input.dataset.output)].key;
+      if (input.value.trim()) outputNames()[key] = input.value.trim();
+      else delete outputNames()[key];
+      try {
+        plan = VolleyGame.reconcile(entries,choices);
+        alert.textContent = (plan.errors || []).join(' ');
+        next.disabled = blocked();
+      } catch (error) {
+        next.disabled = true;
+        alert.textContent = error.message || t('请检查合并后的名称。', 'Check the names in the merged match.');
+      }
+    });
+    modal.addEventListener('change', event => {
+      const input = event.target;
+      if (!input.hasAttribute('data-alias')) return;
+      const index = Number(input.dataset.alias);
+      const issue = issues()[index];
+      const previous = choices[stage][issue.key];
+      if (input.value) choices[stage][issue.key] = input.value;
+      else delete choices[stage][issue.key];
+      try {
+        plan = VolleyGame.reconcile(entries,choices);
+        alert.textContent = '';
+      } catch (error) {
+        if (previous) choices[stage][issue.key] = previous;
+        else delete choices[stage][issue.key];
+        alert.textContent = error.message || t('请核对所选的对应关系。', 'Check the selected matches.');
+      }
+      draw();
+      get('[data-alias="' + index + '"]')?.focus();
+    });
+    modal.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button === back && stage === 'players' && plan.teamIssues.length) {
+        stage = 'teams'; alert.textContent = ''; draw(); return;
+      }
+      if (button !== next) {modal.close();return;}
+      if (stage === 'teams' && plan.playerIssues.length) {
+        stage = 'players'; alert.textContent = ''; draw(); get('[data-alias="0"]')?.focus();return;
+      }
+      try {
+        complete();
+        modal.close();
+      } catch (error) {
+        alert.textContent = error.message || t('请核对所选的对应关系。', 'Check the selected matches.');
+      }
+    });
+    modal.addEventListener('close', () => modal.remove(), {once:true});
+    draw();
+    modal.showModal();
+  }
+
+  function open({currentState, onOpen, room = false} = {}) {
+    if (document.querySelector('dialog.vb-merge[open]')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'vb-merge';
+    dialog.setAttribute('aria-labelledby', 'vm-title');
+    dialog.innerHTML = `<header><h2 id="vm-title">${t('合并为一场比赛', 'Merge sets into a match')}</h2><button class="vm-close" aria-label="${t('关闭', 'Close')}">×</button></header>
+      <div class="vm-files"><button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
+        <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple accept=".json,application/json"><p>${t('一份备份可以包含多局。各文件中的局可分别勾选并指定正式局号。合并时可对照不一致的队名与球员代号。', 'Select the sets from each backup and assign their match order. You can match team names and player codes that differ between files.')}</p></div>
+      <div class="vm-list"></div>
+      <footer><div class="vm-tools"><p class="vm-status" role="status"></p><button class="btn" data-vm="number" hidden>${t('按列表顺序编号', 'Number in listed order')}</button></div>
+        <p class="vm-issue" role="alert"></p><div class="vm-actions">
+          <button class="btn primary" data-vm="download">${t('下载合并 JSON', 'Download merged JSON')}</button><button class="btn" data-vm="open">${t('打开合并结果', 'Open merged match')}</button>
+        </div><div class="vm-confirm" hidden><p>${t('打开后将用合并比赛替换当前记录。需要保留当前比赛时，请先导出备份。', 'Opening the merged match will replace the current match. Export a backup first if you want to keep it.')}</p>
+          <div class="vm-actions"><button class="btn" data-vm="cancel">${t('返回', 'Back')}</button><button class="btn primary" data-vm="confirm">${t('确认替换并打开', 'Replace and open match')}</button></div>
+        </div></footer>`;
+    document.body.append(dialog);
+    const get = selector => dialog.querySelector(selector);
+    const btn = name => get('[data-vm="' + name + '"]');
+    const fileInput = get('input[type=file]');
+    const alert = get('footer .vm-issue');
+    get('.vm-confirm p').textContent = room ? t('确认后将用合并结果替换整个局域网房间的比赛。其他记录员也会看到新比赛。需要保留当前记录时，请先导出备份。', 'Opening the merged match will replace the shared room for all scorekeepers. Export a backup first if you want to keep the current match.') : t('确认后将用合并结果替换此浏览器的当前比赛。需要保留当前记录时，请先导出备份。', 'Opening the merged match will replace this browser’s current match. Export a backup first if you want to keep it.');
+    const status = get('.vm-status');
+    let currentAdded = false;
+    const groups = [];
+    const rows = [];
+    let busy = false;
+    let pending = null;
+    let choiceKey = '';
+    const emptyChoices = () => ({teams:{}, players:{}, teamNames:{}, playerCodes:{}});
+    let choices = emptyChoices();
+    const selected = () => rows.filter(row => row.selected);
+
+    function nextNumber() {
+      const used = new Set(selected().map(row => Number(row.number)));
+      let n = 1;
+      while (used.has(n)) n++;
+      return n;
+    }
+
+    function resetConfirmation() {
+      pending = null;
+      get('.vm-confirm').hidden = true;
+      get('.vm-actions').hidden = false;
+      alert.textContent = '';
+    }
+
+    function controls() {
+      const picked = selected();
+      const positions = picked.map(row => Number(row.number));
+      let problem = '';
+      if (positions.some(n => !Number.isSafeInteger(n) || n < 1)) problem = t('目标局号须为正整数。', 'Enter a positive whole number for each set.');
+      else if (new Set(positions).size !== positions.length) problem = t('目标局号有重复，请为每一局指定不同的编号。', 'Two selected sets have the same number. Give each set a different number.');
+      else if (positions.some(n => n > picked.length)) problem = t('目标局号须从第 1 局连续排列至第 ' + picked.length + ' 局。', 'Number the selected sets consecutively from 1 to ' + picked.length + '.');
+      status.textContent = busy ? t('正在处理…', 'Processing…') : problem || (groups.length ? t('已选 ' + picked.length + ' 局', picked.length + (picked.length === 1 ? ' set selected' : ' sets selected')) : t('请添加要合并的比赛备份。', 'Add a backup to select sets.'));
+      for (const action of ['download','open']) btn(action).disabled = busy || !picked.length || !!problem;
+      btn('open').hidden = typeof onOpen !== 'function';
+      btn('choose').disabled = busy;
+      btn('current').hidden = !currentState;
+      btn('current').disabled = busy || currentAdded;
+      btn('number').hidden = !picked.length;
+      btn('number').disabled = busy;
+    }
+
+    function renderRows() {
+      get('.vm-list').innerHTML = groups.map(group =>
+        '<section class="vm-group"><h3 class="vm-file">' + html(group.name) + '</h3>' +
+        (group.error ? '<p class="vm-issue">' + html(group.error) + '</p>' : group.rows.map(row => {
+          const info = row.info;
+          const numId = 'vm-r-' + row.index;
+          const stateLabel = row.closed ? t('已结束', 'Finished') : info.valid ? t('未标为结束，请确认已打完', 'Still open in the backup · select only if play is complete') : t('未标为结束', 'Still open in the backup');
+          const label = t('源第 ' + row.sourceNumber + ' 局', 'Source set ' + row.sourceNumber) + ' · ' + stateLabel + (row.example ? t(' · 示例', ' · Example') : '') + (row.repeat ? t(' · 同一局的另一份备份', ' · Another copy of this set') : '');
+          return `<div class="vm-row"><input id="${numId}" type="checkbox" data-row="${row.index}" ${row.selected ? 'checked' : ''} ${info.valid ? '' : 'disabled'}>
+            <label class="vm-match" for="${numId}"><strong>${info.teamNames.map(html).join(' · ')}</strong>
+            <small>${html(label)}${info.valid ? '' : ' · ' + html(info.reason)}</small></label>
+            <span class="vm-score">${info.score.map(html).join(' : ')}</span><label class="vm-number">${t('目标局号', 'Match set no.')}
+            <input type="number" min="1" step="1" inputmode="numeric" data-number="${row.index}" value="${html(row.number)}" ${row.selected ? '' : 'disabled'}></label></div>`;
+        }).join('')) + '</section>').join('');
+      controls();
+    }
+
+    function addSource(name, state) {
+      const group = {name,rows:[],error:state.sets.length ? '' : t('此备份没有局记录。', 'This backup contains no sets.')};
+      for (const [i,set] of state.sets.entries()) {
+        const info = VolleyGame.inspect(state,set.id);
+        const sameSet = rows.filter(row => row.setId === set.id && row.info.valid);
+        const repeat = sameSet.length > 0;
+        const auto = info.valid && set.closed && !set.demo && !sameSet.some(row => row.selected);
+        const row = {state,setId:set.id,sourceName:name,sourceNumber:i+1,info,closed:set.closed,example:!!set.demo,repeat,index:rows.length,selected:auto,number:auto ? nextNumber() : ''};
+        group.rows.push(row);
+        rows.push(row);
+      }
+      groups.push(group);
+    }
+
+    fileInput.addEventListener('change', async () => {
+      if (busy || !fileInput.files.length) return;
+      const files = Array.from(fileInput.files);
+      fileInput.value = '';
+      busy = true;
+      resetConfirmation();
+      controls();
+      for (const file of files) {
+        try {
+          addSource(file.name, VB.parse(await file.text()));
+        } catch (error) {
+          groups.push({name:file.name,rows:[],error:error.message || t('读取文件失败。', 'Unable to read this file.')});
+        }
+      }
+      busy = false;
+      if (dialog.open) renderRows();
+    });
+
+    dialog.addEventListener('input', event => {
+      if (busy) return;
+      const input = event.target;
+      if (input.hasAttribute('data-number')) {
+        resetConfirmation();
+        rows[Number(input.dataset.number)].number = input.value;
+      } else if (input.hasAttribute('data-row')) {
+        resetConfirmation();
+        const row = rows[Number(input.dataset.row)];
+        row.number = input.checked ? nextNumber() : '';
+        row.selected = input.checked;
+        const numberInput = get('[data-number="' + row.index + '"]');
+        numberInput.value = row.number;
+        numberInput.disabled = !input.checked;
+      } else return;
+      controls();
+    });
+
+    function download(state) {
+      const names = state.sets[0].rosters.map(team => team.name).join('_');
+      const filename = names.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,75) + '_' + t(state.sets.length + '局_比赛.json', state.sets.length + (state.sets.length === 1 ? '-set' : '-sets') + '_match.json');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      dialog.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url),30000);
+      status.textContent = t('已生成 ' + state.sets.length + ' 局的比赛文件。', 'Downloaded a match file with ' + state.sets.length + (state.sets.length === 1 ? ' set.' : ' sets.'));
+    }
+
+    dialog.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button || busy) return;
+      if (button.classList.contains('vm-close')) {dialog.close();return;}
+      const action = button.dataset.vm;
+      if (action === 'choose') {fileInput.click();return;}
+      if (action === 'current' && currentState && !currentAdded) {
+        resetConfirmation();
+        addSource(t('当前记录', 'Current match'),VB.parse(JSON.stringify(currentState)));
+        currentAdded = true;
+        renderRows();
+        return;
+      }
+      if (action === 'cancel') {resetConfirmation();controls();return;}
+      if (action === 'number') {
+        resetConfirmation();
+        selected().forEach((row,i) => {row.number = i+1;});
+        renderRows();
+        return;
+      }
+      try {
+        if (action === 'confirm' && pending) {
+          busy = true;
+          controls();
+          await onOpen(pending);
+          dialog.close();
+        } else if (action === 'download' || action === 'open') {
+          resetConfirmation();
+          const sourceRows = selected();
+          const key = sourceRows.map(row => row.index + ':' + row.number).join(',');
+          if (key !== choiceKey) {choices = emptyChoices(); choiceKey = key;}
+          const entries = sourceRows.map(({state,setId,number}) => ({state,setId,number:Number(number)}));
+          const plan = VolleyGame.reconcile(entries, choices);
+          const complete = () => {
+            const result = VolleyGame.merge(entries, choices);
+            if (result.game?.warnings?.length) alert.textContent = result.game.warnings.join(' ');
+            if (action === 'download') download(result);
+            else {
+              pending = result;
+              get('.vm-actions').hidden = true;
+              get('.vm-confirm').hidden = false;
+              btn('cancel').focus();
+            }
+          };
+          if (plan.teamIssues.length || plan.playerIssues.length) matchDialog({entries, sourceRows, choices, plan, action, complete});
+          else complete();
+        }
+      } catch (error) {
+        busy = false;
+        resetConfirmation();
+        controls();
+        alert.textContent = error.message || t('合并未完成，请核对所选各局。', 'Unable to merge the match. Check the selected sets.');
+      }
+    });
+    dialog.addEventListener('cancel', event => {if (busy) event.preventDefault();});
+    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    controls();
+    dialog.showModal();
+  }
+
+  window.VBMergeUI = Object.freeze({open});
+})();
+</script><script>(() => {
+  'use strict';
+
+  const t = (zh, en) => window.RDI18n.text(zh, en);
+  const roleNames = {
+    S: ['二传', 'Setter'], OH: ['主攻', 'Outside hitter'], OPP: ['接应', 'Opposite'],
+    MB: ['副攻', 'Middle blocker'], L: ['自由人', 'Libero'], DS: ['防守专员', 'Defensive specialist']
+  };
+  const styles = `
+    .vs-dialog { color:#192c27; border:1px solid #d6dfd6; border-radius:14px; padding:0; width:min(760px,calc(100vw - 24px)); max-height:min(88dvh,850px); background:white; box-shadow:0 20px 90px #17362b38; overflow:auto; }
+    .vs-dialog::backdrop { background:#0d292359; }
+    .vs-dialog.vs-small { width:min(490px,calc(100vw - 24px)); }
+    .vs-shell { display:flex; flex-direction:column; max-height:min(87dvh,845px); }
+    .vs-top,.vs-bottom,.vs-small-row { display:flex; align-items:center; gap:12px; }
+    .vs-top { padding:18px 21px; justify-content:space-between; border-bottom:1px solid #dce3db; }
+    .vs-top h2 { margin:0; font-size:21px; line-height:1.4; letter-spacing:-.04em; }
+    .vs-close,.vs-remove { display:grid; place-items:center; background:transparent; color:#69786e; border:1px solid transparent; border-radius:7px; width:34px; min-height:34px; font:normal 23px/1 Arial,sans-serif; cursor:pointer; }
+    .vs-close:hover,.vs-remove:hover { color:#933f2b; background:#f8eee8; }
+    .vs-body { min-height:0; overflow:auto; overscroll-behavior:contain; padding:20px 21px; }
+    .vs-bottom { border-top:1px solid #dce3db; padding:13px 21px; flex-wrap:wrap; justify-content:flex-end; }
+    .vs-button { border:1px solid #cfdad1; background:white; border-radius:7px; padding:8px 13px; color:#30453a; font-family:inherit; font-size:14px; line-height:1.5; font-weight:600; cursor:pointer; }
+    .vs-button:hover,.vs-nav-item:hover { background:#eff4ef; }
+    .vs-button.vs-primary { color:#fff; background:#126751; border-color:#126751; }
+    .vs-button.vs-primary:hover { background:#0d5341; }
+    .vs-button.vs-quiet { border:0; color:#14664f; background:transparent; padding:6px 2px; }
+    .vs-button.vs-quiet:hover { text-decoration:underline; }
+    .vs-button.vs-left { margin-right:auto; }
+    .vs-columns { padding:0; display:grid; grid-template-columns:minmax(130px, 27%) minmax(0,1fr); }
+    .vs-nav { background:#f5f7f3; border-right:1px solid #dce3db; padding:15px 10px; min-width:0; }
+    .vs-nav-item { display:flex; align-items:center; justify-content:space-between; gap:6px; text-align:left; border:1px solid transparent; border-radius:6px; padding:10px 11px; width:100%; color:#394d41; background:transparent; font-size:14px; cursor:pointer; }
+    .vs-nav-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .vs-nav-item small { font:600 12px/1.4 Consolas,monospace; color:#607668; }
+    .vs-nav-item[aria-current=true] { background:#e0eee2; color:#0d5944; font-weight:700; }
+    .vs-nav .vs-button { margin:9px 0 0 2px; }
+    .vs-edit { padding:18px 20px; min-width:0; }
+    .vs-field { display:grid; gap:6px; font-size:14px; font-weight:650; color:#334b3c; }
+    .vs-input,.vs-select,.vs-paste { box-sizing:border-box; width:100%; min-width:0; padding:8px 10px; border:1px solid #cbd6cc; border-radius:6px; background-color:white; color:#22372a; font:inherit; font-size:15px; line-height:1.4; font-weight:400; }
+    .vs-select { appearance:none; padding-right:26px; background-image:linear-gradient(45deg, transparent 50%, #718577 50%),linear-gradient(135deg,#718577 50%,transparent 50%); background-size:5px 5px; background-repeat:no-repeat; background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%; }
+    .vs-players-title { display:flex; align-items:center; justify-content:space-between; margin-top:17px; gap:10px; }
+    .vs-players-title h3 { margin:0; font-size:16px; }
+    .vs-p-row { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(114px,1fr) 32px; gap:7px; align-items:center; margin-top:7px; }
+    .vs-p-label { font-size:13px; color:#66796b; }
+    .vs-edit > .vs-quiet { margin-top:7px; }
+    .vs-edit > .vs-quiet + .vs-button { margin-left:12px; padding:5px 9px; }
+    .vs-note { font-size:13px; line-height:1.6; color:#617368; margin:5px 0 0; }
+    .vs-bulk { padding:12px; margin-top:8px; border:1px solid #d5e2d7; background:#f5f8f3; border-radius:8px; }
+    .vs-paste { resize:vertical; min-height:82px; }
+    .vs-bulk .vs-button { margin-top:8px; }
+    .vs-alert { color:#953e21; background:#fff3e9; padding:8px 12px; margin:0; font-size:14px; line-height:1.5; }
+    .vs-field + .vs-field { margin-top:16px; }
+    .vs-select-label { display:flex; gap:7px; align-items:center; }
+    .vs-swatch { width:10px; height:10px; border-radius:3px; background:#337c60; }
+    .vs-swatch.vs-away { background:#c67f4d; }
+    @media(max-width:550px){
+      .vs-columns { display:block; }
+      .vs-nav { display:flex; overflow-x:auto; align-items:center; gap:3px; border:0; border-bottom:1px solid #dce3db; padding:8px 12px; }
+      .vs-nav-item { width:auto; flex:none; max-width:160px; padding:7px 8px; }
+      .vs-nav .vs-button { flex:none; margin:0 4px; }
+      .vs-edit,.vs-body:not(.vs-columns) { padding:15px; }
+      .vs-top { padding:14px 15px; }
+      .vs-bottom { padding:10px 15px; gap:8px; }
+      .vs-p-row { gap:5px; grid-template-columns:minmax(0,1fr) minmax(101px,1fr) 28px; }
+    }
+  `;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function button(text, handler, className = 'vs-button') {
+    const node = el('button', className, text);
+    node.type = 'button';
+    node.addEventListener('click', handler);
+    return node;
+  }
+
+  function modal(title, small) {
+    if (!document.getElementById('vs-modal-styles')) {
+      const css = el('style', '', styles);
+      css.id = 'vs-modal-styles';
+      document.head.append(css);
+    }
+    const dlg = el('dialog', small ? 'vs-dialog vs-small' : 'vs-dialog');
+    dlg.setAttribute('aria-label', title);
+    const shell = el('div', 'vs-shell');
+    const header = el('div', 'vs-top');
+    const close = () => { dlg.close(); dlg.remove(); };
+    const x = button('×', close, 'vs-close');
+    x.setAttribute('aria-label',t('关闭', 'Close'));
+    header.append(el('h2', '', title), x);
+    const body = el('div', 'vs-body');
+    const alert = el('p', 'vs-alert');
+    alert.setAttribute('role','alert');
+    alert.hidden = true;
+    const footer = el('div', 'vs-bottom');
+    shell.append(header, body, alert, footer);
+    dlg.append(shell);
+    document.body.append(dlg);
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.addEventListener('keydown', event => event.stopPropagation());
+    dlg.addEventListener('input', () => { alert.hidden = true; });
+    dlg.showModal();
+    return { body, footer, close, showError(message) { alert.textContent = message; alert.hidden = !message; } };
+  }
+
+  function emptyTeam() {
+    return { name:'', players:[{code:'', pos:'S'}] };
+  }
+
+  function pastedPlayers(team) {
+    const lines = (team.bulkText || '').split(/\r\n?|\n/).map(line=>line.trim()).filter(Boolean);
+    const additions = [];
+    const used = new Set(team.players.map(p => p.code.trim().toLowerCase()));
+    for (const [i, line] of lines.entries()) {
+      const match = /^(.+?)[\s,，;；]+([a-z]+)$/i.exec(line);
+      const code = match?.[1].trim();
+      const pos = match?.[2].toUpperCase();
+      if (!code || !VB.positions.includes(pos)) throw new Error(t(
+        '第 ' + (i+1) + ' 行格式有误。位置可填 ' + VB.positions.join('、') + '。',
+        'Invalid entry on line ' + (i+1) + '. Use one of these positions: ' + VB.positions.join(', ') + '.'
+      ));
+      if (used.has(code.toLowerCase())) throw new Error(t('名单中已有代号“' + code + '”。', 'Player code “' + code + '” is already on this roster.'));
+      used.add(code.toLowerCase());
+      additions.push({code,pos});
+    }
+    return additions;
+  }
+
+  function openTeams(state, onSave, returnToSet) {
+    const view = modal(t('球队管理', 'Team management'), false);
+    view.body.classList.add('vs-columns');
+    const nav = el('div', 'vs-nav');
+    nav.setAttribute('role','group');
+    nav.setAttribute('aria-label',t('球队列表', 'Team list'));
+    const edit = el('div', 'vs-edit');
+    view.body.append(nav, edit);
+    const drafts = state.teams.map(team => ({
+      id: team.id, name: team.name, players: team.players.map(p => ({...p}))
+    }));
+    if (!drafts.length) drafts.push(emptyTeam());
+    let active = 0;
+
+    function paintNav() {
+      nav.replaceChildren();
+      drafts.forEach((team, i) => {
+        const tab = button('', () => { active = i; render(); }, 'vs-nav-item');
+        tab.setAttribute('aria-current', String(i === active));
+        tab.append(el('span','',team.name || t('未命名球队', 'Unnamed team')), el('small','',team.players.filter(p=>p.code.trim()).length));
+        nav.append(tab);
+      });
+      nav.append(button(t('＋ 添加球队', '+ Add team'), () => {
+        drafts.push(emptyTeam()); active = drafts.length-1; render(); edit.querySelector('input').focus();
+      }, 'vs-button vs-quiet'));
+    }
+
+    function render() {
+      view.showError('');
+      paintNav();
+      edit.replaceChildren();
+      const team = drafts[active];
+      const field = el('label', 'vs-field', t('球队名称', 'Team name'));
+      const name = el('input', 'vs-input');
+      name.value = team.name;
+      name.placeholder = t('输入球队名称', 'Enter a team name');
+      name.addEventListener('input', () => { team.name = name.value; paintNav(); });
+      field.append(name);
+      edit.append(field);
+
+      const top = el('div','vs-players-title');
+      const bulkPanel = el('div','vs-bulk');
+      bulkPanel.hidden = !team.bulkOpen;
+      const bulkToggle = button(t('批量粘贴', 'Paste roster'), () => {
+        bulkPanel.hidden = !bulkPanel.hidden;
+        team.bulkOpen = !bulkPanel.hidden;
+        bulkToggle.setAttribute('aria-expanded',String(!bulkPanel.hidden));
+        if (!bulkPanel.hidden) bulkInput.focus();
+      }, 'vs-button vs-quiet');
+      bulkToggle.setAttribute('aria-expanded',String(!bulkPanel.hidden));
+      top.append(el('h3','',t('球员名单', 'Roster')), bulkToggle);
+      const bulkField = el('label', 'vs-field', t('每行一名球员，代号和位置用空格、逗号或制表符分隔', 'Enter one player per line. Separate the player code and position with a space, comma or tab.'));
+      const bulkInput = el('textarea','vs-paste');
+      bulkInput.placeholder = '07 S\n11 OH\n15 MB';
+      bulkInput.spellcheck = false;
+      bulkInput.value = team.bulkText || '';
+      bulkInput.addEventListener('input', () => { team.bulkText = bulkInput.value; });
+      bulkField.append(bulkInput);
+      bulkPanel.append(bulkField, button(t('加入名单', 'Add to roster'), () => {
+        try {
+          const additions = pastedPlayers(team);
+          if (!additions.length) return view.showError(t('请先粘贴球员代号和位置。', 'Paste player codes and positions first.'));
+          team.players = team.players.filter(p=>p.id || p.code.trim()).concat(additions);
+          team.bulkText = ''; team.bulkOpen = false;
+          render();
+        } catch (error) {
+          view.showError(error.message);
+        }
+      }));
+      edit.append(top, bulkPanel);
+      const columns = el('div','vs-p-row vs-p-label');
+      columns.append(el('span','',t('球员代号', 'Player code')),el('span','',t('位置', 'Position')));
+      edit.append(columns);
+      team.players.forEach((player, i) => {
+        const row = el('div', 'vs-p-row');
+        const code = el('input','vs-input');
+        code.setAttribute('aria-label',t('第 ' + (i+1) + ' 名球员代号', 'Player ' + (i+1) + ' code'));
+        code.placeholder = t('如 07 或阿泽', 'e.g. 07 or Alex'); code.value = player.code;
+        code.addEventListener('input', () => { player.code = code.value; paintNav(); });
+        const pos = el('select', 'vs-select');
+        pos.setAttribute('aria-label',t('第 ' + (i+1) + ' 名球员位置', 'Player ' + (i+1) + ' position'));
+        VB.positions.forEach(value => pos.add(new Option(value + ' · ' + t(...roleNames[value]),value)));
+        pos.value = player.pos;
+        pos.addEventListener('change', () => { player.pos = pos.value; });
+        const remove = button('×', () => { team.players.splice(i,1); render(); }, 'vs-remove');
+        remove.setAttribute('aria-label',t('移除第 ' + (i+1) + ' 名球员', 'Remove player ' + (i+1)));
+        row.append(code, pos, remove); edit.append(row);
+      });
+      edit.append(button(t('＋ 添加球员', '+ Add player'), () => {
+        team.players.push({code:'',pos:'OH'}); render(); edit.querySelectorAll('.vs-p-row input')[team.players.length-1].focus();
+      }, 'vs-button vs-quiet'));
+      if (!team.id && drafts.length > 1) {
+        edit.append(button(t('移除此新球队', 'Remove this team'), () => {
+          drafts.splice(active,1); active = Math.min(active, drafts.length-1); render();
+        }, 'vs-button'));
+      }
+      if (state.sets.length) edit.append(el('p','vs-note',t('名单修改从新建的局生效。', 'Roster changes apply to new sets.')));
+    }
+
+    function save() {
+      // Rebuild against a draft so invalid or partially edited rosters never reach the live state.
+      const transaction = {...state, teams:[]};
+      for (const [i, team] of drafts.entries()) {
+        try {
+          const players = team.players.filter(p => p.id || p.code.trim()).concat(pastedPlayers(team));
+          if (team.id) {
+            const original = state.teams.find(t=>t.id===team.id);
+            transaction.teams.push({...original,players:original.players.map(p=>({...p}))});
+            VB.updateTeam(transaction,team.id,team.name,players);
+          } else {
+            VB.addTeam(transaction,team.name,players);
+          }
+        } catch (error) {
+          active = i; render(); view.showError(error.message); return;
+        }
+      }
+      state.teams = transaction.teams;
+      view.close();
+      onSave({type:'teams'});
+      if (returnToSet) returnToSet();
+    }
+    view.footer.append(button(t('取消', 'Cancel'),view.close), button(t('保存名单', 'Save rosters'),save,'vs-button vs-primary'));
+    render();
+  }
+
+  function openSet(state,onSave, previous=[]) {
+    const view = modal(t('新建局', 'New set'),true);
+    const choices = [];
+    const ready = state.teams.length >= 2;
+    function openRoster() {
+      const current = choices.map(s=>s.value);
+      view.close();
+      openTeams(state,onSave,()=>openSet(state,onSave,current));
+    }
+    if (ready) {
+      for (let i=0; i<2; i++) {
+        const field = el('label','vs-field');
+        const title = el('span','vs-select-label',i ? t('B 方球队', 'Team B') : t('A 方球队', 'Team A'));
+        title.prepend(el('span',i ? 'vs-swatch vs-away' : 'vs-swatch'));
+        const select = el('select','vs-select');
+        for (const team of state.teams) select.add(new Option(team.name, team.id));
+        select.value = state.teams.some(t=>t.id===previous[i]) ? previous[i] : state.teams[i].id;
+        const note = el('span','vs-note');
+        const updateNote = () => {
+          const count = state.teams.find(team=>team.id===select.value).players.length;
+          note.textContent = t('本局名单 · ' + count + ' 名球员', count + (count === 1 ? ' player' : ' players') + ' on this roster');
+        };
+        updateNote();
+        select.addEventListener('change', updateNote);
+        field.append(title,select,note); view.body.append(field); choices.push(select);
+      }
+      view.footer.append(button(t('管理球队', 'Manage teams'),openRoster,'vs-button vs-quiet vs-left'),button(t('取消', 'Cancel'),view.close),button(t('开始本局', 'Start set'),()=>{
+        let set;
+        try { set = VB.addSet(state, choices[0].value, choices[1].value); }
+        catch (error) { view.showError(error.message); return; }
+        view.close(); onSave({type:'set',setId:set.id});
+      },'vs-button vs-primary'));
+    } else {
+      view.body.append(el('p','',t('开始一局需要两支球队。请先添加球队和球员名单。', 'Add two teams and their rosters to start a set.')));
+      view.footer.append(button(t('取消', 'Cancel'),view.close),button(t('设置球队', 'Set up teams'),openRoster,'vs-button vs-primary'));
+    }
+  }
+
+  window.VolleySetup = {openTeams,openSet};
+})();
+</script><script>(() => {
+  'use strict';
+  const t = (zh, en) => window.RDI18n.text(zh, en);
+
+  const metricGroups = [
+    [['serve', '发球总数','Total serves'], ['ace', 'ACE','Aces'], ['serveErr', '发球失误','Service errors']],
+    [['receive', '一传总数','Total receptions'], ['receiveErr', '一传失误','Reception errors'], ['receiveHalf', '一传不到位','Poor passes'], ['receiveGood', '一传到位','Good passes'], ['receivePerfect', '一传完美到位','Perfect passes']],
+    [['attack', '进攻总数','Attack attempts'], ['kill', '进攻得分','Kills'], ['attackErr', '失误 / 被拦死','Attack errors / blocked']],
+    [['dig', '防守起球数','Digs']],
+    [['block', '拦网得分','Block points'], ['blockTouch', '拦回 / 撑起','Block touches in play']],
+    [['foul', '触网等犯规','Net and other faults']]
+  ];
+
+  const chartIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15h16M8 15v-4m5 4V7m5 8v-6"/></svg>';
+  const style = document.createElement('style');
+  style.textContent = `
+    .vb-stats { --a:var(--green,#126751); --b:#a4502d; --a-fill:#42856b; --b-fill:#da9965; padding:18px clamp(12px,1.6vw,24px);container-type:inline-size; }
+    .vb-stats header,.vb-stats .vs-section-title,.vb-stats .vs-legend {display:flex; align-items:center; gap:8px;}
+    .vb-stats header .heading-icon svg {width:19px; height:19px;}
+    .vb-stats .vs-point {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-left:auto; padding:6px 10px; border:1px solid #dce4dc; border-radius:6px; background:#f5f7f3; font-size:14px;max-width:60%;}
+    .vb-stats .vs-point > span {flex:none;color:#5b6b61;}
+    .vb-stats .vs-point strong {overflow-wrap:anywhere;text-align:right;font-size:14px;}
+    .vb-stats .vs-point small {display:block;font-size:12px;font-weight:400;}
+    .vb-stats .vs-point.vs-won-a {background:#edf4ee; color:var(--a);border-color:#d0e1d3;}
+    .vb-stats .vs-point.vs-won-b {background:#fbf1e9; color:var(--b);border-color:#efdbc9;}
+    .vb-stats .vs-point.vs-conflict {background:#fff7e7; border-color:#e7ce9d; color:#754e0b;}
+    .vb-stats .vs-team {display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:14px;font-weight:650;}
+    .vb-stats .vs-team span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .vb-stats .vs-team::before {content:'';width:7px;height:7px;flex:none;border-radius:50%;background:var(--a-fill);}
+    .vb-stats .vs-team-b::before {background:var(--b-fill);}
+    .vb-stats .vs-legend {justify-content:space-between;gap:12px;margin:11px 0 6px;}
+    .vb-stats h3 {font-size:15px;font-weight:700;letter-spacing:.01em;margin:0;}
+    .vb-stats .vs-help summary {cursor:pointer;list-style:none;}
+    .vb-stats summary::-webkit-details-marker {display:none;}
+    .vb-stats .vs-help {position:relative;margin-left:auto;}
+    .vb-stats .vs-help summary {line-height:1;color:#718175;padding:4px;display:flex;}
+    .vb-stats .vs-help summary svg {width:16px;height:16px;}
+    .vb-stats .vs-help div {position:absolute;z-index:3;right:0;top:26px;width:min(290px,100cqw);border:1px solid #d6ded6;box-shadow:0 4px 14px #143c321c;background:white;color:#35473b;border-radius:6px;padding:9px 11px;font-size:14px;line-height:1.65;}
+    .vb-stats .vs-help p {margin:0 0 7px;}
+    .vb-stats .vs-help a {color:var(--a);text-underline-offset:3px;}
+    .vb-stats .vs-a {color:var(--a);}
+    .vb-stats .vs-b {color:var(--b);}
+    .vb-stats .vs-rate {margin:8px 0 12px;}
+    .vb-stats .vs-values {display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:3px;}
+    .vb-stats .vs-values strong {font:650 21px/1.2 var(--mono,monospace);font-variant-numeric:tabular-nums;letter-spacing:-.04em;}
+    .vb-stats .vs-values strong:last-child {text-align:right;}
+    .vb-stats .vs-values small {font:500 13px var(--mono,monospace);margin-left:1px;}
+    .vb-stats .vs-values span {font-size:14px;color:#536158;}
+    .vb-stats .vs-tracks {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;}
+    .vb-stats .vs-track {position:relative;overflow:hidden;height:4px;border-radius:3px;background:#edf0e9;}
+    .vb-stats .vs-track i {position:absolute;top:0;bottom:0;border-radius:3px;}
+    .vb-stats .vs-track.vs-signed::after {content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #74847999;}
+    .vb-stats .vs-table-section {border-top:1px solid var(--line,#dbe3db);margin-top:15px;padding-top:12px;}
+    .vb-stats table {width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0 2px;text-align:center;}
+    .vb-stats col.vs-count {width:20%;}
+    .vb-stats th {font-size:14px;font-weight:400;color:#46564b;}
+    .vb-stats td {font:600 16px/1.4 var(--mono,monospace);font-variant-numeric:tabular-nums;text-align:left;padding:4px 0;}
+    .vb-stats td:last-child {text-align:right;}
+    .vb-stats tbody+tbody {border-top:1px solid #e9ede7;}
+    .vb-stats .vs-child th {color:#637267;}
+    .vb-stats .vs-body {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(18px,3vw,36px);align-items:start;border-top:1px solid var(--line,#dbe3db);margin-top:14px;padding-top:16px;}
+    .vb-stats .vs-players {border-left:1px solid var(--line,#dbe3db);padding-left:clamp(18px,2.4vw,28px);}
+    @container (max-width:680px) {
+      .vb-stats .vs-body {grid-template-columns:minmax(0,1fr);gap:15px;}
+      .vb-stats .vs-players {border-left:0;padding-left:0;border-top:1px solid var(--line,#dbe3db);padding-top:12px;}
+    }
+    .vb-stats .vs-players h3 {flex:none;}
+    .vb-stats .vs-players .vs-team {margin-top:10px;}
+    .vb-stats .vs-player-scroll {margin-top:4px;}
+    .vb-stats .vs-player-table {margin:0;}
+    .vb-stats .vs-player-table col:first-child {width:22%;}
+    .vb-stats .vs-player-table th,.vb-stats .vs-player-table td {text-align:right;vertical-align:middle;}
+    .vb-stats .vs-player-table thead th {background:#f4f7f3;padding:6px 4px;color:#536158;font-size:14px;line-height:1.35;}
+    .vb-stats .vs-player-table thead th:first-child,.vb-stats .vs-player-table tbody th {text-align:left;}
+    .vb-stats .vs-player-table tbody th,.vb-stats .vs-player-table td {border-top:1px solid #e9ede7;}
+    .vb-stats .vs-player-table tbody th {font-weight:600;padding:5px 4px;overflow-wrap:anywhere;line-height:1.4;}
+    .vb-stats .vs-player-table td {font:600 15px/1.4 var(--mono,monospace);letter-spacing:-.04em;padding:5px 4px;overflow-wrap:anywhere;}
+    .vb-stats .vs-player-table td small {font-size:12px;}
+  `;
+  document.head.append(style);
+
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  }
+
+  function formatPercent(value) {
+    if (!Number.isFinite(value)) return '—';
+    return Number((value * 100).toFixed(2)) + '<small>%</small>';
+  }
+
+  // Efficiency includes negative values. Its rail runs from -100% to +100% with a centre tick.
+  function track(value, side, signed) {
+    const v = Number.isFinite(value) ? value : 0;
+    const start = signed ? 50 + Math.min(v, 0) * 50 : 0;
+    const width = Math.min(Math.abs(v), 1) * (signed ? 50 : 100);
+    return `<div class="vs-track ${signed ? 'vs-signed' : ''}"><i style="left:${start}%;width:${width}%;background:var(--${side}-fill)"></i></div>`;
+  }
+
+  function rateRow(label, a, b, signed) {
+    return `<div class="vs-rate">
+      <div class="vs-values"><strong class="vs-a">${formatPercent(a)}</strong><span>${label}</span><strong class="vs-b">${formatPercent(b)}</strong></div>
+      <div class="vs-tracks" aria-hidden="true">${track(a, 'a', signed)}${track(b, 'b', signed)}</div>
+    </div>`;
+  }
+
+  function renderPoint(set, inferred) {
+    const index = set.rosters.findIndex(team => team.id === inferred.winner);
+    const heading = t('本分归属','Point winner');
+    if (index === -1) {
+      const conflict = inferred.status === 'conflict';
+      return `<div class="vs-point ${conflict ? 'vs-conflict' : ''}"><span>${heading}</span><strong>${conflict ? t('判分冲突','Conflicting results') : t('待判定','Pending')}</strong></div>`;
+    }
+    return `<div class="vs-point vs-won-${index ? 'b' : 'a'}"><span>${heading}</span><strong>${escapeText(set.rosters[index].name)}</strong></div>`;
+  }
+
+  function teamLegend(teams) {
+    return '<div class="vs-legend">' + teams.map((team, i) =>
+      `<div class="vs-team vs-team-${i ? 'b' : 'a'}" title="${escapeText(team.name)}"><span>${escapeText(team.name)}</span></div>`
+    ).join('') + '</div>';
+  }
+
+  function statTable(a, b, teams, scope) {
+    const rows = metricGroups.map(group => '<tbody>' + group.map(([key, zh, en], i) => {
+      const label = t(zh, en);
+      return `<tr class="${i ? 'vs-child' : ''}"><td class="vs-a" aria-label="${escapeText(teams[0].name)} ${label} ${a[key]}">${a[key]}</td><th scope="row">${label}</th><td class="vs-b" aria-label="${escapeText(teams[1].name)} ${label} ${b[key]}">${b[key]}</td></tr>`;
+    }).join('') + '</tbody>').join('');
+    return `<section class="vs-table-section">
+      <h3>${t('技术合计','Team totals')}</h3>
+      ${teamLegend(teams)}
+      <table aria-label="${t(scope[0]+'两队各项技术总计',scope[1]+' team totals')}"><colgroup><col class="vs-count"><col><col class="vs-count"></colgroup>${rows}</table>
+    </section>`;
+  }
+
+  function playerTable(team, players, side, scope) {
+    const name = escapeText(team.name);
+    const labels = [t('球员','Player'), t('得分 / 总攻','Kills / attempts'), t('进攻成功率','Attack success'), t('进攻效率','Attack efficiency'), t('一传到位率','Positive reception %')];
+    const rows = team.players.map(player => {
+      const row = players[player.id];
+      return `<tr>
+        <th scope="row">${escapeText(player.code)}</th><td data-label="${labels[1]}">${row.kill} / ${row.attack}</td>
+        <td data-label="${labels[2]}">${formatPercent(row.success)}</td><td data-label="${labels[3]}">${formatPercent(row.efficiency)}</td>
+        <td data-label="${labels[4]}" title="${t(`到位 ${row.receiveGood} 次，完美到位 ${row.receivePerfect} 次，共接 ${row.receive} 次`,`${row.receiveGood} good passes, ${row.receivePerfect} perfect passes, ${row.receive} total receptions`)}">${formatPercent(row.positiveReceptionRate)}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="vs-team vs-team-${side ? 'b' : 'a'}" title="${name}"><span>${name}</span></div>
+      <div class="vs-player-scroll">
+        <table class="vs-player-table" aria-label="${t(name+scope[0]+'球员进攻与一传表现',name+' · '+scope[1]+' player attack and reception statistics')}"><colgroup><col><col span="4"></colgroup>
+          <thead><tr>${labels.map((label,i) => '<th scope="col"' + (i === 4 ? ' title="' + t('（到位＋完美到位）÷ 一传总数','(Good + perfect passes) ÷ total receptions × 100%') + '"' : '') + '>' + label + '</th>').join('')}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderTotals(teams, totals, scope, pointMarkup = '') {
+    const [a, b] = teams.map(team => totals.teams[team.id]);
+    const showHelp = document.querySelector('.vb-stats .vs-help')?.open;
+    return `<div class="vb-stats">
+      <header class="panel-heading"><span class="heading-icon">${chartIcon}</span><h2>${t(scope[0]+'技术统计',scope[1]+' statistics')}</h2>
+        ${pointMarkup}
+      </header>
+      <div class="vs-body"><div>
+      <section>
+        <div class="vs-section-title"><h3>${t('进攻表现','Attack performance')}</h3><details class="vs-help" ${showHelp ? 'open' : ''}>
+          <summary aria-label="${t('查看进攻指标公式','Show attack formulas')}" title="${t('查看计算公式','Show formulas')}"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.4"/><path d="M10 9v5m0-8v1.5"/></svg></summary>
+          <div>
+            <p>${t('成功率 = 进攻得分 ÷ 进攻总数 × 100%', 'Attack success = kills ÷ attempts × 100%')}</p>
+            <p>${t('效率 =（进攻得分 − 进攻失误 − 被拦死次数）÷ 进攻总数 × 100%', 'Efficiency = (kills − attack errors − attacks blocked for a point) ÷ attempts × 100%')}</p>
+            <p>${t('扣球出界、下网或被拦死直接丢分，在「失误 / 被拦死」合记一次。拦回后还能继续打，进攻方只记进攻总数，拦网方记「拦回 / 撑起」。','For an attack hit out, into the net or blocked for a point, enter one Error / blocked. If the rally continues after a block, record an attack attempt and a block touch.')}</p>
+            <p>${t('进攻总数为零时显示「—」。','A dash means the player or team has no attack attempts.')}</p>
+            <a href="https://www.fivb.com/wp-content/uploads/2025/04/FIVB-Technical-and-Data-Report-07.05.2025.pdf#page=5" target="_blank" rel="noopener noreferrer">${t('FIVB 技术报告 · 第 5 页','FIVB technical report, page 5')}</a><br>
+            <a href="https://en.volleyballworld.com/volleyball/competitions/volleyball-nations-league/finals-statistics/women/best-attackers/" target="_blank" rel="noopener noreferrer">${t('VNL 2026 女排总决赛进攻统计','2026 Women’s VNL Finals attack statistics')}</a>
+          </div>
+        </details></div>
+        ${teamLegend(teams)}
+        ${rateRow(t('成功率','Attack success'), a.success, b.success, false)}
+        ${rateRow(t('效率','Efficiency'), a.efficiency, b.efficiency, true)}
+      </section>
+      ${statTable(a, b, teams, scope)}</div>
+      <section class="vs-players"><h3>${t('球员进攻与一传','Player attack and reception')}</h3>
+        ${teams.map((team, i) => playerTable(team, totals.players, i, scope)).join('')}
+      </section></div>
+    </div>`;
+  }
+  window.renderStats = (state, set, point) =>
+    renderTotals(set.rosters, VB.totals(state,set), ['本局','Set'], renderPoint(set, VB.infer(state,set,point)));
+  window.renderGameStats = summary => renderTotals(summary.rosters, summary, ['整场','Match']);
+})();
+</script><script>/* The same cells are laid out as a wide score sheet or as wrapped player cards. */
+(() => {
+  const t = (zh, en) => window.RDI18n.text(zh, en);
+  const short = {
+    serve: ['总数','Total'], ace: ['ACE','Ace'], serveErr: ['失误','Error'],
+    receive: ['总数','Total'], receiveErr: ['失误','Error'], receiveHalf: ['不到位','Poor'],
+    receiveGood: ['到位','Good'], receivePerfect: ['完美到位','Perfect'],
+    attack: ['总数','Total'], kill: ['得分','Kill'], attackErr: ['失误/被拦死','Error / blocked'],
+    dig: ['起球','Dig'], block: ['得分','Point'], blockTouch: ['拦回/撑起','Touch'], foul: ['触网等犯规','Fault']
+  };
+
+  const hints = {
+    serve: ['每分双方合计最多一次发球。普通发球须在确认本分前给对方记一次一传。','One serve per rally across both teams. For a regular serve, record the opponent’s reception before confirming the point.'],
+    receive: ['每分双方合计最多一次一传。','One reception per rally across both teams.'],
+    attack: ['回合继续时点总数；终结进攻直接点得分或失误。','For an attack that stays in play, add one attempt. For a rally-ending attack, select Kill or Error / blocked.'],
+    ace: ['自动计入本次发球。','Includes this serve in the total.'],
+    serveErr: ['自动计入本次发球。','Includes this serve in the total.'],
+    kill: ['同时增加一次进攻。','Also adds one attack attempt.'],
+    attackErr: ['同时增加一次进攻。','Also adds one attack attempt.']
+  };
+  function hint(key) {
+    return hints[key] ? t(...hints[key]) : (key.startsWith('receive')
+      ? t('自动计入本次一传，四档择一。','Includes this reception in the total. Choose one of the four pass ratings.') : '');
+  }
+  window.renderRallySheet = function ({set, point, categories, correcting, esc, icon}) {
+    const cols = categories.flatMap(([group, , metrics]) =>
+      metrics.map(([key, title], i) => ({group, key, title, first: i === 0}))
+    );
+    const columnGroups = categories.map(([group, symbol, metrics]) =>
+      '<th scope="colgroup" colspan="' + metrics.length + '">' + icon(symbol) + group + '</th>'
+    ).join('');
+    const columnNames = cols.map(({key, first, group, title}) =>
+      '<th scope="col" class="' + (first ? 'boundary' : '') + '" title="' +
+      esc(group + ' · ' + title + ' ' + hint(key)) + '">' +
+      (key === 'attackErr' ? t('失误/<wbr><span class="keep-word">被拦死</span>','Error /<wbr> blocked') : t(...short[key])) + '</th>'
+    ).join('');
+
+    function row(team, player) {
+      const cells = cols.map(({key, group, first, title}) => {
+        const n = point.counts[player.id]?.[key] || 0;
+        const label = group + ' · ' + t(...short[key]);
+        const classes = ['matrix-count', n ? 'has-count' : '', correcting ? 'minus' : ''].join(' ');
+        const action = correcting ? t('点选减一，最低为零','Click to subtract one, down to zero') :
+          t('左键加一，右键减一，最低为零','Click to add one. Right-click to subtract one, down to zero');
+        const description = [team.name, player.code, label, n, action].join(' ');
+        return '<td class="' + (first ? 'boundary' : '') + '">' +
+          '<span class="card-metric">' + esc(label) + '</span>' +
+          '<button class="' + classes + '" data-player="' + esc(player.id) + '" data-key="' + key +
+          '" aria-label="' + esc(description) + '" title="' + esc(team.name + ' · ' + player.code + ' · ' + title + ' · ' + action + t('。','. ') + hint(key)) + '">' +
+          n + '<span aria-hidden="true">' + (correcting ? '−' : '+') + '</span></button></td>';
+      }).join('');
+      return '<tr class="athlete-row"><th scope="row"><span class="athlete-id">' +
+        esc(player.code) + '</span><span class="role">' + esc(player.pos) + '</span></th>' + cells + '</tr>';
+    }
+    const groups = set.rosters.map((team, i) =>
+      '<tbody class="' + (i ? 'team-b' : 'team-a') + '"><tr class="team-band"><th colspan="' + (cols.length + 1) +
+      '" scope="rowgroup"><span class="team-stripe"></span>' + esc(team.name) +
+      '<small>TEAM ' + (i ? 'B' : 'A') + '</small><span class="roster-size">' + team.players.length +
+      t(' 人',team.players.length === 1 ? ' player' : ' players') + '</span></th></tr>' + team.players.map(player => row(team, player)).join('') + '</tbody>'
+    ).join('');
+    return '<table class="rally-sheet" aria-label="' + t('本分双方球员的全部技术计数','Rally statistics for every player on both teams') + '">' +
+      '<colgroup><col class="athlete-col"><col span="' + cols.length + '"></colgroup>' +
+      '<thead><tr class="group-names"><th rowspan="2" scope="col">' + t('球员 / 位置','Player / position') + '</th>' + columnGroups +
+      '</tr><tr class="metric-names">' + columnNames + '</tr></thead>' + groups + '</table>';
+  };
+})();
+</script><script>(() => {
+  "use strict";
+  const $ = selector => document.querySelector(selector);
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pad = n => String(n).padStart(2,"0");
+  const {text: tr} = RDI18n;
+  function categories() {
+    return [
+      [tr("发球", "Serve"), "serve", [["serve", tr("发球总数", "Attempts")], ["ace", "ACE"], ["serveErr", tr("发球失误", "Service errors")]]],
+      [tr("一传", "Reception"), "receive", [["receive", tr("一传总数", "Attempts")], ["receiveErr", tr("失误", "Errors")], ["receiveHalf", tr("不到位", "Poor passes")], ["receiveGood", tr("到位", "Good passes")], ["receivePerfect", tr("完美到位", "Perfect passes")]]],
+      [tr("进攻", "Attack"), "attack", [["attack", tr("进攻总数", "Attempts")], ["kill", tr("进攻得分", "Kills")], ["attackErr", tr("失误 / 被拦死", "Errors / blocked")]]],
+      [tr("防守", "Defense"), "defend", [["dig", tr("防守起球数", "Digs")]]],
+      [tr("拦网", "Block"), "block", [["block", tr("拦网得分", "Stuff blocks")], ["blockTouch", tr("拦回 / 撑起", "Block touches")]]],
+      [tr("犯规", "Faults"), "flag", [["foul", tr("触网等犯规", "Net / other faults")]]]
+    ];
+  }
+  const setLabel = n => tr('第 ' + n + ' 局', 'Set ' + n);
+  const pointLabel = n => tr('第 ' + n + ' 分', 'Point ' + n);
+  const paths = {
+    ball:'<circle cx="12" cy="12" r="9.5"/><path d="M12 12c-1-4-4-6-7-6m7 6c4-1 7-1 9 2m-9-2c-2 4-2 7-1 9M9 3c4 2 7 5 7 8m4-5c1 2 1 4 1 6M3 9c3 0 6 1 8 5m-7 3c1-2 3-3 5-4m4 7c0-3 2-6 5-7"/>',
+    archive:'<path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m4 12 5 5L20 6"/>',cloud:'<path d="M6 17a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8"/><path d="m8 14 3 3 5-5"/>',
+    history:'<path d="M5 4v16M10 5h9M10 12h6M10 19h9"/><circle cx="5" cy="12" r="2" fill="currentColor"/>',
+    entry:'<path d="M6 5h12v16H4V5h2m3-2h6v4H9zM8 12h6M8 16h4"/>',
+    serve:'<circle cx="15" cy="6" r="3"/><path d="m4 13 5 2 5-4m-3 9 3-5 5-3"/>',
+    receive:'<path d="m3 10 7 7h4l7-7M5 7l6 6h2l6-6"/>',
+    attack:'<path d="m13 2-8 12h6l-1 8 10-14h-7z"/>',
+    defend:'<path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    block:'<path d="M4 21V9m4 11V4m4 15V3m4 15V5m4 16V10M2 16h20"/>',
+    undo:'<path d="M8 5 3 10l5 5M4 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/>',
+    upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',download:'<path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+    flag:'<path d="M5 21V3m0 1c6-4 9 4 15 0v10c-6 3-10-4-15 0"/>'
+  };
+  const icon = (k) => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[k]||"")+'</svg>';
+  const room = new URLSearchParams(location.search).get("room");
+  let state, setId, pointId, undos=[], timer, rev=0, pending=0, chain=Promise.resolve(), busyDialog=false, networkDown=false, persistenceError="";
+  const activeSet = () => state.sets.find(s=>s.id===setId);
+  const activePoint = () => activeSet()?.points.find(p=>p.id===pointId);
+  const pointIndex = () => activeSet().points.findIndex(p=>p.id===pointId);
+  const closed = s => Boolean(s.closed || s.finished);
+  function selectSet(id){
+    const set=state.sets.find(s=>s.id===id)||state.sets.at(-1);
+    setId=set?.id; pointId=set?.points.at(-1)?.id; undos=[];correcting=false;
+  }
+  function toast(message){$("#toast").textContent=message;$("#toast").classList.add("on");clearTimeout(timer);timer=setTimeout(()=>$("#toast").classList.remove("on"),4000)}
+  function saved(){
+    $("#saved").innerHTML=icon(networkDown?"flag":"cloud")+esc(room?(networkDown?tr("连接中断", "Disconnected"):pending?tr("正在同步", "Syncing"):tr("多人同步中", "Live sync")):(persistenceError?tr("未能保存", "Save failed"):tr("已自动保存", "Autosaved")));
+  }
+  function persist(){try{VB.save(state);persistenceError=""}catch(e){persistenceError=e.message;toast(tr("浏览器存储不可用，请在数据管理中导出备份。", "Browser storage is unavailable. Export a backup from Match data."))}}
+  function crest(away){
+    return '<svg class="crest" viewBox="0 0 60 66" aria-hidden="true"><path d="M6 8 30 3l24 5v23c0 16-12 25-24 32C18 56 6 47 6 31Z" fill="'+(away?'#a85b35':'#28765f')+'" stroke="'+(away?'#efc59a':'#bbd9ad')+'" stroke-width="2"/><path d="m11 12 19-4 19 4v18c0 12-8 21-19 28-11-7-19-16-19-28Z" fill="none" stroke="#fff" opacity=".27"/>'+(away?'<g fill="#ffe3b0"><path d="m15 39 8-16 4 7L36 14l1 12 5-4-2 12-9 12 2-12-9 10 1-9z"/></g>':'<g fill="none" stroke="#d5ecc7" stroke-width="3.5"><path d="M14 28c10 3 18-12 32-7M14 35c13 3 18-12 32-7M18 41c11 2 15-8 25-7"/></g>')+'</svg>';
+  }
+  function board(s){
+    const num=state.sets.indexOf(s)+1, score=VB.score(state,s);
+    const team=(i)=>'<div class="board-team '+(i?'away':'')+'"><div class="team-word"><strong>'+esc(s.rosters[i].name)+'</strong><small>TEAM '+(i?'B':'A')+'</small></div>'+crest(i)+'</div>';
+    $("#scoreboard").innerHTML='<svg class="court-art" preserveAspectRatio="none" viewBox="0 0 1400 140" aria-hidden="true"><defs><pattern id="ticks" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 1h1" stroke="#94ba9e" opacity=".28"/></pattern><linearGradient id="boardcolor"><stop stop-color="#144d3b"/><stop offset=".5" stop-color="#12392e"/><stop offset="1" stop-color="#1b4735"/></linearGradient></defs><rect width="1400" height="140" fill="url(#boardcolor)"/><rect width="1400" height="140" fill="url(#ticks)"/><g fill="none" stroke="#9abda2" opacity=".19" stroke-width="1.6" transform="translate(10,-56) skewX(-26)"><rect x="-100" y="4" width="340" height="230"/><path d="M-100 118h340m-230-114v230m73-230v230m65-230v230"/></g><g fill="none" stroke="#9abda2" opacity=".19" stroke-width="1.6" transform="translate(1175,-33) skewX(-26)"><rect width="340" height="230"/><path d="M0 115h340M110 0v230M170 0v230M232 0v230"/></g></svg><div class="board-meta"><span class="board-set">SET '+pad(num)+'</span><span class="board-status">'+(closed(s)?tr("已结束", "Finished"):tr("本局进行中", "Set in progress"))+'</span></div><div class="board-line">'+team(0)+'<div class="score-numbers"><b>'+score[0]+'</b><span>:</span><b>'+score[1]+'</b></div>'+team(1)+'</div>';
+    $("#sample").innerHTML=s.demo?'<span class="sample-label">'+tr("示例局", "Demo set")+'</span>':'';
+  }
+  function timeline(s){
+    const rows=[];let a=0,b=0;
+    for(const p of s.points){
+      const {winner}=VB.infer(state,s,p);
+      if(winner===s.teamIds[0])a++;if(winner===s.teamIds[1])b++;
+      rows.push({a,b,winner,p});
+    }
+    const total=rows.length, max=Math.max(3,a,b), dx=174/Math.max(1,total);
+    const line=key=>'M7 62 '+rows.map((r,i)=>'H'+(7+(i+1)*dx).toFixed(2)+'V'+(62-r[key]/max*52).toFixed(2)).join(' ');
+    $("#history").innerHTML='<div class="panel-heading"><span class="heading-icon">'+icon("history")+'</span><h2>'+tr("逐分导航", "Point history")+'</h2></div><select id="set-picker" aria-label="'+tr("选择局", "Select set")+'">'+state.sets.map((t,i)=>'<option value="'+esc(t.id)+'" '+(t.id===s.id?'selected':'')+'>'+setLabel(i+1)+' · '+esc(t.rosters.map(r=>r.name).join(" / "))+'</option>').join("")+'</select><div class="trend-head">'+tr("比分走势", "Score progression")+'</div><svg class="trend" viewBox="0 0 190 70" preserveAspectRatio="none" role="img" aria-label="'+tr("两队逐分比分阶梯图", "Team scores by point")+'"><path d="M5 10h180M5 36h180M5 62h180" stroke="#dbe3d9" stroke-dasharray="3 4"/><path d="'+line('a')+'" fill="none" stroke="#1f795b" stroke-width="2.5"/><path d="'+line('b')+'" fill="none" stroke="#cf8c52" stroke-width="2" stroke-dasharray="4 1.5"/></svg><div class="list-head">'+tr("逐分记录", "Rallies")+'<span>'+tr("最新在上", "Newest first")+'</span></div><div class="point-list">'+rows.map(({p,a,b,winner},i)=>'<button data-point="'+esc(p.id)+'" class="hist-item '+(p.id===pointId?'sel':'')+'" '+(p.id===pointId?'aria-current="step"':'')+'><span class="hist-no">'+pad(i+1)+'</span><span class="hist-label">'+(winner?'<i class="'+(winner===s.teamIds[1]?'away':'')+'"></i>'+esc(s.rosters[s.teamIds.indexOf(winner)].name):tr("待判分", "Unscored"))+'</span><span class="hist-score">'+a+' : '+b+'</span></button>').reverse().join("")+'</div>';
+  }
+  function entry(s,p){
+    const idx=pointIndex(), inf=VB.infer(state,s,p);
+    let status=correcting?tr("点选减 1；减去结果会同步扣减总数。", "Click to subtract one. Removing an outcome also removes its attempt."):tr("点结果自动计入总数。每分限一次发球、一次一传。", "Outcomes include the attempt. Each rally allows one serve and one reception.");
+    if(inf.winner) status=(inf.status==="manual"?tr("手动判分 · ", "Awarded point · "):tr("本分得分 · ", "Point to · "))+s.rosters[s.teamIds.indexOf(inf.winner)].name;
+    if(inf.status==="conflict") status=tr("得分记录冲突，请核对本分", "Conflicting point outcomes. Check this rally.");
+    const nextLabel=closed(s)&&idx===s.points.length-1?tr("保存本分", "Save point"):p.confirmed?tr("保存并继续", "Save & continue"):tr("确认下一分", "Next point");
+    $("#entry").innerHTML=
+      '<div class="sheet-toolbar"><div class="panel-heading"><span class="heading-icon">'+icon("entry")+
+      '</span><h2>'+tr("逐球录入", "Rally entry")+'</h2><span class="point-num">'+pointLabel(pad(idx+1))+'</span></div>'+
+      '<div class="sheet-actions"><button class="undo" data-do="undo" '+(!undos.length?'disabled':'')+'>'+icon("undo")+tr("撤销一次", "Undo")+'</button>'+
+      '<button class="simple fix '+(correcting?'on':'')+'" data-do="correct" aria-pressed="'+correcting+'">'+(correcting?tr("退出减一", "Exit −1 mode"):tr("修正 −1", "Correct −1"))+'</button>'+
+      '<button class="btn primary" data-do="next">'+nextLabel+' <kbd>Enter ↵</kbd></button></div></div>'+
+      '<div class="sheet-status"><span>'+esc(status)+'</span><button class="simple" data-do="winner">'+tr("指定得分方", "Award point")+'</button></div>'+
+      window.renderRallySheet({set:s,point:p,categories:categories(),correcting,esc,icon});
+  }
+  function render(){
+    $("#game-report").hidden = state?.game?.version !== 1;
+    const s=activeSet();if(!s){$("#sample").innerHTML='';$("#scoreboard").innerHTML='<div class="board-meta">'+tr("尚未开局", "No active set")+'</div>';$("#history").innerHTML='';$("#entry").innerHTML='<div class="entry-head"><h2>'+tr("开始比赛", "Start a match")+'</h2></div><div class="entry-foot"><button class="btn" data-do="teams">'+tr("球队管理", "Teams")+'</button> <button class="btn primary" data-do="newset">'+tr("新建局", "New set")+'</button></div>';$("#stats").innerHTML='';saved();return}
+    if(!activePoint())pointId=s.points.at(-1)?.id;
+    const scroll=$(".point-list")?.scrollTop||0, p=activePoint();
+    board(s);timeline(s);$(".point-list").scrollTop=scroll;entry(s,p);$("#stats").innerHTML=window.renderStats(state,s,p);saved();
+  }
+  function dialog(title,contents){
+    const previous=$(".rd-dialog");if(previous)previous.close();
+    const d=document.createElement("dialog");d.className="rd-dialog";d.innerHTML='<div class="dialog-head"><h2>'+esc(title)+'</h2><button aria-label="'+tr("关闭", "Close")+'">×</button></div>'+contents;
+    $("#overlay").append(d);d.querySelector(".dialog-head button").onclick=()=>d.close();
+    d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();return d;
+  }
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  function download(blob,name){const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+  function downloadCsv(rows,filename){
+    const cell=v=>{
+      let str=String(v);
+      if(/^[=+@\t\r-]/.test(str)&&!/^-[\d.]+%$/.test(str))str="'"+str;
+      return '"'+str.replaceAll('"','""')+'"';
+    };
+    const contents=rows.map(row=>row.map(cell).join(',')).join('\r\n');
+    download(new Blob(['\uFEFF'+contents],{type:'text/csv;charset=utf-8'}),filename);
+  }
+  function csvPercent(value){return value==null?'':(100*value).toFixed(2)+'%'}
+  function csv(){
+    const cols=categories().flatMap(([cat,,metrics])=>metrics.map(([key,label])=>[key,cat+'·'+label]));
+    const rows=[[tr("局", "Set"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),...cols.map(c=>c[1]),tr("进攻成功率", "Kill %"),tr("进攻效率", "Attack efficiency"),tr("一传到位率", "Positive reception %")]];
+    state.sets.forEach((s,i)=>{const totals=VB.totals(state,s);s.rosters.forEach(t=>t.players.forEach(p=>{
+      const r=totals.players[p.id];
+      rows.push([i+1,t.name,p.code,p.pos,...cols.map(([k])=>r[k]),
+        csvPercent(r.success),csvPercent(r.efficiency),csvPercent(r.positiveReceptionRate)]);
+    }))});
+    downloadCsv(rows,tr("RallyDesk-逐局球员统计.csv", "RallyDesk-player-stats-by-set.csv"));
+  }
+  function filenamePart(name){return name.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,45)}
+  function exportSet(){
+    const set=activeSet();
+    if(!set)return;
+    const backup={version:1,teams:set.rosters,sets:[set]};
+    const name=set.rosters.map(t=>filenamePart(t.name)).join('_');
+    const number=state.sets.indexOf(set)+1;
+    download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),
+      'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.json');
+  }
+  function exportGameCsv(summary) {
+    const [a,b]=summary.rosters;
+    const rows=[[tr("局号", "Set"),a.name,b.name],[tr("胜局数", "Sets won"),...summary.wins],
+      ...summary.sets.map(s=>[s.number,...s.score]),[]];
+    const cols=categories().flatMap(([group,,metrics])=>metrics.map(([key,label])=>[key,group+'·'+label]));
+    rows.push([tr("统计范围", "Scope"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),...cols.map(c=>c[1]),tr("进攻成功率", "Kill %"),tr("进攻效率", "Attack efficiency"),tr("一传到位率", "Positive reception %")]);
+    function addRow(scope,team,player,stats){
+      rows.push([scope,team.name,player?.code||'',player?.pos||'',...cols.map(([key])=>stats[key]),
+        csvPercent(stats.success),csvPercent(stats.efficiency),csvPercent(stats.positiveReceptionRate)]);
+    }
+    for(const team of summary.rosters){
+      addRow(tr("整场球队", "Match team totals"),team,null,summary.teams[team.id]);
+      for(const player of team.players)addRow(tr("整场球员", "Match player totals"),team,player,summary.players[player.id]);
+    }
+    downloadCsv(rows,'RallyDesk-'+filenamePart(a.name)+'_'+filenamePart(b.name)+tr("-整场统计.csv", "-match-stats.csv"));
+  }
+  function showGameReport(){
+    const summary=VolleyGame.summary(state);
+    if(!summary){toast(tr("此记录缺少可用的整场局序，请从数据管理重新汇总。", "The set order is missing. Merge the sets again from Match data."));return}
+    const [a,b]=summary.rosters;
+    const teams='<div class="game-match"><strong>'+esc(a.name)+'</strong><div><small>'+tr("局分", "Sets won")+'</small><b>'+
+      summary.wins.join(' : ')+'</b></div><strong>'+esc(b.name)+'</strong></div>';
+    const scores=summary.sets.map(s=>'<button class="game-set" data-jump="'+esc(s.id)+'" title="'+tr("查看本局逐分记录", "View this set’s rallies")+'"><small>'+setLabel(s.number)+'</small><strong>'+s.score.join(' : ')+'</strong></button>').join('');
+    const d=dialog(tr("整场统计", "Match report"),teams+'<div class="game-scorelist">'+scores+
+      '</div><div class="game-export"><button class="btn" data-game-csv>'+icon('download')+
+      tr("导出整场统计 · CSV", "Export match stats · CSV")+'</button></div>'+window.renderGameStats(summary));
+    d.classList.add('game-report-dialog');
+    d.querySelector('[data-game-csv]').onclick=()=>exportGameCsv(summary);
+    for(const button of d.querySelectorAll('[data-jump]')){
+      button.onclick=()=>{d.close();selectSet(button.dataset.jump);renderDesk()};
+    }
+  }
+  function openMerge(){
+    if(pending){toast(tr("正在保存，请稍候。", "Saving. Please wait."));return}
+    let base=rev;
+    window.VBMergeUI.open({currentState:state,room:!!room,onOpen:async merged=>{
+      if(room){
+        try{await replace(merged,base)}catch(error){base=rev;renderDesk();throw error}
+      }else{
+        if(base!==rev){base=rev;throw new Error(tr("另一标签页刚更新了记录，请重新确认后打开。", "Another tab updated the match. Review the changes and confirm again."))}
+        VB.save(merged);state=merged;persistenceError='';
+      }
+      selectSet(merged.sets[0].id);renderDesk();
+      setTimeout(showGameReport,0);
+    }});
+  }
+  let correcting=false;
+  function renderDesk(){
+    render();
+    if(!activeSet()) return;
+    const foot=$("#history");if(!closed(activeSet())){const end=document.createElement("button");end.className="end-set";end.dataset.do="finish";end.innerHTML=icon("flag")+tr("结束本局", "Finish set");foot.append(end)}
+  }
+  function adopt(snapshot,follow=true){
+    if(!snapshot.state||snapshot.rev<rev)return;
+    const old=activeSet(),atTail=old?.points.at(-1)?.id===pointId;
+    state=snapshot.state;rev=snapshot.rev;
+    if(!activeSet())selectSet(state.sets.at(-1)?.id);
+    else if((follow&&atTail)||!activePoint()){
+      const tail=activeSet().points.at(-1)?.id;if(tail!==pointId){pointId=tail;undos=[];correcting=false}
+    }
+  }
+  async function request(op){
+    const response=await fetch('/api/state?room='+encodeURIComponent(room)+'&lang='+RDI18n.language,{
+      method:op?'POST':'GET',cache:'no-store',headers:op?{'Content-Type':'application/json'}:undefined,
+      body:op?JSON.stringify(op):undefined,signal:AbortSignal.timeout(10000)
+    });
+    const snap=await response.json();networkDown=false;
+    if(!response.ok){if(snap.state)adopt(snap);throw new Error(snap.error||tr("无法连接到此记分房间。", "Unable to connect to this scoring room."))}
+    return snap;
+  }
+  function enqueue(task){
+    pending++;saved();chain=chain.then(task).catch(e=>{if(e instanceof TypeError||e.name==='TimeoutError')networkDown=true;toast(e.message||tr("操作失败，请检查联机状态。", "The action failed. Check the connection."))}).finally(()=>{pending--;renderDesk()});
+    return chain;
+  }
+  async function replace(next,base){
+    if(room){const snap=await request({op:'replace',rev:base,state:next});adopt(snap,false)}
+    else{state=next;persist()}
+  }
+  function adjust(pl,key,delta){
+    const s=activeSet(),p=activePoint();if(!s||!p)return;
+    if(!pending&&delta<0&&!(p.counts[pl]?.[key]>0)){toast(tr("这一项已经是 0。", "This count is already zero."));return}
+    const op={op:'bump',setId:s.id,pointId:p.id,playerId:pl,key,delta,confirmed:p.confirmed};
+    enqueue(async()=>{
+      let edit;
+      if(room){
+        const snapshot=await request(op);
+        adopt(snapshot,false);
+        edit={undoToken:snapshot.undoToken};
+      }
+      else{
+        const target=state.sets.find(set=>set.id===s.id);
+        if(!target)throw new Error(tr("这一局已变更。", "This set has changed."));
+        edit={receipt:VB.adjust(target,p.id,pl,key,delta)};
+        persist();
+      }
+      if(setId===s.id&&pointId===p.id)undos.push(edit);
+    });
+  }
+  function undoLast(){
+    const edit=undos.at(-1),s=activeSet(),p=activePoint();
+    if(!edit||!s||!p||pending)return;
+    enqueue(async()=>{
+      if(room){
+        const snapshot=await request({op:'undo',setId:s.id,pointId:p.id,confirmed:p.confirmed,undoToken:edit.undoToken});
+        adopt(snapshot,false);
+      }else{
+        VB.undo(s,p.id,edit.receipt);
+        persist();
+      }
+      if(setId===s.id&&pointId===p.id&&undos.at(-1)===edit)undos.pop();
+    });
+  }
+  function advance(){
+    const s=activeSet(),p=activePoint();if(!s||!p)return;
+    enqueue(async()=>{
+      if(setId!==s.id||pointId!==p.id)return;
+      const next=clone(state), draft=next.sets.find(v=>v.id===s.id), i=draft.points.findIndex(v=>v.id===p.id);
+      const nextIndex=VB.advance(next,draft,i);await replace(next,rev);
+      pointId=draft.points[nextIndex].id;undos=[];correcting=false;
+      if(closed(draft)&&i===nextIndex)toast(tr("本分已保存。", "Point saved."));
+    });
+  }
+  function manage(type,startFresh=false){
+    if(pending)return toast(tr("正在保存，请稍候。", "Saving. Please wait."));
+    const draft=startFresh?VB.createState():clone(state);
+    let dialogRevision=rev;
+    const fn=type==='teams'?'openTeams':'openSet';
+    window.VolleySetup[fn](draft, event=>{
+      // Creating a set can include saving new rosters first.
+      const updated=clone(draft);
+      enqueue(async()=>{
+        await replace(updated,dialogRevision);dialogRevision=rev;
+        if(event?.setId)selectSet(event.setId);
+        else if(!activeSet())selectSet(state.sets.at(-1)?.id);
+        toast(event?.type==='set'?tr("新局已就绪。", "Set ready."):tr("球队名单已保存。", "Roster saved."));
+      });
+    });
+  }
+  function assign(){
+    const s=activeSet(),p=activePoint(), base=rev;
+    const d=dialog(tr("指定本分得分方", "Award the point"),'<p>'+tr("发球、进攻、拦网得分和对方的失误或犯规会自动判分。裁判另有判定时，可在这里指定。", "Aces, kills, stuff blocks, opponent errors and faults award the point automatically. Select a team for a referee’s decision.")+'</p><div class="dialog-options">'+s.rosters.map(t=>'<button class="btn" data-pick="'+esc(t.id)+'">'+esc(t.name)+'</button>').join('')+'<button class="btn" data-pick="">'+tr("恢复自动判分", "Use automatic scoring")+'</button></div>');
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;d.close();enqueue(async()=>{
+      const next=clone(state),point=next.sets.find(t=>t.id===s.id)?.points.find(t=>t.id===p.id);if(!point)throw new Error(tr("这一分已变更，请重新选择。", "This point has changed. Select it again."));point.winner=b.dataset.pick||null;await replace(next,base);
+    })});
+  }
+  function confirmAction(title,description,label,action){
+    const d=dialog(title,'<p>'+esc(description)+'</p><div class="dialog-options"><button class="btn primary">'+esc(label)+'</button></div>');
+    d.querySelector('.primary').onclick=()=>{d.close();action()};
+  }
+  function dataMenu(){
+    const standalone=document.documentElement.hasAttribute("data-standalone")||location.protocol==="file:"||!!room;
+    const text=room
+      ? tr("本场由局域网主机保存。比赛备份包含此房间的全部局。", "The host saves this match. A backup includes every set in this room.")
+      : tr("比赛备份包含本机的全部局，也可以单独导出正在查看的一局。", "A backup includes all sets on this device. You can also export the current set on its own.");
+    const options=[
+      '<button class="btn" data-data="backup">'+icon('download')+tr("导出比赛备份 · JSON", "Export match backup · JSON")+'</button>',
+      activeSet() && '<button class="btn" data-data="export-set">'+icon('download')+tr("导出本局 · JSON", "Export this set · JSON")+'</button>',
+      '<button class="btn" data-data="merge">'+icon('archive')+tr("按局汇总整场比赛", "Merge sets into a match")+'</button>',
+      '<button class="btn" data-data="import">'+icon('upload')+tr("导入比赛备份", "Import match backup")+'</button>',
+      '<button class="btn" data-data="csv">'+icon('download')+tr("导出球员统计 · CSV", "Export player stats · CSV")+'</button>',
+      !standalone && '<a class="btn" href="downloads/'+tr('RallyDesk.html', 'RallyDesk-EN.html')+'" download>'+tr("下载离线单文件", "Download offline edition")+'</a>',
+      !standalone && '<a class="btn" href="downloads/RallyDesk-LAN.zip" download>'+tr("下载局域网多人版", "Download LAN edition")+'</a>',
+      state.sets.some(s=>s.demo) && '<button class="btn" data-data="fresh">'+tr("从空白名单开始正式记录", "Start with empty rosters")+'</button>'
+    ].filter(Boolean).join('');
+    const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+options+
+      '</div><input type="file" accept=".json,application/json" hidden>');
+    const file=d.querySelector('input');
+    d.addEventListener('click',e=>{const action=e.target.closest('[data-data]')?.dataset.data;if(!action)return;
+      if(action==='import'){file.click();return}
+      d.close();
+      if(action==='export-set')exportSet();
+      if(action==='merge')openMerge();
+      if(action==='backup')download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
+      if(action==='csv')csv();
+      if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
+    });
+    file.onchange=async()=>{try{
+      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());const base=rev;d.close();
+      confirmAction(tr("导入比赛备份", "Import match backup"),tr('用备份中的 '+imported.teams.length+' 支队伍、'+imported.sets.length+' 局替换当前记录？', 'Replace the current match with the teams ('+imported.teams.length+') and sets ('+imported.sets.length+') in this backup?'),tr("导入并替换", "Import and replace"),()=>enqueue(async()=>{await replace(imported,base);selectSet(state.sets.at(-1)?.id);toast(tr("已导入比赛备份。", "Match backup imported."))}));
+    }catch(e){d.close();toast(e.message)}};
+  }
+  function finish(){
+    const id=setId,base=rev;confirmAction(tr("结束本局", "Finish set"),tr("确认本局比分并收起最后一个空白分。之后仍可从逐分导航回看和修正。", "Confirm the set score and remove the trailing empty point. You can still review and edit rallies in Point history."),tr("确认结束", "Finish set"),()=>enqueue(async()=>{
+      const next=clone(state),s=next.sets.find(t=>t.id===id);VB.finish(next,s);await replace(next,base);selectSet(id);toast(tr("本局已结束。", "Set finished."));
+    }));
+  }
+  document.addEventListener('contextmenu',e=>{
+    const cell=e.target.closest('#entry button.matrix-count');
+    if(!state||!cell||e.button!==2)return;
+    e.preventDefault();
+    adjust(cell.dataset.player,cell.dataset.key,-1);
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!state||!b||b.closest('dialog'))return;
+    if(b.dataset.point){pointId=b.dataset.point;undos=[];correcting=false;renderDesk();return}
+    if(b.dataset.player){adjust(b.dataset.player,b.dataset.key,correcting?-1:1);return}
+    switch(b.dataset.do){
+      case 'undo':undoLast();break;
+      case 'correct':correcting=!correcting;renderDesk();break;
+      case 'desk':window.scrollTo({top:0,behavior:'smooth'});break;
+      case 'teams':case 'newset':manage(b.dataset.do);break;
+      case 'winner':assign();break;
+      case 'data':dataMenu();break;
+      case 'game-report':showGameReport();break;
+      case 'finish':finish();break;
+      case 'next':advance();break;
+    }
+  });
+  document.addEventListener('change',e=>{if(e.target.id==='set-picker'){selectSet(e.target.value);correcting=false;renderDesk()}});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('dialog[open]')&&!['INPUT','TEXTAREA','SELECT','SUMMARY','A'].includes(e.target.tagName)){
+      if(e.target.closest('button:not(.matrix-count):not([data-do="next"])'))return;
+      e.preventDefault();advance();
+    }
+  });
+  window.addEventListener('storage',e=>{if(!room&&e.key==='volley-desk.record.v1'&&e.newValue){
+    try{adopt({state:VB.parse(e.newValue),rev:rev+1});undos=[];renderDesk()}catch{toast(tr("另一标签页的存档无法读取。", "Could not read the match saved in another tab."))}
+  }});
+  async function boot(){
+    $("#brand-icon").innerHTML=icon("ball");document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+    if(room){
+      try{
+        let snap=await request();if(!snap.state){try{snap=await request({op:'replace',rev:snap.rev,state:VB.demo()})}catch{snap=await request()}}
+        if(!snap.state)throw new Error(tr("主机还没有比赛资料。", "The host has no match data yet."));state=VB.parse(JSON.stringify(snap.state));rev=snap.rev;
+      }catch(e){networkDown=true;roomUnavailable();toast(e.message);return}
+    }else{
+      try{state=VB.load()}catch(e){persistenceError=e.message;toast(tr("无法读取本地存档，可在数据管理中导入备份。", "Could not read the local match. You can import a backup from Match data."))}
+      if(!state){state=VB.demo();if(!persistenceError)persist()}
+    }
+    selectSet(state.sets.at(-1)?.id);renderDesk();
+    if(room){setInterval(async()=>{
+      if(pending||busyDialog||document.querySelector('dialog[open]'))return;
+      busyDialog=true;
+      try{const snap=await request();if(!pending&&!document.querySelector('dialog[open]')&&snap.rev>rev){adopt(snap);renderDesk()}}
+      catch{networkDown=true}finally{busyDialog=false;saved()}
+    },900)}
+  }
+  function roomUnavailable() {
+    saved();
+    $("#scoreboard").textContent=tr("联机房间暂时无法打开，请检查主机和房间链接后刷新。", "Cannot open this room. Check the host and room link, then refresh.");
+  }
+  window.addEventListener('rallydesk-language', () => {
+    $("#toast").classList.remove("on");
+    if (state) renderDesk();
+    else if (room && networkDown) roomUnavailable();
+    else saved();
+  });
+  boot();
+})();
+</script>
+</body></html>

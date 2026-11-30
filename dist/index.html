@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123e33">
+  <meta name="author" content="Jiale Dai">
+  <title>RallyDesk · 排球技术台</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="matrix.css">
+</head>
+<body>
+  <header class="topbar"><div class="topinner">
+    <a class="brand" href="#" aria-label="RallyDesk 首页" data-en-label="RallyDesk home"><span id="brand-icon"></span><b>Rally<span>Desk</span></b></a>
+    <span class="brand-sub" data-en="Volleyball stats">排球技术统计台</span>
+    <nav aria-label="主导航" data-en-label="Main navigation"><button class="nav-active" data-do="desk" data-en="Match desk">比赛工作台</button><button data-do="teams" data-en="Teams">球队管理</button></nav>
+    <div class="head-actions"><span class="saved" id="saved" role="status"></span><button class="btn" data-do="data" aria-label="数据管理" data-en-label="Match data"><i data-icon="archive"></i><span data-en="Match data">数据管理</span></button></div>
+  </div></header>
+  <main class="wrap">
+    <div class="page-head"><div class="page-title"><span class="section-mark"></span><h1 data-en="Match desk">比赛工作台</h1></div><div class="head-tools"><button class="btn language-toggle" type="button" id="language-toggle" lang="en">English</button><span id="sample"></span><button class="btn" id="game-report" data-do="game-report" data-en="Match report" hidden>整场统计</button><button class="btn" data-do="newset"><i data-icon="plus"></i><span data-en="New set">新建局</span></button></div></div>
+    <section class="scoreboard" id="scoreboard" aria-label="本局比分" data-en-label="Set score"></section>
+    <div class="workspace">
+      <aside class="panel history" id="history" aria-label="逐分导航" data-en-label="Point history"></aside>
+      <section class="panel entry" id="entry" aria-label="逐球录入" data-en-label="Rally entry"></section>
+      <aside class="panel stats" id="stats" aria-label="本局累计统计" data-en-label="Set statistics"></aside>
+    </div>
+  </main>
+  <footer class="app-credit"><small>© 2026 Jiale Dai <span aria-hidden="true">·</span> <a href="mailto:daijiale2022@gmail.com">daijiale2022@gmail.com</a></small></footer>
+  <div id="overlay"></div><div id="toast" role="status"></div>
+  <script src="i18n.js"></script><script src="engine.js"></script><script src="game.js"></script><script src="merge-ui.js"></script><script src="setup.js"></script><script src="stats.js"></script><script src="matrix.js"></script><script src="app.js"></script>
+</body></html>

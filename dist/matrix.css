@@ -1,0 +1,142 @@
+.workspace {
+  display:grid;
+  grid-template-columns:clamp(175px,15vw,235px) minmax(0,1fr);
+  align-items:start;
+}
+.workspace > .history {grid-column:1;grid-row:1 / span 2}
+.workspace > .entry {grid-column:2;grid-row:1;overflow:visible}
+.workspace > .stats {grid-column:2;grid-row:2}
+.history:empty,.stats:empty {display:none}
+.sheet-toolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:sticky;top:0;z-index:3;
+  padding:12px 15px;background:white;border-radius:11px 11px 0 0;
+  border-bottom:1px solid var(--line);
+}
+.sheet-toolbar .panel-heading {flex-wrap:wrap}
+.sheet-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.sheet-actions kbd {font:11px var(--mono);border:1px solid #ffffff55;border-radius:3px;padding:1px 4px;margin-left:2px}
+.sheet-status {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 15px;background:#fafcf8;color:var(--sub);font-size:13px}
+.rally-sheet {width:100%;table-layout:fixed;text-align:center;border-spacing:0;overflow-wrap:anywhere}
+.rally-sheet .athlete-col {width:clamp(84px,8.6vw,149px)}
+.rally-sheet thead {position:sticky;top:61px;z-index:2;background:#fff}
+.rally-sheet thead th {color:#40584a;font-weight:650}
+.group-names th {height:30px;font-size:14px;background:#e8f0e7;border-top:1px solid #ccdbcb;border-left:1px solid #ccdbcb}
+.group-names th:first-child {border-left:0}
+.group-names th .ic {width:15px;height:15px;margin:0 4px 2px 0}
+.metric-names th {background:#f1f5ee;height:32px;font-size:13px;line-height:1.25;padding:3px 2px;border-top:1px solid #e0e8dd}
+.rally-sheet .boundary {border-left:1px solid #d4dfd2}
+.rally-sheet .keep-word {white-space:nowrap}
+.rally-sheet .team-band th {padding:5px 12px;background:#e7f1e9;color:#155c48;text-align:left;border-top:1px solid #cbdccf;border-bottom:1px solid #d6e4d7;font-size:14px}
+.rally-sheet .team-b .team-band th {background:#fbf0e5;color:#8f4f2a;border-color:#ead9c7}
+.team-stripe {display:inline-block;width:4px;height:13px;border-radius:2px;background:currentColor;margin-right:8px;vertical-align:-1px}
+.team-band small {font:600 11px var(--mono);letter-spacing:.12em;margin-left:10px;opacity:.76}
+.team-band .roster-size {float:right;font-size:12px;font-weight:450}
+.athlete-row th {text-align:left;padding:4px 5px 4px 12px;font-size:14px;line-height:1.1}
+.athlete-id {margin-right:5px}
+.athlete-row td,.athlete-row th {border-bottom:1px solid #e5ebe3}
+.athlete-row:last-child td,.athlete-row:last-child th {border-bottom:0}
+.athlete-row:nth-child(odd) {background:#f7f9f5}
+.athlete-row:hover,.athlete-row:focus-within {background:#edf4eb}
+.athlete-row td {padding:2px 3px}
+.matrix-count {
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  width:100%;min-height:27px;line-height:1;padding:3px 1px;
+  border:1px solid transparent;border-radius:4px;color:#55695b;
+  font:550 15px/1 var(--mono);font-variant-numeric:tabular-nums;touch-action:manipulation;
+}
+.matrix-count span {font:12px/1 sans-serif;color:#98a99a}
+.matrix-count:hover {background:#dfeee0;border-color:#a2c2aa;color:var(--green)}
+.matrix-count.has-count {color:#0e5941;background:#d8ecdc;border-color:#bedbc5;font-weight:720}
+.team-b .matrix-count.has-count {color:#924d28;background:#f8e9d9;border-color:#e9d0b5}
+.matrix-count.minus:hover {background:#fae3d4;border-color:#dfb599}
+.card-metric {display:none}
+@media (max-width:1100px) {
+  .workspace {grid-template-columns:155px minmax(0,1fr)}
+  .group-names th .ic {display:none}
+  .matrix-count {gap:3px}
+  .athlete-row td {padding:2px}
+}
+@media (max-width:950px) {
+  .workspace {grid-template-columns:minmax(0,1fr)}
+  .workspace > .entry {grid-column:1;grid-row:1}
+  .workspace > .stats {grid-column:1;grid-row:2}
+  .workspace > .history {grid-column:1;grid-row:3}
+  .point-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+@media (min-width:761px) and (max-height:820px) {
+  .sheet-toolbar {padding:8px 12px}
+  .rally-sheet thead {top:53px}
+  .sheet-status {padding:3px 12px}
+  .matrix-count {min-height:23px}
+  .group-names th {height:27px}
+  .metric-names th {height:28px}
+}
+@media (max-width:760px) {
+  .workspace {display:flex;flex-direction:column}
+  .workspace > * {width:100%}
+  .sheet-toolbar {gap:7px;flex-wrap:wrap;padding:9px 10px}
+  .sheet-toolbar h2 {font-size:17px}
+  .sheet-actions {gap:5px;flex-wrap:wrap}
+  .sheet-toolbar .heading-icon {display:none}
+  .sheet-actions kbd {display:none}
+  .sheet-status {padding:4px 10px;font-size:12px}
+  .rally-sheet,.rally-sheet tbody,.team-band,.team-band th {display:block;width:100%}
+  .rally-sheet colgroup,.rally-sheet thead {display:none}
+  .athlete-row {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:7px 9px 10px;border-bottom:1px solid var(--line)}
+  .athlete-row th {grid-column:1/-1;padding:4px 0 5px}
+  .athlete-row td,.athlete-row th,.athlete-row .boundary {border:0}
+  .athlete-row td {padding:0}
+  .card-metric {display:block;font-size:12px;line-height:1.25;color:var(--sub);min-height:30px;text-align:center;align-content:end;margin-bottom:3px}
+  .matrix-count {min-height:32px;background:#fff;border-color:#dce4d9}
+  .sheet-actions .undo,.sheet-actions .fix {font-size:12px}
+}
+@media (max-width:490px) {
+  .athlete-row {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sheet-toolbar .point-num {font-size:12px;padding:3px 5px}
+  .sheet-toolbar {padding:8px}
+  .sheet-toolbar h2 {font-size:16px}
+  .sheet-toolbar .panel-heading {gap:5px}
+  .sheet-actions .primary {padding:7px}
+  .card-metric {min-height:16px}
+  .sheet-actions .undo svg {display:none}
+}
+#game-report[hidden] {display:none}
+.rd-dialog.game-report-dialog {width:min(890px,94vw);max-height:90dvh;padding:18px;overflow:auto}
+.game-match {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px;padding:16px 12px;border-radius:8px;background:#174535;color:#fff;text-align:center}
+.game-match strong {font-size:clamp(16px,2vw,23px);overflow-wrap:anywhere}
+.game-match small,.game-set small {display:block;font-size:12px}
+.game-match b {font:700 31px var(--mono)}
+.game-scorelist {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+.game-set {padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:#f2f6ef}
+.game-set strong {font:600 16px var(--mono)}
+.game-export {display:flex;justify-content:flex-end;margin-top:12px}
+.game-report-dialog .vb-stats {padding:16px 0 0}
+@media(max-width:480px){.game-match{gap:7px}.rd-dialog.game-report-dialog{padding:12px}}
+
+:lang(en) .sheet-toolbar {flex-wrap:wrap}
+:lang(en) .sheet-actions {flex-wrap:wrap}
+:lang(en) .rally-sheet .metric-names th {hyphens:auto}
+:lang(en) .vb-stats h2,:lang(en) .vb-stats h3 {line-height:1.25}
+:lang(en) .vb-stats .vs-player-table thead th {hyphens:auto;overflow-wrap:anywhere}
+:lang(en) .vb-stats .vs-player-table col:first-child {width:18%}
+@media(min-width:761px) and (max-width:1300px) {
+  :lang(en) .group-names th .ic {display:none}
+}
+@media(max-width:760px) {
+  :lang(en) .athlete-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr))}
+  :lang(en) .athlete-row td {display:flex;flex-direction:column;justify-content:flex-end}
+  :lang(en) .card-metric {line-height:1.35;min-height:2.7em;font-size:13px;overflow-wrap:normal}
+  :lang(en) .sheet-status {flex-wrap:wrap}
+}
+@container (max-width:440px) {
+  :lang(en) .vb-stats > .panel-heading {flex-wrap:wrap}
+  :lang(en) .vb-stats .vs-point {max-width:100%;flex-wrap:wrap}
+  :lang(en) .vb-stats .vs-player-table,:lang(en) .vb-stats .vs-player-table tbody {display:block}
+  :lang(en) .vb-stats .vs-player-table colgroup {display:none}
+  :lang(en) .vb-stats .vs-player-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  :lang(en) .vb-stats .vs-player-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 0;gap:3px 12px;}
+  :lang(en) .vb-stats .vs-player-table tbody th {grid-column:1/-1;background:#f4f7f3}
+  :lang(en) .vb-stats .vs-player-table tbody th,:lang(en) .vb-stats .vs-player-table tbody td {text-align:left;border:0;padding:3px 5px}
+  :lang(en) .vb-stats .vs-player-table td::before {content:attr(data-label);display:block;margin-bottom:2px;font:500 13px/1.35 system-ui,sans-serif;color:var(--sub);letter-spacing:normal}
+}
