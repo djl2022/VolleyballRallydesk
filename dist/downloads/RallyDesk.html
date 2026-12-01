@@ -308,7 +308,7 @@
     <div class="head-actions"><span class="saved" id="saved" role="status"></span><button class="btn" data-do="data" aria-label="数据管理" data-en-label="Match data"><i data-icon="archive"></i><span data-en="Match data">数据管理</span></button></div>
   </div></header>
   <main class="wrap">
-    <div class="page-head"><div class="page-title"><span class="section-mark"></span><h1 data-en="Match desk">比赛工作台</h1></div><div class="head-tools"><button class="btn language-toggle" type="button" id="language-toggle" lang="en">English</button><span id="sample"></span><button class="btn" id="game-report" data-do="game-report" data-en="Match report" hidden>整场统计</button><button class="btn" data-do="newset"><i data-icon="plus"></i><span data-en="New set">新建局</span></button></div></div>
+    <div class="page-head"><div class="page-title"><span class="section-mark"></span><h1 data-en="Match desk">比赛工作台</h1></div><div class="head-tools"><button class="btn language-toggle" type="button" id="language-toggle" lang="en">English</button><span id="sample"></span><button class="btn" id="game-report" data-do="game-report" data-en="Match report" hidden>整场统计</button><button class="btn" data-do="newset"><i data-icon="plus"></i><span data-en="New set">新建局</span></button><button class="btn primary" type="button" data-do="newmatch" data-en="New match">新建比赛</button></div></div>
     <section class="scoreboard" id="scoreboard" aria-label="本局比分" data-en-label="Set score"></section>
     <div class="workspace">
       <aside class="panel history" id="history" aria-label="逐分导航" data-en-label="Point history"></aside>
@@ -662,7 +662,7 @@
     const point = checkedPoint(state, set, index);
     point.confirmed = true;
     if (index + 1 < set.points.length) return index + 1;
-    if (set.closed) return index;
+    if (set.closed || set.finished) return index;
     set.points.push(makePoint());
     return index + 1;
   }
@@ -681,6 +681,16 @@
     if (emptyTail) set.points.pop();
     played.forEach(point => { point.confirmed = true; });
     set.closed = true;
+    return set.points.length - 1;
+  }
+
+  function reopen(state, set) {
+    check(set && state.sets.includes(set), t('找不到这一局。', 'Set not found.'));
+    if ((set.closed || set.finished) && set.points.at(-1).confirmed) {
+      set.points.push(makePoint());
+    }
+    set.closed = false;
+    delete set.finished;
     return set.points.length - 1;
   }
 
@@ -873,6 +883,14 @@
   function parse(json) {
     let state;
     try { state = JSON.parse(json); } catch { throw new Error(t('文件内容不是有效的 JSON。', 'This file does not contain valid JSON.')); }
+    if (Array.isArray(state?.sets)) {
+      for (const set of state.sets) {
+        if (typeof set?.finished === 'boolean' && (set.closed === undefined || typeof set.closed === 'boolean')) {
+          set.closed = set.finished || Boolean(set.closed);
+          delete set.finished;
+        }
+      }
+    }
     return upgradeScoring(validateState(state));
   }
 
@@ -914,7 +932,7 @@
 
   globalThis.VB = Object.freeze({
     stats, additiveStats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer, upgradeScoring,
-    validatePoint, validateState, validateCrossTeamLinks, advance, finish, score, totals, calculateRates, demo, parse, save, load
+    validatePoint, validateState, validateCrossTeamLinks, advance, finish, reopen, score, totals, calculateRates, demo, parse, save, load
   });
 })();
 </script><script>(() => {
@@ -2503,14 +2521,14 @@
     render();
   }
 
-  function openSet(state,onSave, previous=[]) {
-    const view = modal(t('新建局', 'New set'),true);
+  function openSet(state,onSave, previous=[], firstInNewMatch=false) {
+    const view = modal(firstInNewMatch ? t('新比赛 · 第 1 局', 'New match · Set 1') : t('新建局', 'New set'),true);
     const choices = [];
     const ready = state.teams.length >= 2;
     function openRoster() {
       const current = choices.map(s=>s.value);
       view.close();
-      openTeams(state,onSave,()=>openSet(state,onSave,current));
+      openTeams(state,onSave,()=>openSet(state,onSave,current,firstInNewMatch));
     }
     if (ready) {
       for (let i=0; i<2; i++) {
@@ -2529,7 +2547,7 @@
         select.addEventListener('change', updateNote);
         field.append(title,select,note); view.body.append(field); choices.push(select);
       }
-      view.footer.append(button(t('管理球队', 'Manage teams'),openRoster,'vs-button vs-quiet vs-left'),button(t('取消', 'Cancel'),view.close),button(t('开始本局', 'Start set'),()=>{
+      view.footer.append(button(t('管理球队', 'Manage teams'),openRoster,'vs-button vs-quiet vs-left'),button(t('取消', 'Cancel'),view.close),button(firstInNewMatch ? t('下一步', 'Next') : t('开始本局', 'Start set'),()=>{
         let set;
         try { set = VB.addSet(state, choices[0].value, choices[1].value); }
         catch (error) { view.showError(error.message); return; }
@@ -2541,7 +2559,86 @@
     }
   }
 
-  window.VolleySetup = {openTeams,openSet};
+  window.VolleySetup = {openTeams,openSet,modal,button};
+})();
+</script><script>(() => {
+  'use strict';
+
+  const {openTeams, openSet, modal, button} = window.VolleySetup;
+  const t = (zh, en) => window.RDI18n.text(zh, en);
+  const primary = 'vs-button vs-primary';
+
+  function open({state, room, downloadBackup, onStart}) {
+    const view = modal(t('新建比赛', 'New match'), true);
+    const hasRecord = state.teams.length > 0 || state.sets.length > 0;
+    view.body.textContent = t(
+      '选择新比赛使用的球队名单。选好对阵双方后，即可从第 1 局 0:0 开始记分。',
+      'Choose the rosters for the new match, then select the two teams for Set 1. Scoring starts at 0–0.'
+    );
+
+    function prepare(reuse) {
+      view.close();
+      const draft = VB.createState();
+      if (reuse) draft.teams = JSON.parse(JSON.stringify(state.teams));
+      function chooseTeams() {
+        openSet(draft, event => {
+          if (event.type !== 'set') return;
+          const set = draft.sets[0];
+          set.number = 1;
+          draft.game = {version:1, teamIds:[...set.teamIds], setIds:[set.id]};
+          confirm(draft);
+        }, [], true);
+      }
+      if (reuse && draft.teams.length >= 2) chooseTeams();
+      else openTeams(draft, chooseTeams);
+    }
+
+    function confirm(draft) {
+      const final = modal(t('确认新比赛', 'Confirm new match'), true);
+      const matchup = document.createElement('strong');
+      matchup.textContent = draft.sets[0].rosters.map(team => team.name).join(' vs ');
+      final.body.append(matchup);
+      if (hasRecord) {
+        const note = document.createElement('p');
+        note.className = 'vs-note';
+        const scope = room
+          ? t('这会替换联机房间内所有人正在使用的比赛。', 'This replaces the match for everyone in the shared room.')
+          : t('这会替换此浏览器工作台中的比赛。', 'This replaces the current match in this browser.');
+        note.textContent = scope + t(
+          '当前记录有 ' + state.teams.length + ' 支队伍、' + state.sets.length + ' 局。要保留这份记录，请先下载备份。',
+          ' The current record contains ' + state.teams.length + ' teams and ' + state.sets.length + ' sets. Download a backup to keep it.'
+        );
+        final.body.append(note);
+        final.footer.append(button(t('备份当前比赛 · TXT', 'Back up current match · TXT'), () => downloadBackup(state), 'vs-button vs-quiet vs-left'));
+      }
+      let saving = false;
+      const dialog = final.body.closest('dialog');
+      dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+      final.footer.append(button(t('取消', 'Cancel'), final.close), button(t('开始新比赛', 'Start new match'), async () => {
+        if (saving) return;
+        saving = true;
+        const buttons = dialog.querySelectorAll('button');
+        for (const b of buttons) b.disabled = true;
+        try {
+          await onStart(draft);
+          final.close();
+        } catch (error) {
+          saving = false;
+          for (const b of buttons) b.disabled = false;
+          final.showError(error.message || t('新比赛未能开始，请重试。', 'Could not start the new match. Try again.'));
+        }
+      }, primary));
+    }
+
+    const preferNewRosters = state.sets.length > 0 && state.sets.every(set => set.demo);
+    view.footer.append(button(t('取消', 'Cancel'), view.close));
+    if (state.teams.length) {
+      view.footer.append(button(t('沿用球队名单', 'Use existing rosters'), () => prepare(true), preferNewRosters ? 'vs-button' : primary));
+    }
+    view.footer.append(button(t('填写新名单', 'Enter new rosters'), () => prepare(false), preferNewRosters || !state.teams.length ? primary : 'vs-button'));
+  }
+
+  window.VolleyNewMatch = {open};
 })();
 </script><script>(() => {
   'use strict';
@@ -3293,7 +3390,7 @@
   if (!lanHost && params.has('room')) {
     // A shared room is served by the host computer. A static copy must never
     // forward its room key or silently start a separate local match.
-    document.querySelectorAll('.topbar nav,.head-actions,[data-do="newset"],.workspace').forEach(el=>el.remove());
+    document.querySelectorAll('.topbar nav,.head-actions,[data-do="newset"],[data-do="newmatch"],.workspace').forEach(el=>el.remove());
     $('#brand-icon').innerHTML=icon('ball');
     const board=$('#scoreboard');
     function showLocalLink() {
@@ -3507,7 +3604,12 @@
   function renderDesk(){
     render();
     if(!activeSet()) return;
-    const foot=$("#history");if(!closed(activeSet())){const end=document.createElement("button");end.className="end-set";end.dataset.do="finish";end.innerHTML=icon("flag")+tr("结束本局", "Finish set");foot.append(end)}
+    const finished=closed(activeSet());
+    const button=document.createElement('button');
+    button.className='end-set';
+    button.dataset.do=finished?'reopen':'finish';
+    button.innerHTML=finished?icon('entry')+tr('继续本局','Resume set'):icon('flag')+tr('结束本局','Finish set');
+    $('#history').append(button);
   }
   function adopt(snapshot,follow=true){
     if(!snapshot.state||snapshot.rev<rev)return;
@@ -3579,12 +3681,11 @@
       if(closed(draft)&&i===nextIndex)toast(tr("本分已保存。", "Point saved."));
     });
   }
-  function manage(type,startFresh=false){
+  function manage(type){
     if(pending)return toast(tr("正在保存，请稍候。", "Saving. Please wait."));
-    const draft=startFresh?VB.createState():clone(state);
+    const draft=clone(state);
     let dialogRevision=rev;
-    const fn=type==='teams'?'openTeams':'openSet';
-    window.VolleySetup[fn](draft, event=>{
+    function saveDraft(event){
       // Creating a set can include saving new rosters first.
       const updated=clone(draft);
       enqueue(async()=>{
@@ -3593,6 +3694,30 @@
         else if(!activeSet())selectSet(state.sets.at(-1)?.id);
         toast(event?.type==='set'?tr("新局已就绪。", "Set ready."):tr("球队名单已保存。", "Roster saved."));
       });
+    }
+    if(type==='teams')window.VolleySetup.openTeams(draft,saveDraft);
+    else window.VolleySetup.openSet(draft,saveDraft,activeSet()?.teamIds);
+  }
+  async function saveMatchChange(next,base){
+    if(room){await replace(next,base);return}
+    if(base!==rev)throw new Error(tr('另一标签页更新了比赛，请重新打开后再操作。','Another tab changed the match. Reopen this action to continue.'));
+    try {VB.save(next)}
+    catch {throw new Error(tr('无法保存更改，请检查浏览器存储空间。','The change could not be saved. Check your browser storage.'))}
+    state=next;persistenceError='';
+  }
+  function newMatch(){
+    if(pending)return toast(tr('正在保存，请稍候。','Saving. Please wait.'));
+    const base=rev, original=clone(state);
+    VolleyNewMatch.open({state:original,room:!!room,
+      downloadBackup:()=>download(RDTransfer.backupBlob(original,'txt'),tr('RallyDesk-上一场比赛.txt','RallyDesk-previous-match.txt')),
+      onStart:async next=>{
+        pending++;saved();
+        try{
+          await saveMatchChange(next,base);
+          selectSet(next.sets[0].id);
+          toast(tr('新比赛已开始。','New match started.'));
+        }finally{pending--;renderDesk()}
+      }
     });
   }
   function assign(){
@@ -3653,7 +3778,7 @@
       !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
       !standalone && '<a class="btn" href="downloads/'+tr('RallyDesk.html', 'RallyDesk-EN.html')+'" download>'+tr("下载离线单文件", "Download offline edition")+'</a>',
       !standalone && '<a class="btn" href="downloads/RallyDesk-LAN.zip" download>'+tr("下载局域网多人版", "Download LAN edition")+'</a>',
-      state.sets.some(s=>s.demo) && '<button class="btn" data-data="fresh">'+tr("从空白名单开始正式记录", "Start with empty rosters")+'</button>'
+      '<button class="btn" data-data="fresh">'+tr('新建比赛','New match')+'</button>'
     ].filter(Boolean).join('');
     const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+transferOptions+options+
       '</div><input type="file" hidden>');
@@ -3676,9 +3801,9 @@
       }
       if(action==='set-csv')exportSetCsv();
       if(action==='merge')openMerge();
+      if(action==='fresh')newMatch();
       if(action==='backup')download(RDTransfer.backupBlob(state,'json'),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
       if(action==='csv')csv();
-      if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
     });
     file.onchange=async()=>{
       const chosen=file.files[0];
@@ -3697,6 +3822,17 @@
     const id=setId,base=rev;confirmAction(tr("结束本局", "Finish set"),tr("确认本局比分并收起最后一个空白分。之后仍可从逐分导航回看和修正。", "Confirm the set score and remove the trailing empty point. You can still review and edit rallies in Point history."),tr("确认结束", "Finish set"),()=>enqueue(async()=>{
       const next=clone(state),s=next.sets.find(t=>t.id===id);VB.finish(next,s);await replace(next,base);selectSet(id);toast(tr("本局已结束。", "Set finished."));
     }));
+  }
+  function reopenSet(){
+    if(pending||!activeSet()||!closed(activeSet()))return;
+    const id=setId,base=rev;
+    enqueue(async()=>{
+      const next=clone(state),set=next.sets.find(s=>s.id===id);
+      VB.reopen(next,set);
+      await saveMatchChange(next,base);
+      selectSet(id);
+      toast(tr('已继续本局。','Set resumed.'));
+    });
   }
   document.addEventListener('contextmenu',e=>{
     const cell=e.target.closest('#entry button.matrix-count');
@@ -3724,10 +3860,12 @@
       case 'correct':correcting=!correcting;renderDesk();break;
       case 'desk':window.scrollTo({top:0,behavior:'smooth'});break;
       case 'teams':case 'newset':manage(b.dataset.do);break;
+      case 'newmatch':newMatch();break;
       case 'winner':assign();break;
       case 'data':dataMenu();break;
       case 'game-report':showGameReport();break;
       case 'finish':finish();break;
+      case 'reopen':reopenSet();break;
       case 'next':advance();break;
     }
   });

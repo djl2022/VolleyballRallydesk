@@ -55,7 +55,7 @@ instructions = """RallyDesk 排球技术台
 单人使用
 双击 RallyDesk.html 即可离线记分。首次打开是示例局，可直接试点。
 双击 RallyDesk-EN.html 可直接打开英文界面。在同一页面点 English 或中文即可切换并继续记录当前分。
-正式比赛从「数据管理 → 从空白名单开始正式记录」开始，填好名单后点「新建局」。
+正式开赛点工作台顶部「新建比赛」，沿用或填写名单，选好双方，再点「下一步 → 开始新比赛」。确认页可备份当前比赛 TXT。
 两队上下排列，15 项技术计数全部可见。计数格左键加 1，右键减 1，最低为 0。右键减一也可撤销。
 每个有效回合，双方合计最多一次发球、一次一传。点 ACE 或发球失误会自动记一次发球；若同一球员已有单独的发球总数，直接补上结果即可。
 一传在失误、不到位、到位、完美到位四档中择一，自动记一次一传。旧备份中的半到位归入不到位。
@@ -82,7 +82,7 @@ Enter 确认当前分并进入下一分。错点可撤销或切换「修正 −1
 CSV 逐局、逐球员列出全部 15 项统计，以及进攻成功率、进攻效率、一传到位率和一传效率。
 
 各自记录不同的局，赛后合成一场比赛
-一个人可以记录多局，每局记完点「结束本局」，再点「新建局」记录下一局。
+一个人可以记录多局，每局记完点「结束本局」，再点「新建局」记录下一局。若提前结束了某局，在逐分导航中选中它，点「继续本局」从原比分续记。
 从「数据管理 → 导出比赛备份 · JSON」可以一次导出本机记录的全部局，发送给汇总人。如只想发送一局，可选「导出本局 · JSON」。
 汇总人在「数据管理 → 按局汇总整场比赛」中添加这些文件，也可以加入当前设备的记录。核对队名、比分，勾选所需各局并按真实顺序填写目标局号。
 队名和同队球员代号一致时会自动对应。有不同写法时，在对照框中选择对应的球队或球员；真正新增的球员可以保留为独立球员。不同队的同号球员分别统计。
@@ -94,7 +94,7 @@ english_instructions = """RallyDesk · Volleyball Stats
 © 2026 daijl22@mails.tsinghua.edu.cn
 
 Score offline
-Open RallyDesk-EN.html in a browser. Use the demo to try the controls. For a new match, open Match data and select Start with empty rosters. Add your teams, then choose New set.
+Open RallyDesk-EN.html in a browser. Use the demo to try the controls. Select New match at the top, use existing rosters or enter new ones, choose the teams, then select Next. Back up the previous match if needed and confirm Start new match. Select New set to add a set. Choose Resume set in Point history to keep scoring a finished set.
 Click a cell to add one. Right-click to subtract one, or use Correct −1 on a touchscreen. Recording an outcome also counts the attempt. Each rally allows one serve and one reception. A regular serve requires an opposing reception. An ace can be recorded on its own. A service error ends the rally.
 Press Enter to confirm a point. Point history lets you review or correct earlier rallies. Player statistics includes attack and reception figures, block points, digs and aces. The set and match reports highlight each metric’s leaders across both teams, including ties. Positive reception percentage counts good and perfect passes out of all receptions.
 Use the language button to switch between English and Chinese while keeping your place in the same match.

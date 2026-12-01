@@ -36,7 +36,7 @@ GitHub Pages 只托管静态文件。多人同时编辑同一分需要主持人�
 | 几个人同时记同一分 | [局域网多人包](dist/downloads/RallyDesk-LAN.zip) | 主持人电脑。其他人通过同一 Wi-Fi 打开房间链接 |
 | 每人各记不同的局 | 各自使用离线版，可在局间或局中导出 JSON | 汇总人在「数据管理 → 按局汇总整场比赛」中指定局号，进行中的局可以继续记 |
 
-**第一次从 GitHub 下载**，点上表的文件链接，在文件页点 **Download raw file**（下载按钮）。HTML 保存到电脑后双击即可使用，无需安装 Python。首次打开有示例局可供练习。正式比赛从「数据管理 → 从空白名单开始正式记录」进入，保存两队名单后点「新建局」。
+**第一次从 GitHub 下载**，点上表的文件链接，在文件页点 **Download raw file**（下载按钮）。HTML 保存到电脑后双击即可使用，无需安装 Python。首次打开有示例局可供练习。正式开赛点工作台顶部的「新建比赛」，沿用或填写名单，选好双方后点「下一步」。可先下载旧比赛的 TXT 备份，再确认「开始新比赛」。同场加一局点「新建局」。提前结束了一局时，在逐分导航选择那一局，点「继续本局」，从原比分接着记。
 
 ![RallyDesk 中文工作台，左侧显示逐分比分，右侧按球队上下排列录入格](docs/images/desk-zh.png)
 
@@ -67,7 +67,7 @@ For a file handoff on a phone, choose **Match data → Export match · TXT** or 
 
 To hand off a match by phone, open **Match data → Share match code** or **Share this set’s code** and send the text in chat. The recipient can use **Paste match code** to preview and restore the match, or add each scorer’s code under **Merge sets into a match**.
 
-RallyDesk records volleyball statistics one rally at a time. Both rosters stay on screen. Download the [English offline edition](dist/downloads/RallyDesk-EN.html) using **Download raw file**, then open the saved HTML in your browser. The demo is ready to try. For a real match, choose **Match data → Start with empty rosters**, enter your teams and select **New set**.
+RallyDesk records volleyball statistics one rally at a time. Both rosters stay on screen. Download the [English offline edition](dist/downloads/RallyDesk-EN.html) using **Download raw file**, then open the saved HTML in your browser. Choose **New match** at the top to use existing rosters or enter new ones. Select the two teams, choose **Next**, back up the previous match if needed and confirm **Start new match**. Use **New set** for another set in the same match. To keep scoring a finished set, select it in Point history and choose **Resume set**.
 
 Click a player's stat to add one, right-click to subtract one, and press **Enter** to confirm the point. You can switch between English and Chinese while keeping your place. The [illustrated user guide](docs/user-guide.en.md) covers scoring, corrections, player percentages, backups and merging sets from separate devices.
 

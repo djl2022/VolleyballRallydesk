@@ -12,10 +12,10 @@ For several people scoring the **same rally**, use the [shared LAN room](#score-
 
 ## Enter your teams and start a set
 
-1. From the demo, open **Match data → Start with empty rosters → Enter first team**. Saving the first new team replaces the demo and its records. To keep any of those records, use **Export match backup · JSON** first.
+1. Select **New match** at the top. Choose **Use existing rosters** to go straight to team selection, or **Enter new rosters** to build a new list.
 2. Enter a **Team name**. For each player, enter a **Player code** and select a **Position**. A jersey number, initials or nickname all work. Use a unique code within each team. Opponents may use the same number.
 3. Choose **+ Add player** for another row. To enter a whole lineup, choose **Paste roster**, enter one player per line and choose **Add to roster**. For example, paste `07 S` on one line and `11 OH` on the next.
-4. Use **+ Add team** for the other roster, then **Save rosters**. Choose **New set**, select **Team A** and **Team B**, and choose **Start set**. You can keep more teams in the list and choose a different matchup for a later set.
+4. Use **+ Add team** for the other roster, then **Save rosters**. Select **Team A** and **Team B** and choose **Next**. Choose **Back up current match · TXT** if you want to keep the old records. **Start new match** replaces the desk with Set 1 at 0–0. In a LAN room this switches the match for all scorers. Use **New set** to add a set later.
 
 The position codes are **S** for setter, **OH** for outside hitter, **OPP** for opposite, **MB** for middle blocker, **L** for libero and **DS** for defensive specialist. Edits under **Teams** apply to newly created sets. Each existing set keeps the roster it started with.
 
@@ -52,7 +52,7 @@ Across both teams, each rally allows one serve and one reception. If you entered
 - **Undo** reverses your last available click, including its linked attempt. To subtract a specific count, right-click its cell. On a touchscreen, choose **Correct −1**, tap the cell, then choose **Exit −1 mode**. Subtracting an outcome also subtracts one attempt.
 - To change a serve or reception attributed to the wrong player, remove the original entry first. If it has a recorded outcome, subtract that outcome. Then enter the correct player and result.
 - Under **Point history**, choose the set and rally to correct. Its entry grid reopens, and the score progression and totals update as you edit. A lone reception error leaves the point pending until you record the rally-ending play or manually award the point.
-- After the final rally, choose **Finish set** and confirm. The trailing blank entry is removed. You can still review and correct a finished set. Choose **New set** for the next one.
+- After the final rally, choose **Finish set** and confirm. To continue scoring the same set, select it in Point history and choose **Resume set**. The existing score and rallies carry over. The set counts toward sets won again when it is finished. Choose **New set** for the next one.
 
 ## Read and export the statistics
 

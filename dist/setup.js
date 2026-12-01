@@ -254,14 +254,14 @@
     render();
   }
 
-  function openSet(state,onSave, previous=[]) {
-    const view = modal(t('新建局', 'New set'),true);
+  function openSet(state,onSave, previous=[], firstInNewMatch=false) {
+    const view = modal(firstInNewMatch ? t('新比赛 · 第 1 局', 'New match · Set 1') : t('新建局', 'New set'),true);
     const choices = [];
     const ready = state.teams.length >= 2;
     function openRoster() {
       const current = choices.map(s=>s.value);
       view.close();
-      openTeams(state,onSave,()=>openSet(state,onSave,current));
+      openTeams(state,onSave,()=>openSet(state,onSave,current,firstInNewMatch));
     }
     if (ready) {
       for (let i=0; i<2; i++) {
@@ -280,7 +280,7 @@
         select.addEventListener('change', updateNote);
         field.append(title,select,note); view.body.append(field); choices.push(select);
       }
-      view.footer.append(button(t('管理球队', 'Manage teams'),openRoster,'vs-button vs-quiet vs-left'),button(t('取消', 'Cancel'),view.close),button(t('开始本局', 'Start set'),()=>{
+      view.footer.append(button(t('管理球队', 'Manage teams'),openRoster,'vs-button vs-quiet vs-left'),button(t('取消', 'Cancel'),view.close),button(firstInNewMatch ? t('下一步', 'Next') : t('开始本局', 'Start set'),()=>{
         let set;
         try { set = VB.addSet(state, choices[0].value, choices[1].value); }
         catch (error) { view.showError(error.message); return; }
@@ -292,5 +292,5 @@
     }
   }
 
-  window.VolleySetup = {openTeams,openSet};
+  window.VolleySetup = {openTeams,openSet,modal,button};
 })();

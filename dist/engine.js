@@ -309,7 +309,7 @@
     const point = checkedPoint(state, set, index);
     point.confirmed = true;
     if (index + 1 < set.points.length) return index + 1;
-    if (set.closed) return index;
+    if (set.closed || set.finished) return index;
     set.points.push(makePoint());
     return index + 1;
   }
@@ -328,6 +328,16 @@
     if (emptyTail) set.points.pop();
     played.forEach(point => { point.confirmed = true; });
     set.closed = true;
+    return set.points.length - 1;
+  }
+
+  function reopen(state, set) {
+    check(set && state.sets.includes(set), t('找不到这一局。', 'Set not found.'));
+    if ((set.closed || set.finished) && set.points.at(-1).confirmed) {
+      set.points.push(makePoint());
+    }
+    set.closed = false;
+    delete set.finished;
     return set.points.length - 1;
   }
 
@@ -520,6 +530,14 @@
   function parse(json) {
     let state;
     try { state = JSON.parse(json); } catch { throw new Error(t('文件内容不是有效的 JSON。', 'This file does not contain valid JSON.')); }
+    if (Array.isArray(state?.sets)) {
+      for (const set of state.sets) {
+        if (typeof set?.finished === 'boolean' && (set.closed === undefined || typeof set.closed === 'boolean')) {
+          set.closed = set.finished || Boolean(set.closed);
+          delete set.finished;
+        }
+      }
+    }
     return upgradeScoring(validateState(state));
   }
 
@@ -561,6 +579,6 @@
 
   globalThis.VB = Object.freeze({
     stats, additiveStats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer, upgradeScoring,
-    validatePoint, validateState, validateCrossTeamLinks, advance, finish, score, totals, calculateRates, demo, parse, save, load
+    validatePoint, validateState, validateCrossTeamLinks, advance, finish, reopen, score, totals, calculateRates, demo, parse, save, load
   });
 })();

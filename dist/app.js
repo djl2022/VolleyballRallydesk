@@ -38,7 +38,7 @@
   if (!lanHost && params.has('room')) {
     // A shared room is served by the host computer. A static copy must never
     // forward its room key or silently start a separate local match.
-    document.querySelectorAll('.topbar nav,.head-actions,[data-do="newset"],.workspace').forEach(el=>el.remove());
+    document.querySelectorAll('.topbar nav,.head-actions,[data-do="newset"],[data-do="newmatch"],.workspace').forEach(el=>el.remove());
     $('#brand-icon').innerHTML=icon('ball');
     const board=$('#scoreboard');
     function showLocalLink() {
@@ -252,7 +252,12 @@
   function renderDesk(){
     render();
     if(!activeSet()) return;
-    const foot=$("#history");if(!closed(activeSet())){const end=document.createElement("button");end.className="end-set";end.dataset.do="finish";end.innerHTML=icon("flag")+tr("结束本局", "Finish set");foot.append(end)}
+    const finished=closed(activeSet());
+    const button=document.createElement('button');
+    button.className='end-set';
+    button.dataset.do=finished?'reopen':'finish';
+    button.innerHTML=finished?icon('entry')+tr('继续本局','Resume set'):icon('flag')+tr('结束本局','Finish set');
+    $('#history').append(button);
   }
   function adopt(snapshot,follow=true){
     if(!snapshot.state||snapshot.rev<rev)return;
@@ -324,12 +329,11 @@
       if(closed(draft)&&i===nextIndex)toast(tr("本分已保存。", "Point saved."));
     });
   }
-  function manage(type,startFresh=false){
+  function manage(type){
     if(pending)return toast(tr("正在保存，请稍候。", "Saving. Please wait."));
-    const draft=startFresh?VB.createState():clone(state);
+    const draft=clone(state);
     let dialogRevision=rev;
-    const fn=type==='teams'?'openTeams':'openSet';
-    window.VolleySetup[fn](draft, event=>{
+    function saveDraft(event){
       // Creating a set can include saving new rosters first.
       const updated=clone(draft);
       enqueue(async()=>{
@@ -338,6 +342,30 @@
         else if(!activeSet())selectSet(state.sets.at(-1)?.id);
         toast(event?.type==='set'?tr("新局已就绪。", "Set ready."):tr("球队名单已保存。", "Roster saved."));
       });
+    }
+    if(type==='teams')window.VolleySetup.openTeams(draft,saveDraft);
+    else window.VolleySetup.openSet(draft,saveDraft,activeSet()?.teamIds);
+  }
+  async function saveMatchChange(next,base){
+    if(room){await replace(next,base);return}
+    if(base!==rev)throw new Error(tr('另一标签页更新了比赛，请重新打开后再操作。','Another tab changed the match. Reopen this action to continue.'));
+    try {VB.save(next)}
+    catch {throw new Error(tr('无法保存更改，请检查浏览器存储空间。','The change could not be saved. Check your browser storage.'))}
+    state=next;persistenceError='';
+  }
+  function newMatch(){
+    if(pending)return toast(tr('正在保存，请稍候。','Saving. Please wait.'));
+    const base=rev, original=clone(state);
+    VolleyNewMatch.open({state:original,room:!!room,
+      downloadBackup:()=>download(RDTransfer.backupBlob(original,'txt'),tr('RallyDesk-上一场比赛.txt','RallyDesk-previous-match.txt')),
+      onStart:async next=>{
+        pending++;saved();
+        try{
+          await saveMatchChange(next,base);
+          selectSet(next.sets[0].id);
+          toast(tr('新比赛已开始。','New match started.'));
+        }finally{pending--;renderDesk()}
+      }
     });
   }
   function assign(){
@@ -398,7 +426,7 @@
       !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
       !standalone && '<a class="btn" href="downloads/'+tr('RallyDesk.html', 'RallyDesk-EN.html')+'" download>'+tr("下载离线单文件", "Download offline edition")+'</a>',
       !standalone && '<a class="btn" href="downloads/RallyDesk-LAN.zip" download>'+tr("下载局域网多人版", "Download LAN edition")+'</a>',
-      state.sets.some(s=>s.demo) && '<button class="btn" data-data="fresh">'+tr("从空白名单开始正式记录", "Start with empty rosters")+'</button>'
+      '<button class="btn" data-data="fresh">'+tr('新建比赛','New match')+'</button>'
     ].filter(Boolean).join('');
     const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+transferOptions+options+
       '</div><input type="file" hidden>');
@@ -421,9 +449,9 @@
       }
       if(action==='set-csv')exportSetCsv();
       if(action==='merge')openMerge();
+      if(action==='fresh')newMatch();
       if(action==='backup')download(RDTransfer.backupBlob(state,'json'),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
       if(action==='csv')csv();
-      if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
     });
     file.onchange=async()=>{
       const chosen=file.files[0];
@@ -442,6 +470,17 @@
     const id=setId,base=rev;confirmAction(tr("结束本局", "Finish set"),tr("确认本局比分并收起最后一个空白分。之后仍可从逐分导航回看和修正。", "Confirm the set score and remove the trailing empty point. You can still review and edit rallies in Point history."),tr("确认结束", "Finish set"),()=>enqueue(async()=>{
       const next=clone(state),s=next.sets.find(t=>t.id===id);VB.finish(next,s);await replace(next,base);selectSet(id);toast(tr("本局已结束。", "Set finished."));
     }));
+  }
+  function reopenSet(){
+    if(pending||!activeSet()||!closed(activeSet()))return;
+    const id=setId,base=rev;
+    enqueue(async()=>{
+      const next=clone(state),set=next.sets.find(s=>s.id===id);
+      VB.reopen(next,set);
+      await saveMatchChange(next,base);
+      selectSet(id);
+      toast(tr('已继续本局。','Set resumed.'));
+    });
   }
   document.addEventListener('contextmenu',e=>{
     const cell=e.target.closest('#entry button.matrix-count');
@@ -469,10 +508,12 @@
       case 'correct':correcting=!correcting;renderDesk();break;
       case 'desk':window.scrollTo({top:0,behavior:'smooth'});break;
       case 'teams':case 'newset':manage(b.dataset.do);break;
+      case 'newmatch':newMatch();break;
       case 'winner':assign();break;
       case 'data':dataMenu();break;
       case 'game-report':showGameReport();break;
       case 'finish':finish();break;
+      case 'reopen':reopenSet();break;
       case 'next':advance();break;
     }
   });
