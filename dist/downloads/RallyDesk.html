@@ -1077,6 +1077,33 @@
     return VB.parse(json);
   }
 
+  function backupBlob(state, format) {
+    const json = JSON.stringify(state, null, 2);
+    if (format === 'txt') return new Blob([json, '\n'], {type: 'text/plain;charset=utf-8'});
+    if (format === 'json') return new Blob([json], {type: 'application/json'});
+    throw new TypeError('Unknown backup format');
+  }
+
+  async function readBackupFile(file) {
+    const invalidFile = () => new Error(t('请选择 RallyDesk 的 TXT 或 JSON 比赛备份。', 'Choose a RallyDesk TXT or JSON match backup.'));
+    if (file.size > maxBytes) {
+      // Android pickers sometimes expose every file type. Avoid buffering an unrelated large media file.
+      const start = (await file.slice(0, 4096).text()).trimStart();
+      if (start && !start.startsWith('{') && !start.startsWith(prefix) && !prefix.startsWith(start)) throw invalidFile();
+      if (start.startsWith(prefix) && file.size > maxCodeLength + 3) throw tooLarge();
+    }
+    const bytes = await file.arrayBuffer();
+    let text;
+    try {
+      text = new TextDecoder('utf-8', {fatal: true}).decode(bytes).trim();
+    } catch {
+      throw new Error(t('无法读取文字，请使用 UTF-8 编码的 TXT 或 JSON 比赛备份。', 'Use a UTF-8 TXT or JSON match backup.'));
+    }
+    if (text.startsWith('{')) return VB.parse(text);
+    if (text.startsWith(prefix)) return decode(text);
+    throw invalidFile();
+  }
+
   function transferDialog(title, hint, fieldLabel) {
     if (document.querySelector('.rd-transfer[open]')) return null;
     const modal = document.createElement('dialog');
@@ -1285,7 +1312,7 @@
     }
   }
 
-  globalThis.RDTransfer = Object.freeze({encode, decode, split, openShare, openPaste});
+  globalThis.RDTransfer = Object.freeze({encode, decode, split, backupBlob, readBackupFile, openShare, openPaste});
 })();
 </script><script>(() => {
   'use strict';
@@ -1988,14 +2015,14 @@
     dialog.setAttribute('aria-labelledby', 'vm-title');
     dialog.innerHTML = `<header><h2 id="vm-title">${t('合并为一场比赛', 'Merge sets into a match')}</h2><button class="vm-close" aria-label="${t('关闭', 'Close')}">×</button></header>
       <div class="vm-files"><button class="btn" data-vm="paste">${t('粘贴比赛码', 'Paste match code')}</button>
-        <button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
+        <button class="btn" data-vm="choose">${t('添加 TXT / JSON 备份', 'Add TXT / JSON backups')}</button>
         <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple><p>${t('每次可粘贴一位记录员的比赛码，也可以添加备份文件。勾选要汇总的局，按实际顺序编号。进行中或平分的局也可加入。', 'Paste one scorekeeper’s match code at a time or add backup files. Select the sets and assign their match order. You can include sets in progress and tied sets.')}</p></div>
       <div class="vm-list"></div>
       <footer><div class="vm-tools"><p class="vm-status" role="status"></p><button class="btn" data-vm="number" hidden>${t('按列表顺序编号', 'Number in listed order')}</button></div>
         <label class="vm-cross-option"><input type="checkbox" data-vm="cross"><span>${t('核对跨队同一球员（双面间谍）', 'Review players who represented both teams')}
         <small>${t('下载或打开前，可将两队代号配为同一人。同号球员默认各自统计。', 'Before downloading or opening, link a player’s codes across teams. Matching codes on opposing rosters stay separate by default.')}</small></span></label>
         <p class="vm-issue" role="alert"></p><div class="vm-actions">
-          <button class="btn primary" data-vm="download">${t('下载合并 JSON', 'Download merged JSON')}</button><button class="btn" data-vm="open">${t('打开合并结果', 'Open merged match')}</button>
+          <button class="btn primary" data-vm="download-txt">${t('下载合并 TXT', 'Download merged TXT')}</button><button class="btn" data-vm="download">${t('下载合并 JSON', 'Download merged JSON')}</button><button class="btn" data-vm="open">${t('打开合并结果', 'Open merged match')}</button>
         </div><div class="vm-confirm" hidden><p>${t('打开后将用合并比赛替换当前记录。需要保留当前比赛时，请先导出备份。', 'Opening the merged match will replace the current match. Export a backup first if you want to keep it.')}</p>
           <div class="vm-actions"><button class="btn" data-vm="cancel">${t('返回', 'Back')}</button><button class="btn primary" data-vm="confirm">${t('确认替换并打开', 'Replace and open match')}</button></div>
         </div></footer>`;
@@ -2040,7 +2067,7 @@
       else if (new Set(positions).size !== positions.length) problem = t('目标局号有重复，请为每一局指定不同的编号。', 'Two selected sets have the same number. Give each set a different number.');
       else if (positions.some(n => n > picked.length)) problem = t('目标局号须从第 1 局连续排列至第 ' + picked.length + ' 局。', 'Number the selected sets consecutively from 1 to ' + picked.length + '.');
       status.textContent = busy ? t('正在处理…', 'Processing…') : problem || (groups.length ? t('已选 ' + picked.length + ' 局', picked.length + (picked.length === 1 ? ' set selected' : ' sets selected')) : t('请添加要合并的比赛备份。', 'Add a backup to select sets.'));
-      for (const action of ['download','open']) btn(action).disabled = busy || !picked.length || !!problem;
+      for (const action of ['download-txt','download','open']) btn(action).disabled = busy || !picked.length || !!problem;
       btn('open').hidden = typeof onOpen !== 'function';
       btn('choose').disabled = busy;
       btn('paste').disabled = busy;
@@ -2092,7 +2119,7 @@
       controls();
       for (const file of files) {
         try {
-          addSource(file.name, VB.parse(await file.text()));
+          addSource(file.name, await RDTransfer.readBackupFile(file));
         } catch (error) {
           groups.push({name:file.name,rows:[],error:error.message || t('读取文件失败。', 'Unable to read this file.')});
         }
@@ -2120,10 +2147,10 @@
       controls();
     });
 
-    function download(state) {
+    function download(state, format) {
       const names = state.sets[0].rosters.map(team => team.name).join('_');
-      const filename = names.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,75) + '_' + t(state.sets.length + '局_比赛.json', state.sets.length + (state.sets.length === 1 ? '-set' : '-sets') + '_match.json');
-      const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+      const filename = names.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,75) + '_' + t(state.sets.length + '局_比赛', state.sets.length + (state.sets.length === 1 ? '-set' : '-sets') + '_match') + '.' + format;
+      const url = URL.createObjectURL(RDTransfer.backupBlob(state,format));
       const link = document.createElement('a');
       link.href = url;
       link.download = filename;
@@ -2138,7 +2165,8 @@
       const button = event.target.closest('button');
       if (!button || busy) return;
       if (button.classList.contains('vm-close')) {dialog.close();return;}
-      const action = button.dataset.vm;
+      const isTxtDownload = button.dataset.vm === 'download-txt';
+      const action = isTxtDownload ? 'download' : button.dataset.vm;
       if (action === 'choose') {fileInput.click();return;}
       if (action === 'paste') {
         RDTransfer.openPaste({
@@ -2183,7 +2211,7 @@
             const finalChoices = links === undefined ? choices : {...choices, crossTeamLinks:links};
             const result = VolleyGame.merge(entries, finalChoices);
             if (result.game?.warnings?.length) alert.textContent = result.game.warnings.join(' ');
-            if (action === 'download') download(result);
+            if (action === 'download') download(result,isTxtDownload ? 'txt' : 'json');
             else {
               pending = result;
               get('.vm-actions').hidden = true;
@@ -3377,13 +3405,13 @@
   function setBackup(set){
     return {version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
   }
-  function exportSet(){
+  function exportSet(format){
     const set=activeSet();
     if(!set)return;
     const name=set.rosters.map(t=>filenamePart(t.name)).join('_');
     const number=state.sets.indexOf(set)+1;
-    download(new Blob([JSON.stringify(setBackup(set),null,2)],{type:'application/json'}),
-      'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.json');
+    download(RDTransfer.backupBlob(setBackup(set),format),
+      'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.'+format);
   }
   function exportStatsCsv(report, wholeMatch) {
     const [a,b]=report.rosters;
@@ -3612,7 +3640,10 @@
       ? tr("本场由局域网主机保存。比赛备份包含此房间的全部局。", "The host saves this match. A backup includes every set in this room.")
       : tr("比赛备份包含本机的全部局，也可以单独导出正在查看的一局。", "A backup includes all sets on this device. You can also export the current set on its own.");
     const set=activeSet();
-    const transferOptions='<button class="btn primary" data-data="paste">'+icon('upload')+tr('粘贴比赛码','Paste match code')+'</button>'+
+    const transferOptions='<button class="btn primary" data-data="import">'+icon('upload')+tr('导入 TXT / JSON 备份','Import TXT / JSON backup')+'</button>'+
+      '<div class="data-share-options"><button class="btn" data-data="txt-match">'+icon('download')+tr('导出整场 · TXT','Export match · TXT')+'</button>'+
+      (set?'<button class="btn" data-data="txt-set">'+icon('download')+tr('导出本局 · TXT','Export this set · TXT')+'</button>':'')+'</div>'+
+      '<button class="btn" data-data="paste">'+icon('upload')+tr('粘贴比赛码','Paste match code')+'</button>'+
       '<div class="data-share-options"><button class="btn" data-data="share-match">'+tr('分享整场比赛码','Share match code')+'</button>'+
       (set?'<button class="btn" data-data="share-set">'+tr('分享本局比赛码','Share this set’s code')+'</button>':'')+'</div>';
     const options=[
@@ -3620,7 +3651,6 @@
       '<button class="btn" data-data="backup">'+icon('download')+tr("导出比赛备份 · JSON", "Export match backup · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="export-set">'+icon('download')+tr("导出本局 · JSON", "Export this set · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="set-csv">'+icon('download')+tr("导出本局技术统计 · CSV", "Export this set’s stats · CSV")+'</button>',
-      '<button class="btn" data-data="import">'+icon('upload')+tr("导入比赛备份", "Import match backup")+'</button>',
       '<button class="btn" data-data="csv">'+icon('download')+tr("导出球员统计 · CSV", "Export player stats · CSV")+'</button>',
       !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
       !standalone && '<a class="btn" href="downloads/'+tr('RallyDesk.html', 'RallyDesk-EN.html')+'" download>'+tr("下载离线单文件", "Download offline edition")+'</a>',
@@ -3629,24 +3659,41 @@
     ].filter(Boolean).join('');
     const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+transferOptions+options+
       '</div><input type="file" hidden>');
+    const fileError=document.createElement('p');
+    fileError.setAttribute('role','alert');
+    fileError.hidden=true;
+    d.querySelector('[data-data="import"]').after(fileError);
     const file=d.querySelector('input');
     d.addEventListener('click',e=>{const action=e.target.closest('[data-data]')?.dataset.data;if(!action)return;
-      if(action==='import'){file.click();return}
+      if(action==='import'){fileError.hidden=true;file.click();return}
       d.close();
       if(action==='paste')RDTransfer.openPaste({onImport:confirmImport,submitLabel:tr('预览比赛','Preview match')});
       if(action==='share-match')RDTransfer.openShare(state,{title:tr('分享整场比赛码','Share match code')});
       if(action==='share-set'&&set)RDTransfer.openShare(setBackup(set),{title:tr('分享本局比赛码','Share this set’s code')});
       if(action==='install')window.RDInstall.open();
-      if(action==='export-set')exportSet();
+      if(action==='export-set'||action==='txt-set')exportSet(action==='txt-set'?'txt':'json');
+      if(action==='txt-match'){
+        const count=state.sets.length;
+        download(RDTransfer.backupBlob(state,'txt'),tr('RallyDesk-整场-'+count+'局.txt','RallyDesk-match-'+count+(count===1?'-set.txt':'-sets.txt')));
+      }
       if(action==='set-csv')exportSetCsv();
       if(action==='merge')openMerge();
-      if(action==='backup')download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
+      if(action==='backup')download(RDTransfer.backupBlob(state,'json'),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
       if(action==='csv')csv();
       if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
     });
-    file.onchange=async()=>{try{
-      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());d.close();confirmImport(imported);
-    }catch(e){d.close();toast(e.message)}};
+    file.onchange=async()=>{
+      const chosen=file.files[0];
+      if(!chosen)return;
+      file.value='';
+      const importButton=d.querySelector('[data-data="import"]');
+      importButton.disabled=true;
+      try{
+        const imported=await RDTransfer.readBackupFile(chosen);
+        if(d.open){d.close();confirmImport(imported)}
+      }catch(e){fileError.textContent=e.message;fileError.hidden=false}
+      finally{importButton.disabled=false}
+    };
   }
   function finish(){
     const id=setId,base=rev;confirmAction(tr("结束本局", "Finish set"),tr("确认本局比分并收起最后一个空白分。之后仍可从逐分导航回看和修正。", "Confirm the set score and remove the trailing empty point. You can still review and edit rallies in Point history."),tr("确认结束", "Finish set"),()=>enqueue(async()=>{

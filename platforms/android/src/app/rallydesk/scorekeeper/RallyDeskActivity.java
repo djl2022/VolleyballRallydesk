@@ -96,8 +96,8 @@ public final class RallyDeskActivity extends Activity {
                     FileChooserParams params) {
                 if (pickerCallback != null) pickerCallback.onReceiveValue(null);
                 pickerCallback = callback;
-                // Some document providers label JSON backups as text/plain or application/octet-stream.
-                // Let the scorer choose the file and let the desk validate its JSON backup format.
+                // Document providers may assign different MIME types to the same backup.
+                // The desk checks the content of the selected TXT or JSON file.
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try { startActivityForResult(pick, PICK_FILES); }
@@ -138,7 +138,7 @@ public final class RallyDeskActivity extends Activity {
         @JavascriptInterface public void failed(boolean english) { notifyFile(english, false); }
 
         @JavascriptInterface public void offer(String name, String data, boolean english) {
-            if (name == null || data == null || !name.matches("[^/\\\\\\p{Cntrl}]+\\.(json|csv)")) {
+            if (data == null || !ExportProvider.validName(name)) {
                 failed(english); return;
             }
             io.execute(() -> {

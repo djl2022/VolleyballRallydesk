@@ -156,6 +156,33 @@
     return VB.parse(json);
   }
 
+  function backupBlob(state, format) {
+    const json = JSON.stringify(state, null, 2);
+    if (format === 'txt') return new Blob([json, '\n'], {type: 'text/plain;charset=utf-8'});
+    if (format === 'json') return new Blob([json], {type: 'application/json'});
+    throw new TypeError('Unknown backup format');
+  }
+
+  async function readBackupFile(file) {
+    const invalidFile = () => new Error(t('请选择 RallyDesk 的 TXT 或 JSON 比赛备份。', 'Choose a RallyDesk TXT or JSON match backup.'));
+    if (file.size > maxBytes) {
+      // Android pickers sometimes expose every file type. Avoid buffering an unrelated large media file.
+      const start = (await file.slice(0, 4096).text()).trimStart();
+      if (start && !start.startsWith('{') && !start.startsWith(prefix) && !prefix.startsWith(start)) throw invalidFile();
+      if (start.startsWith(prefix) && file.size > maxCodeLength + 3) throw tooLarge();
+    }
+    const bytes = await file.arrayBuffer();
+    let text;
+    try {
+      text = new TextDecoder('utf-8', {fatal: true}).decode(bytes).trim();
+    } catch {
+      throw new Error(t('无法读取文字，请使用 UTF-8 编码的 TXT 或 JSON 比赛备份。', 'Use a UTF-8 TXT or JSON match backup.'));
+    }
+    if (text.startsWith('{')) return VB.parse(text);
+    if (text.startsWith(prefix)) return decode(text);
+    throw invalidFile();
+  }
+
   function transferDialog(title, hint, fieldLabel) {
     if (document.querySelector('.rd-transfer[open]')) return null;
     const modal = document.createElement('dialog');
@@ -364,5 +391,5 @@
     }
   }
 
-  globalThis.RDTransfer = Object.freeze({encode, decode, split, openShare, openPaste});
+  globalThis.RDTransfer = Object.freeze({encode, decode, split, backupBlob, readBackupFile, openShare, openPaste});
 })();

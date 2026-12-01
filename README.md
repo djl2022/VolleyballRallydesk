@@ -8,6 +8,8 @@ GitHub Pages 的生产入口是 `dist/index.html`。部署成功后，[在线记
 
 ## 网页版和比赛数据
 
+手机传整场数据时，在「数据管理」点 **导出整场 · TXT**，把下载的 `.txt` 文件发给队友。只交接正在查看的一局可选 **导出本局 · TXT**。接收人在 **导入 TXT / JSON 备份** 中选择文件，核对队伍和局数后确认。各人分局记录时，汇总人可在 **按局汇总整场比赛 → 添加 TXT / JSON 备份** 中混选两种文件，并直接下载合并 TXT。
+
 **手机接力记分**：在「数据管理」选择「分享整场比赛码」或「分享本局比赛码」，复制后发给队友。对方打开「数据管理 → 粘贴比赛码」，预览队伍和局数再确认导入。如果是各记不同局，在「按局汇总整场比赛」里逐份粘贴并分配局号。比赛码包含当次分享的名单和逐分记录，可以通过聊天直接交接。
 
 在线版在浏览器中完成记分、图表、按局合并、JSON 导入导出和 CSV 导出。比赛保存在**当前设备、当前浏览器、当前网站地址**的本地存储中。在原网站或离线文件中通过「数据管理 → 导出比赛备份 · JSON」保存旧比赛，再在新地址导入。在支持安装的浏览器里，从「数据管理 → 安装 RallyDesk」查看安装方法和离线状态。
@@ -56,6 +58,8 @@ GitHub Pages 只托管静态文件。多人同时编辑同一分需要主持人�
 这四项都显示为百分比，相应尝试次数为 0 时显示「—」。一传效率会扣去每次一传失误，包括球被队友救回的情况。在本局或整场的球员表中点击指标列名，可在图中比较双方球员。整场图把已确认的跨队球员合成一条，并汇总其各局名单中登记的位置。
 
 ## English quick start
+
+For a file handoff on a phone, choose **Match data → Export match · TXT** or **Export this set · TXT** and send the downloaded file. The recipient can open it with **Import TXT / JSON backup**, or combine it with other files under **Merge sets into a match → Add TXT / JSON backups**.
 
 To hand off a match by phone, open **Match data → Share match code** or **Share this set’s code** and send the text in chat. The recipient can use **Paste match code** to preview and restore the match, or add each scorer’s code under **Merge sets into a match**.
 

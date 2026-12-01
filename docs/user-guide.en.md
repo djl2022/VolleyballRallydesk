@@ -73,7 +73,7 @@ Each rally can add or subtract at most one net point per player, based on the ac
 
 ![Set statistics with net points next to player names, followed by attack, reception, block, dig and ace figures. Diamonds mark the highest values.](images/stats-en.png)
 
-Use **Match data → Export player stats · CSV** for a spreadsheet with net points, skill counts and percentages for each player in each set. Use a JSON backup to resume scoring or transfer the rally history.
+Use **Match data → Export player stats · CSV** for a spreadsheet with net points, skill counts and percentages for each player in each set. Use a TXT or JSON backup to resume scoring or transfer the rally history.
 
 ## Score together in a LAN room
 
@@ -86,16 +86,18 @@ If a teammate cannot open the room, check that the host is running, both devices
 
 ## Combine sets recorded on different devices
 
-**Send a match in chat.** On the sending phone, open **Match data → Share match code** or **Share this set’s code**. Copy the entire text and send it to the next scorer. To resume the match, choose **Match data → Paste match code → Preview match**, check the teams and set count, then choose **Import and replace**. In a LAN room, confirming replaces the record for everyone. You can also paste the full text of an existing JSON backup.
+**Send a TXT attachment.** Open **Match data → Export match · TXT** or **Export this set · TXT**, then send the downloaded `.txt` file as a chat attachment. On the receiving phone, save the attachment and open **Match data → Import TXT / JSON backup**. Pick the file from **Recent** or the folder where you saved it, review the teams and set count, then choose **Import and replace**. Confirming in a LAN room replaces the match for everyone.
+
+**Send a match code in chat.** On the sending phone, open **Match data → Share match code** or **Share this set’s code**. Copy the entire text and send it to the next scorer. To resume the match, choose **Match data → Paste match code → Preview match**, check the teams and set count, then choose **Import and replace**. In a LAN room, confirming replaces the record for everyone. You can also paste the full text of an existing JSON backup.
 
 To combine several scorers’ records, open **Merge sets into a match → Paste match code** and add one message at a time. You can include files and the current match in the same merge.
 
 If a full match is too long for one chat message, split its code in the sharing window and send each part. The recipient can add the parts in any order in the same paste window. Once all parts arrive, the match can be previewed with its set order and cross-team player links intact.
 
-1. Each scorer finishes their set and opens **Match data**. **Export this set · JSON** sends just the selected set. **Export match backup · JSON** includes every set on that device or in that room. One scorer can contribute several sets.
-2. On the collecting device, choose **Match data → Merge sets into a match → Add JSON backups**. Use **Add current match** to include local records too. Select the sets from the same matchup, then assign **Match set no.** in actual playing order, starting at 1 with no gaps or repeats. Use **Number in listed order** if the displayed order is already correct.
+1. Each scorer finishes their set and opens **Match data**. **Export this set · TXT** sends just the selected set. **Export match · TXT** includes every set on that device or in that room. One scorer can contribute several sets.
+2. On the collecting device, choose **Match data → Merge sets into a match → Add TXT / JSON backups**. Use **Add current match** to include local records too. Select the sets from the same matchup, then assign **Match set no.** in actual playing order, starting at 1 with no gaps or repeats. Use **Number in listed order** if the displayed order is already correct.
 3. Check the score and status for each set. You can include a new set at 0–0, a tied set, or a set with a rally still being entered. Open sets can resume after merging. Only finished sets with a winner count toward sets won. Choose one copy of each set.
-4. Choose **Download merged JSON** to save a separate file, or **Open merged match** to view the report on this device. If names or player codes differ, the desk asks you to **Match team names** first and **Match player codes** next. Match the two teams even if one scorer listed them in reverse. Link each alias to the right player on that team, or choose **Keep as a new player**. For example, if `07` and `Alex` are the same athlete, link them and set their final code if desired. Opponents with the same code remain separate.
+4. Choose **Download merged TXT** or **Download merged JSON** to save the combined record as a separate file, or **Open merged match** to view the report on this device. If names or player codes differ, the desk asks you to **Match team names** first and **Match player codes** next. Match the two teams even if one scorer listed them in reverse. Link each alias to the right player on that team, or choose **Keep as a new player**. For example, if `07` and `Alex` are the same athlete, link them and set their final code if desired. Opponents with the same code remain separate.
 5. After matching aliases, choose **Confirm and download** or **Continue to open match**. To open the result, review the replacement prompt before choosing **Replace and open match**. In a LAN room this replaces the shared match for everyone. The **Match report** shows sets won, scores by set and match totals. **View this set’s rallies** opens a set for review. **Export match stats · CSV** exports the match report.
 
 ![English set merger showing source backups, set scores and match set numbers](images/merge-en.png)
@@ -114,7 +116,7 @@ Merging works on whole sets. To have two people record different skills within t
 
 **Per-set CSV.** The match CSV lists each set’s score and status, then net points, skill counts and percentages for each team and player in that set, followed by match totals. For one set alone, open it and choose **Match data → Export this set’s stats · CSV**.
 
-**Players on both teams.** If one person plays for Blue as 07 and for Orange as Alex, select **Review players who represented both teams** during the merge or **Edit player links** at the bottom of the match report. Pair the two roster entries. Each set still credits the team the player represented. The report and CSV combine that person’s totals at the end. Two kills on two attempts for Blue and two on eight attempts for Orange give four kills on ten attempts overall (40%). A full JSON backup preserves the links.
+**Players on both teams.** If one person plays for Blue as 07 and for Orange as Alex, select **Review players who represented both teams** during the merge or **Edit player links** at the bottom of the match report. Pair the two roster entries. Each set still credits the team the player represented. The report and CSV combine that person’s totals at the end. Two kills on two attempts for Blue and two on eight attempts for Orange give four kills on ten attempts overall (40%). Full TXT and JSON backups preserve the links.
 
 **Combined net points** adds the points the player won for either team, then subtracts the points they directly lost for either team. In the screenshot, three kills and one attack error give the linked player 2 combined net points.
 
@@ -122,6 +124,6 @@ Merging works on whole sets. To have two people record different skills within t
 
 ## Back up or restore your work
 
-Offline records are autosaved in the browser you used. Before changing device, browser or offline file location, use **Match data → Export match backup · JSON**. On the destination, choose **Import match backup**, select the JSON file, check the team and set counts, then choose **Import and replace**. Export the destination’s existing records first if you want to keep them.
+Offline records are autosaved in the browser you used. Before changing device, browser or offline file location, open **Match data** and choose **Export match · TXT** or **Export match backup · JSON**. On the destination, choose **Import TXT / JSON backup**, select the saved file, check the team and set counts, then choose **Import and replace**. Export the destination’s existing records first if you want to keep them.
 
-A LAN host also saves the room in **RallyDesk-data.json** beside its server program. Restart the host from that same folder to reopen the room. For a handoff to another scorer, share a JSON backup exported from **Match data**. If you see **Save failed** in offline mode, export a backup while the current match is still open.
+A LAN host also saves the room in **RallyDesk-data.json** beside its server program. Restart the host from that same folder to reopen the room. For a handoff to another scorer, share a TXT or JSON backup exported from **Match data**. If you see **Save failed** in offline mode, export a backup while the current match is still open.

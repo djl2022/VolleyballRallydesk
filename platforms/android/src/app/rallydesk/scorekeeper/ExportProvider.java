@@ -23,14 +23,19 @@ public final class ExportProvider extends ContentProvider {
     }
 
     static String mime(String name) {
+        if (name.endsWith(".txt")) return "text/plain";
         return name.endsWith(".csv") ? "text/csv" : "application/json";
+    }
+
+    static boolean validName(String name) {
+        return name != null && name.matches("[^/\\\\\\p{Cntrl}]+\\.(json|csv|txt)");
     }
 
     private File resolve(Uri uri) {
         List<String> parts = uri.getPathSegments();
         if (!AUTHORITY.equals(uri.getAuthority()) || parts.size() != 2 ||
                 !parts.get(0).matches("[0-9a-f-]{36}") ||
-                !parts.get(1).matches("[^/\\\\\\p{Cntrl}]+\\.(json|csv)"))
+                !validName(parts.get(1)))
             throw new IllegalArgumentException("Invalid export");
         return new File(new File(new File(getContext().getCacheDir(), "exports"), parts.get(0)), parts.get(1));
     }

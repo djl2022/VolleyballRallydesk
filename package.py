@@ -76,6 +76,7 @@ Enter 确认当前分并进入下一分。错点可撤销或切换「修正 −1
 6. 保持主持人窗口开启。关掉再启动会读取同目录下的 RallyDesk-data.json，恢复房间与比赛。打开房间链接的队友可以编辑，请发给本场记录员。
 
 备份与交接
+手机可从「数据管理」导出整场或本局 TXT，作为文件发送。接收人点「导入 TXT / JSON 备份」选择文件并确认，或在「按局汇总整场比赛」中添加多个文件。
 单文件版保存在当前浏览器，局域网版保存在主持人电脑。要换设备或切换模式，在「数据管理」导出 JSON，并在目标端导入。
 手机上可以用「分享整场比赛码」或「分享本局比赛码」把数据发到聊天。接收人用「粘贴比赛码」预览并确认替换，或在「按局汇总整场比赛」里逐份粘贴。
 CSV 逐局、逐球员列出全部 15 项统计，以及进攻成功率、进攻效率、一传到位率和一传效率。
@@ -105,6 +106,7 @@ On Windows, double-click Start LAN.cmd. On macOS or Linux, run python3 rallydesk
 Multiple scorers can record the same rally. Choose one person to advance to the next point. Each device can use its preferred language.
 
 Combine sets recorded separately
+For a file handoff, choose Export match · TXT or Export this set · TXT under Match data. Send the resulting file. The recipient can choose Import TXT / JSON backup, or Add TXT / JSON backups in the merge window.
 On a phone, open Match data and choose Share match code or Share this set’s code. Send the text in chat. The recipient can use Paste match code to preview and restore it, or paste each scorer’s code in Merge sets into a match.
 Select a metric heading in the player table to open its ranking chart. The match report lists every position recorded for each player. Players linked across teams appear once in the match chart with combined totals. Reception efficiency = (good + perfect passes − reception errors) ÷ total receptions × 100%. A dash means the player has no receptions.
 Sets can also be imported or merged mid-match, including a tied score or an unfinished rally. The match CSV includes per-set team and player statistics. Match data can export one set’s stats as CSV. Choose Edit player links in the match report to combine a player's stats across both teams. The original team keeps its stats in each set.

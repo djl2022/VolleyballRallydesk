@@ -3,8 +3,11 @@ RallyDesk-data.json
 .rallydesk-*
 RallyDesk-*.json
 RallyDesk-*.csv
+RallyDesk-*.txt
 *_match.json
+*_match.txt
 *局_比赛.json
+*局_比赛.txt
 match-data/
 
 # Local copies of earlier standalone editions

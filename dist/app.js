@@ -148,13 +148,13 @@
   function setBackup(set){
     return {version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
   }
-  function exportSet(){
+  function exportSet(format){
     const set=activeSet();
     if(!set)return;
     const name=set.rosters.map(t=>filenamePart(t.name)).join('_');
     const number=state.sets.indexOf(set)+1;
-    download(new Blob([JSON.stringify(setBackup(set),null,2)],{type:'application/json'}),
-      'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.json');
+    download(RDTransfer.backupBlob(setBackup(set),format),
+      'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.'+format);
   }
   function exportStatsCsv(report, wholeMatch) {
     const [a,b]=report.rosters;
@@ -383,7 +383,10 @@
       ? tr("本场由局域网主机保存。比赛备份包含此房间的全部局。", "The host saves this match. A backup includes every set in this room.")
       : tr("比赛备份包含本机的全部局，也可以单独导出正在查看的一局。", "A backup includes all sets on this device. You can also export the current set on its own.");
     const set=activeSet();
-    const transferOptions='<button class="btn primary" data-data="paste">'+icon('upload')+tr('粘贴比赛码','Paste match code')+'</button>'+
+    const transferOptions='<button class="btn primary" data-data="import">'+icon('upload')+tr('导入 TXT / JSON 备份','Import TXT / JSON backup')+'</button>'+
+      '<div class="data-share-options"><button class="btn" data-data="txt-match">'+icon('download')+tr('导出整场 · TXT','Export match · TXT')+'</button>'+
+      (set?'<button class="btn" data-data="txt-set">'+icon('download')+tr('导出本局 · TXT','Export this set · TXT')+'</button>':'')+'</div>'+
+      '<button class="btn" data-data="paste">'+icon('upload')+tr('粘贴比赛码','Paste match code')+'</button>'+
       '<div class="data-share-options"><button class="btn" data-data="share-match">'+tr('分享整场比赛码','Share match code')+'</button>'+
       (set?'<button class="btn" data-data="share-set">'+tr('分享本局比赛码','Share this set’s code')+'</button>':'')+'</div>';
     const options=[
@@ -391,7 +394,6 @@
       '<button class="btn" data-data="backup">'+icon('download')+tr("导出比赛备份 · JSON", "Export match backup · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="export-set">'+icon('download')+tr("导出本局 · JSON", "Export this set · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="set-csv">'+icon('download')+tr("导出本局技术统计 · CSV", "Export this set’s stats · CSV")+'</button>',
-      '<button class="btn" data-data="import">'+icon('upload')+tr("导入比赛备份", "Import match backup")+'</button>',
       '<button class="btn" data-data="csv">'+icon('download')+tr("导出球员统计 · CSV", "Export player stats · CSV")+'</button>',
       !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
       !standalone && '<a class="btn" href="downloads/'+tr('RallyDesk.html', 'RallyDesk-EN.html')+'" download>'+tr("下载离线单文件", "Download offline edition")+'</a>',
@@ -400,24 +402,41 @@
     ].filter(Boolean).join('');
     const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+transferOptions+options+
       '</div><input type="file" hidden>');
+    const fileError=document.createElement('p');
+    fileError.setAttribute('role','alert');
+    fileError.hidden=true;
+    d.querySelector('[data-data="import"]').after(fileError);
     const file=d.querySelector('input');
     d.addEventListener('click',e=>{const action=e.target.closest('[data-data]')?.dataset.data;if(!action)return;
-      if(action==='import'){file.click();return}
+      if(action==='import'){fileError.hidden=true;file.click();return}
       d.close();
       if(action==='paste')RDTransfer.openPaste({onImport:confirmImport,submitLabel:tr('预览比赛','Preview match')});
       if(action==='share-match')RDTransfer.openShare(state,{title:tr('分享整场比赛码','Share match code')});
       if(action==='share-set'&&set)RDTransfer.openShare(setBackup(set),{title:tr('分享本局比赛码','Share this set’s code')});
       if(action==='install')window.RDInstall.open();
-      if(action==='export-set')exportSet();
+      if(action==='export-set'||action==='txt-set')exportSet(action==='txt-set'?'txt':'json');
+      if(action==='txt-match'){
+        const count=state.sets.length;
+        download(RDTransfer.backupBlob(state,'txt'),tr('RallyDesk-整场-'+count+'局.txt','RallyDesk-match-'+count+(count===1?'-set.txt':'-sets.txt')));
+      }
       if(action==='set-csv')exportSetCsv();
       if(action==='merge')openMerge();
-      if(action==='backup')download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
+      if(action==='backup')download(RDTransfer.backupBlob(state,'json'),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
       if(action==='csv')csv();
       if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
     });
-    file.onchange=async()=>{try{
-      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());d.close();confirmImport(imported);
-    }catch(e){d.close();toast(e.message)}};
+    file.onchange=async()=>{
+      const chosen=file.files[0];
+      if(!chosen)return;
+      file.value='';
+      const importButton=d.querySelector('[data-data="import"]');
+      importButton.disabled=true;
+      try{
+        const imported=await RDTransfer.readBackupFile(chosen);
+        if(d.open){d.close();confirmImport(imported)}
+      }catch(e){fileError.textContent=e.message;fileError.hidden=false}
+      finally{importButton.disabled=false}
+    };
   }
   function finish(){
     const id=setId,base=rev;confirmAction(tr("结束本局", "Finish set"),tr("确认本局比分并收起最后一个空白分。之后仍可从逐分导航回看和修正。", "Confirm the set score and remove the trailing empty point. You can still review and edit rallies in Point history."),tr("确认结束", "Finish set"),()=>enqueue(async()=>{

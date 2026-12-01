@@ -302,14 +302,14 @@
     dialog.setAttribute('aria-labelledby', 'vm-title');
     dialog.innerHTML = `<header><h2 id="vm-title">${t('合并为一场比赛', 'Merge sets into a match')}</h2><button class="vm-close" aria-label="${t('关闭', 'Close')}">×</button></header>
       <div class="vm-files"><button class="btn" data-vm="paste">${t('粘贴比赛码', 'Paste match code')}</button>
-        <button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
+        <button class="btn" data-vm="choose">${t('添加 TXT / JSON 备份', 'Add TXT / JSON backups')}</button>
         <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple><p>${t('每次可粘贴一位记录员的比赛码，也可以添加备份文件。勾选要汇总的局，按实际顺序编号。进行中或平分的局也可加入。', 'Paste one scorekeeper’s match code at a time or add backup files. Select the sets and assign their match order. You can include sets in progress and tied sets.')}</p></div>
       <div class="vm-list"></div>
       <footer><div class="vm-tools"><p class="vm-status" role="status"></p><button class="btn" data-vm="number" hidden>${t('按列表顺序编号', 'Number in listed order')}</button></div>
         <label class="vm-cross-option"><input type="checkbox" data-vm="cross"><span>${t('核对跨队同一球员（双面间谍）', 'Review players who represented both teams')}
         <small>${t('下载或打开前，可将两队代号配为同一人。同号球员默认各自统计。', 'Before downloading or opening, link a player’s codes across teams. Matching codes on opposing rosters stay separate by default.')}</small></span></label>
         <p class="vm-issue" role="alert"></p><div class="vm-actions">
-          <button class="btn primary" data-vm="download">${t('下载合并 JSON', 'Download merged JSON')}</button><button class="btn" data-vm="open">${t('打开合并结果', 'Open merged match')}</button>
+          <button class="btn primary" data-vm="download-txt">${t('下载合并 TXT', 'Download merged TXT')}</button><button class="btn" data-vm="download">${t('下载合并 JSON', 'Download merged JSON')}</button><button class="btn" data-vm="open">${t('打开合并结果', 'Open merged match')}</button>
         </div><div class="vm-confirm" hidden><p>${t('打开后将用合并比赛替换当前记录。需要保留当前比赛时，请先导出备份。', 'Opening the merged match will replace the current match. Export a backup first if you want to keep it.')}</p>
           <div class="vm-actions"><button class="btn" data-vm="cancel">${t('返回', 'Back')}</button><button class="btn primary" data-vm="confirm">${t('确认替换并打开', 'Replace and open match')}</button></div>
         </div></footer>`;
@@ -354,7 +354,7 @@
       else if (new Set(positions).size !== positions.length) problem = t('目标局号有重复，请为每一局指定不同的编号。', 'Two selected sets have the same number. Give each set a different number.');
       else if (positions.some(n => n > picked.length)) problem = t('目标局号须从第 1 局连续排列至第 ' + picked.length + ' 局。', 'Number the selected sets consecutively from 1 to ' + picked.length + '.');
       status.textContent = busy ? t('正在处理…', 'Processing…') : problem || (groups.length ? t('已选 ' + picked.length + ' 局', picked.length + (picked.length === 1 ? ' set selected' : ' sets selected')) : t('请添加要合并的比赛备份。', 'Add a backup to select sets.'));
-      for (const action of ['download','open']) btn(action).disabled = busy || !picked.length || !!problem;
+      for (const action of ['download-txt','download','open']) btn(action).disabled = busy || !picked.length || !!problem;
       btn('open').hidden = typeof onOpen !== 'function';
       btn('choose').disabled = busy;
       btn('paste').disabled = busy;
@@ -406,7 +406,7 @@
       controls();
       for (const file of files) {
         try {
-          addSource(file.name, VB.parse(await file.text()));
+          addSource(file.name, await RDTransfer.readBackupFile(file));
         } catch (error) {
           groups.push({name:file.name,rows:[],error:error.message || t('读取文件失败。', 'Unable to read this file.')});
         }
@@ -434,10 +434,10 @@
       controls();
     });
 
-    function download(state) {
+    function download(state, format) {
       const names = state.sets[0].rosters.map(team => team.name).join('_');
-      const filename = names.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,75) + '_' + t(state.sets.length + '局_比赛.json', state.sets.length + (state.sets.length === 1 ? '-set' : '-sets') + '_match.json');
-      const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+      const filename = names.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,75) + '_' + t(state.sets.length + '局_比赛', state.sets.length + (state.sets.length === 1 ? '-set' : '-sets') + '_match') + '.' + format;
+      const url = URL.createObjectURL(RDTransfer.backupBlob(state,format));
       const link = document.createElement('a');
       link.href = url;
       link.download = filename;
@@ -452,7 +452,8 @@
       const button = event.target.closest('button');
       if (!button || busy) return;
       if (button.classList.contains('vm-close')) {dialog.close();return;}
-      const action = button.dataset.vm;
+      const isTxtDownload = button.dataset.vm === 'download-txt';
+      const action = isTxtDownload ? 'download' : button.dataset.vm;
       if (action === 'choose') {fileInput.click();return;}
       if (action === 'paste') {
         RDTransfer.openPaste({
@@ -497,7 +498,7 @@
             const finalChoices = links === undefined ? choices : {...choices, crossTeamLinks:links};
             const result = VolleyGame.merge(entries, finalChoices);
             if (result.game?.warnings?.length) alert.textContent = result.game.warnings.join(' ');
-            if (action === 'download') download(result);
+            if (action === 'download') download(result,isTxtDownload ? 'txt' : 'json');
             else {
               pending = result;
               get('.vm-actions').hidden = true;
