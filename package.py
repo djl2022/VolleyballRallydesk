@@ -32,7 +32,7 @@ downloads.mkdir(exist_ok=True)
 html = (dist / "index.html").read_text(encoding="utf-8")
 html = re.sub(r"\s*<!-- pwa:start -->.*?<!-- pwa:end -->", "", html, flags=re.S)
 html = html.replace('<html lang="zh-CN">', '<html lang="zh-CN" data-standalone>')
-for stylesheet in ("style.css", "matrix.css", "player-chart.css"):
+for stylesheet in ("style.css", "matrix.css", "player-chart.css", "transfer.css"):
     css = (dist / stylesheet).read_text(encoding="utf-8")
     html = html.replace(f'<link rel="stylesheet" href="{stylesheet}">', "<style>" + css + "</style>")
 
@@ -77,6 +77,7 @@ Enter 确认当前分并进入下一分。错点可撤销或切换「修正 −1
 
 备份与交接
 单文件版保存在当前浏览器，局域网版保存在主持人电脑。要换设备或切换模式，在「数据管理」导出 JSON，并在目标端导入。
+手机上可以用「分享整场比赛码」或「分享本局比赛码」把数据发到聊天。接收人用「粘贴比赛码」预览并确认替换，或在「按局汇总整场比赛」里逐份粘贴。
 CSV 逐局、逐球员列出全部 15 项统计，以及进攻成功率、进攻效率、一传到位率和一传效率。
 
 各自记录不同的局，赛后合成一场比赛
@@ -104,6 +105,7 @@ On Windows, double-click Start LAN.cmd. On macOS or Linux, run python3 rallydesk
 Multiple scorers can record the same rally. Choose one person to advance to the next point. Each device can use its preferred language.
 
 Combine sets recorded separately
+On a phone, open Match data and choose Share match code or Share this set’s code. Send the text in chat. The recipient can use Paste match code to preview and restore it, or paste each scorer’s code in Merge sets into a match.
 Select a metric heading in the player table to open its ranking chart. The match report lists every position recorded for each player. Players linked across teams appear once in the match chart with combined totals. Reception efficiency = (good + perfect passes − reception errors) ÷ total receptions × 100%. A dash means the player has no receptions.
 Sets can also be imported or merged mid-match, including a tied score or an unfinished rally. The match CSV includes per-set team and player statistics. Match data can export one set’s stats as CSV. Choose Edit player links in the match report to combine a player's stats across both teams. The original team keeps its stats in each set.
 Each scorer can record multiple sets, finish each set, then export a match backup or a single set from Match data. On the collecting device, choose Merge sets into a match, add the JSON files, and assign their actual set numbers. Teams and player codes that match are linked automatically. Review any differing names in the matching dialog. Download the merged JSON or open the match to see the report and export CSV statistics.

@@ -145,13 +145,15 @@
     downloadCsv(rows,tr("RallyDesk-逐局球员统计.csv", "RallyDesk-player-stats-by-set.csv"));
   }
   function filenamePart(name){return name.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,45)}
+  function setBackup(set){
+    return {version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
+  }
   function exportSet(){
     const set=activeSet();
     if(!set)return;
-    const backup={version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
     const name=set.rosters.map(t=>filenamePart(t.name)).join('_');
     const number=state.sets.indexOf(set)+1;
-    download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),
+    download(new Blob([JSON.stringify(setBackup(set),null,2)],{type:'application/json'}),
       'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.json');
   }
   function exportStatsCsv(report, wholeMatch) {
@@ -349,16 +351,46 @@
     const d=dialog(title,'<p>'+esc(description)+'</p><div class="dialog-options"><button class="btn primary">'+esc(label)+'</button></div>');
     d.querySelector('.primary').onclick=()=>{d.close();action()};
   }
+  function confirmImport(imported){
+    const base=rev;
+    const teamNames=imported.teams.map(team=>team.name).join(' / ');
+    const scope=room
+      ? tr('确认后将替换整个联机房间的记录。','Continuing will replace the match for everyone in this room.')
+      : tr('确认后将替换此设备的当前记录。','Continuing will replace the current match on this device.');
+    const preview=tr('共 '+imported.teams.length+' 支队伍、'+imported.sets.length+' 局。','Teams: '+imported.teams.length+'. Sets: '+imported.sets.length+'.');
+    confirmAction(tr('导入比赛备份','Import match backup'),[teamNames,preview,scope].filter(Boolean).join(' '),
+      tr('导入并替换','Import and replace'),()=>enqueue(async()=>{
+        if(room) await replace(imported,base);
+        else {
+          if(base!==rev){
+            confirmImport(imported);
+            toast(tr('另一标签页更新了比赛，请再次核对后确认。','Another tab updated the match. Review it before confirming again.'));
+            return;
+          }
+          try { VB.save(imported); }
+          catch { throw new Error(tr('无法保存导入的数据，请检查浏览器存储空间。当前记录已保留。',
+            'The backup could not be saved. Check your browser storage. Your current match is intact.')); }
+          state=imported;persistenceError='';
+        }
+        selectSet(state.sets.at(-1)?.id);
+        toast(tr('已导入比赛备份。','Match backup imported.'));
+      }));
+  }
   function dataMenu(){
+    if(pending)return toast(tr('正在保存，请稍候。','Saving. Please wait.'));
     const standalone=document.documentElement.hasAttribute("data-standalone")||location.protocol==="file:"||!!room;
     const text=room
       ? tr("本场由局域网主机保存。比赛备份包含此房间的全部局。", "The host saves this match. A backup includes every set in this room.")
       : tr("比赛备份包含本机的全部局，也可以单独导出正在查看的一局。", "A backup includes all sets on this device. You can also export the current set on its own.");
+    const set=activeSet();
+    const transferOptions='<button class="btn primary" data-data="paste">'+icon('upload')+tr('粘贴比赛码','Paste match code')+'</button>'+
+      '<div class="data-share-options"><button class="btn" data-data="share-match">'+tr('分享整场比赛码','Share match code')+'</button>'+
+      (set?'<button class="btn" data-data="share-set">'+tr('分享本局比赛码','Share this set’s code')+'</button>':'')+'</div>';
     const options=[
+      '<button class="btn" data-data="merge">'+icon('archive')+tr("按局汇总整场比赛", "Merge sets into a match")+'</button>',
       '<button class="btn" data-data="backup">'+icon('download')+tr("导出比赛备份 · JSON", "Export match backup · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="export-set">'+icon('download')+tr("导出本局 · JSON", "Export this set · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="set-csv">'+icon('download')+tr("导出本局技术统计 · CSV", "Export this set’s stats · CSV")+'</button>',
-      '<button class="btn" data-data="merge">'+icon('archive')+tr("按局汇总整场比赛", "Merge sets into a match")+'</button>',
       '<button class="btn" data-data="import">'+icon('upload')+tr("导入比赛备份", "Import match backup")+'</button>',
       '<button class="btn" data-data="csv">'+icon('download')+tr("导出球员统计 · CSV", "Export player stats · CSV")+'</button>',
       !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
@@ -366,12 +398,15 @@
       !standalone && '<a class="btn" href="downloads/RallyDesk-LAN.zip" download>'+tr("下载局域网多人版", "Download LAN edition")+'</a>',
       state.sets.some(s=>s.demo) && '<button class="btn" data-data="fresh">'+tr("从空白名单开始正式记录", "Start with empty rosters")+'</button>'
     ].filter(Boolean).join('');
-    const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+options+
-      '</div><input type="file" accept=".json,application/json" hidden>');
+    const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+transferOptions+options+
+      '</div><input type="file" hidden>');
     const file=d.querySelector('input');
     d.addEventListener('click',e=>{const action=e.target.closest('[data-data]')?.dataset.data;if(!action)return;
       if(action==='import'){file.click();return}
       d.close();
+      if(action==='paste')RDTransfer.openPaste({onImport:confirmImport,submitLabel:tr('预览比赛','Preview match')});
+      if(action==='share-match')RDTransfer.openShare(state,{title:tr('分享整场比赛码','Share match code')});
+      if(action==='share-set'&&set)RDTransfer.openShare(setBackup(set),{title:tr('分享本局比赛码','Share this set’s code')});
       if(action==='install')window.RDInstall.open();
       if(action==='export-set')exportSet();
       if(action==='set-csv')exportSetCsv();
@@ -381,8 +416,7 @@
       if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
     });
     file.onchange=async()=>{try{
-      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());const base=rev;d.close();
-      confirmAction(tr("导入比赛备份", "Import match backup"),tr('用备份中的 '+imported.teams.length+' 支队伍、'+imported.sets.length+' 局替换当前记录？', 'Replace the current match with the teams ('+imported.teams.length+') and sets ('+imported.sets.length+') in this backup?'),tr("导入并替换", "Import and replace"),()=>enqueue(async()=>{await replace(imported,base);selectSet(state.sets.at(-1)?.id);toast(tr("已导入比赛备份。", "Match backup imported."))}));
+      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());d.close();confirmImport(imported);
     }catch(e){d.close();toast(e.message)}};
   }
   function finish(){

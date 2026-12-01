@@ -301,8 +301,9 @@
     dialog.className = 'vb-merge';
     dialog.setAttribute('aria-labelledby', 'vm-title');
     dialog.innerHTML = `<header><h2 id="vm-title">${t('合并为一场比赛', 'Merge sets into a match')}</h2><button class="vm-close" aria-label="${t('关闭', 'Close')}">×</button></header>
-      <div class="vm-files"><button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
-        <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple accept=".json,application/json"><p>${t('勾选各备份中的局，按实际顺序编号。进行中或平分的局也可加入，比分和逐分记录会保留。', 'Select sets from the backups and assign their match order. You can include sets in progress and tied sets with their scores and rally records.')}</p></div>
+      <div class="vm-files"><button class="btn" data-vm="paste">${t('粘贴比赛码', 'Paste match code')}</button>
+        <button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
+        <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple><p>${t('每次可粘贴一位记录员的比赛码，也可以添加备份文件。勾选要汇总的局，按实际顺序编号。进行中或平分的局也可加入。', 'Paste one scorekeeper’s match code at a time or add backup files. Select the sets and assign their match order. You can include sets in progress and tied sets.')}</p></div>
       <div class="vm-list"></div>
       <footer><div class="vm-tools"><p class="vm-status" role="status"></p><button class="btn" data-vm="number" hidden>${t('按列表顺序编号', 'Number in listed order')}</button></div>
         <label class="vm-cross-option"><input type="checkbox" data-vm="cross"><span>${t('核对跨队同一球员（双面间谍）', 'Review players who represented both teams')}
@@ -320,6 +321,7 @@
     get('.vm-confirm p').textContent = room ? t('确认后将用合并结果替换整个局域网房间的比赛。其他记录员也会看到新比赛。需要保留当前记录时，请先导出备份。', 'Opening the merged match will replace the shared room for all scorekeepers. Export a backup first if you want to keep the current match.') : t('确认后将用合并结果替换此浏览器的当前比赛。需要保留当前记录时，请先导出备份。', 'Opening the merged match will replace this browser’s current match. Export a backup first if you want to keep it.');
     const status = get('.vm-status');
     let currentAdded = false;
+    let pasteCount = 0;
     const groups = [];
     const rows = [];
     let busy = false;
@@ -355,6 +357,7 @@
       for (const action of ['download','open']) btn(action).disabled = busy || !picked.length || !!problem;
       btn('open').hidden = typeof onOpen !== 'function';
       btn('choose').disabled = busy;
+      btn('paste').disabled = busy;
       btn('current').hidden = !currentState;
       btn('current').disabled = busy || currentAdded;
       btn('number').hidden = !picked.length;
@@ -451,6 +454,18 @@
       if (button.classList.contains('vm-close')) {dialog.close();return;}
       const action = button.dataset.vm;
       if (action === 'choose') {fileInput.click();return;}
+      if (action === 'paste') {
+        RDTransfer.openPaste({
+          submitLabel:t('添加到待合并列表', 'Add to set list'),
+          onImport(state) {
+            resetConfirmation();
+            pasteCount++;
+            addSource(t('粘贴的记录 ' + pasteCount, 'Pasted match ' + pasteCount), state);
+            renderRows();
+          }
+        });
+        return;
+      }
       if (action === 'current' && currentState && !currentAdded) {
         resetConfirmation();
         addSource(t('当前记录', 'Current match'),VB.parse(JSON.stringify(currentState)));

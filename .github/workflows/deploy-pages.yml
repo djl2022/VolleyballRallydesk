@@ -28,6 +28,7 @@ jobs:
         run: |
           python3 scripts/check_pages.py
           for file in dist/*.js; do node --check "$file"; done
+          node --test scripts/test_transfer.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/

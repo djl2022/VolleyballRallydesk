@@ -86,6 +86,12 @@ If a teammate cannot open the room, check that the host is running, both devices
 
 ## Combine sets recorded on different devices
 
+**Send a match in chat.** On the sending phone, open **Match data → Share match code** or **Share this set’s code**. Copy the entire text and send it to the next scorer. To resume the match, choose **Match data → Paste match code → Preview match**, check the teams and set count, then choose **Import and replace**. In a LAN room, confirming replaces the record for everyone. You can also paste the full text of an existing JSON backup.
+
+To combine several scorers’ records, open **Merge sets into a match → Paste match code** and add one message at a time. You can include files and the current match in the same merge.
+
+If a full match is too long for one chat message, split its code in the sharing window and send each part. The recipient can add the parts in any order in the same paste window. Once all parts arrive, the match can be previewed with its set order and cross-team player links intact.
+
 1. Each scorer finishes their set and opens **Match data**. **Export this set · JSON** sends just the selected set. **Export match backup · JSON** includes every set on that device or in that room. One scorer can contribute several sets.
 2. On the collecting device, choose **Match data → Merge sets into a match → Add JSON backups**. Use **Add current match** to include local records too. Select the sets from the same matchup, then assign **Match set no.** in actual playing order, starting at 1 with no gaps or repeats. Use **Number in listed order** if the displayed order is already correct.
 3. Check the score and status for each set. You can include a new set at 0–0, a tied set, or a set with a rally still being entered. Open sets can resume after merging. Only finished sets with a winner count toward sets won. Choose one copy of each set.

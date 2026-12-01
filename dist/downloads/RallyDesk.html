@@ -33,6 +33,8 @@
   .page-head, .head-tools { flex-wrap: wrap; row-gap: 6px; }
   .head-tools { justify-content: flex-end; }
 }
+.data-share-options { display: flex; flex-wrap: wrap; gap: 9px; }
+.data-share-options .btn { flex: 1 1 120px; justify-content: center; }
 </style>
   <style>.workspace {
   display:grid;
@@ -254,6 +256,50 @@
   .vpc-controls {margin:3px 0;}
   .vpc-caption {margin:4px 0 0;padding-top:3px;}
 }
+</style>
+  <style>.rd-transfer {
+  width: min(440px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: clamp(16px, 4vw, 22px);
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 15px 80px #112e2829;
+}
+.rd-transfer::backdrop { background: #122b245f; }
+.rd-transfer .dialog-head { gap: 10px; margin-bottom: 8px; }
+.rd-transfer h2 { font-size: 21px; }
+.rd-transfer [data-close] { min-width: 44px; min-height: 44px; }
+.rd-transfer-hint, .rd-transfer-status { font-size: 14px; line-height: 1.5; color: var(--sub); }
+.rd-transfer-label { display: grid; gap: 6px; margin: 14px 0; font-size: 14px; font-weight: 650; }
+.rd-transfer textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid #b9cabe;
+  border-radius: 7px;
+  font: 400 16px/1.4 var(--mono);
+  background: #f8faf7;
+}
+.rd-transfer textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.rd-transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rd-transfer-actions .btn { min-height: 44px; }
+.rd-transfer [hidden] { display: none; }
+.rd-transfer-parts { display: flex; gap: 8px; margin-bottom: 10px; }
+.rd-transfer-parts select {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 8px;
+  background: #fff;
+}
+.rd-transfer-status:not(:empty) { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -872,6 +918,374 @@
     stats, additiveStats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer, upgradeScoring,
     validatePoint, validateState, validateCrossTeamLinks, advance, finish, score, totals, calculateRates, demo, parse, save, load
   });
+})();
+</script><script>(() => {
+  'use strict';
+
+  const t = (zh, en) => globalThis.RDI18n?.text(zh, en) ?? zh;
+  const prefix = 'RD1.';
+  const partPrefix = 'RD1.P.';
+  const partWidth = 2800;
+  const maxParts = 512;
+  const maxBytes = 8 * 1024 * 1024;
+  const maxCodeLength = prefix.length + 4 * Math.ceil(maxBytes / 3);
+  const tooLarge = () => new RangeError(t('这份记录过长，请分享单局或使用 JSON 文件。', 'This match is too large for text transfer. Share one set or use a JSON file.'));
+  const incomplete = () => new Error(t('比赛码不完整或已损坏。请重新复制整条消息，或请对方使用「分段发送」。', 'The code is incomplete or damaged. Copy the entire message again, or ask the sender to use “Split into messages”.'));
+
+  function base64url(bytes) {
+    const chunks = [];
+    for (let i = 0; i < bytes.length; i += 8192) {
+      chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
+    }
+    return btoa(chunks.join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function encodeJson(json) {
+    const blob = new Blob([json]);
+    if (blob.size > maxBytes) throw tooLarge();
+    if (!globalThis.CompressionStream || !blob.stream) return json;
+    const stream = blob.stream().pipeThrough(new CompressionStream('gzip'));
+    const data = new Uint8Array(await new Response(stream).arrayBuffer());
+    return data.length <= maxBytes ? prefix + base64url(data) : json;
+  }
+
+  function encode(state) {
+    return encodeJson(JSON.stringify(state));
+  }
+
+  // CRC-32 identifies the complete code and detects typos in each ASCII part.
+  function checksum(text) {
+    let crc = -1;
+    for (let i = 0; i < text.length; i++) {
+      crc ^= text.charCodeAt(i);
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return ((~crc) >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function split(code) {
+    if (!code.startsWith(prefix) || code.startsWith(partPrefix)) throw incomplete();
+    const payload = code.slice(prefix.length);
+    const total = Math.ceil(payload.length / partWidth);
+    if (total > maxParts) throw tooLarge();
+    if (total < 2) return [code];
+    const id = checksum(payload) + '-' + payload.length;
+    return Array.from({length: total}, (_, index) => {
+      const part = payload.slice(index * partWidth, (index + 1) * partWidth);
+      return partPrefix + id + '.' + (index + 1) + '/' + total + '.' + checksum(part) + '.' + part;
+    });
+  }
+
+  function collectParts(text, previous) {
+    if (text.length > maxCodeLength) throw tooLarge();
+    const input = text.replace(/\s+/g, '');
+    const parts = new Map(previous?.parts);
+    let id = previous?.id, total = previous?.total, pos = 0;
+    // Stage all incoming parts together. A damaged or unrelated paste leaves the previous parts intact.
+    while (pos < input.length) {
+      if (!input.startsWith(partPrefix, pos)) throw incomplete();
+      const start = pos + partPrefix.length;
+      const next = input.indexOf(partPrefix, start);
+      pos = next < 0 ? input.length : next;
+      if (pos - start > partWidth + 64) throw incomplete();
+      const match = /^([a-f0-9]{8})-([1-9]\d{0,6})\.([1-9]\d{0,2})\/([1-9]\d{0,2})\.([a-f0-9]{8})\.([A-Za-z0-9_-]+)$/.exec(input.slice(start, pos));
+      if (!match) throw incomplete();
+      const [, wholeCrc, length, ordinal, count, partCrc, part] = match;
+      const index = Number(ordinal), n = Number(count), size = Number(length);
+      if (n < 2 || n > maxParts || index > n || n !== Math.ceil(size / partWidth) ||
+          part.length !== (index === n ? size - (n - 1) * partWidth : partWidth) ||
+          checksum(part) !== partCrc) throw incomplete();
+      const incomingId = wholeCrc + '-' + length;
+      if (id && id !== incomingId) {
+        throw new Error(t('这些分段来自不同的比赛码。请粘贴同一份分享中的分段，或清空已收分段重新开始。', 'These parts belong to different match codes. Paste parts from the same share, or clear the collected parts to start again.'));
+      }
+      if (parts.has(index) && parts.get(index) !== part) throw incomplete();
+      id = incomingId;
+      total = n;
+      parts.set(index, part);
+    }
+    return {id, total, parts};
+  }
+
+  function progress({parts, total}) {
+    const missing = [];
+    for (let n = 1; n <= total && missing.length < 5; n++) {
+      if (!parts.has(n)) missing.push(n);
+    }
+    const more = total - parts.size > missing.length ? '…' : '';
+    return t('已收到 ' + parts.size + '/' + total + ' 段，还缺第 ' + missing.join('、') + more + ' 段。',
+      'Received ' + parts.size + ' of ' + total + ' parts. Still needed: ' + missing.join(', ') + more + '.');
+  }
+
+  function assembled({id, parts, total}) {
+    const data = Array.from({length: total}, (_, i) => parts.get(i + 1)).join('');
+    if (id !== checksum(data) + '-' + data.length) throw incomplete();
+    return prefix + data;
+  }
+
+  async function unpack(payload) {
+    if (!globalThis.DecompressionStream) {
+      throw new Error(t('此浏览器无法解压比赛码。请对方在分享窗口选择「使用 JSON 原文」，再把原文粘贴到这里。', 'This browser cannot unpack a match code. Ask the sender to select “Use raw JSON” and paste that text here.'));
+    }
+    const encoded = payload.replace(/\s+/g, '');
+    if (!encoded || !/^[A-Za-z0-9_-]+$/.test(encoded)) throw incomplete();
+    try {
+      const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const decoder = new TextDecoder('utf-8', {fatal: true});
+      const chunks = [];
+      let total = 0;
+      try {
+        for (;;) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel();
+            throw tooLarge();
+          }
+          chunks.push(decoder.decode(value, {stream: true}));
+        }
+        chunks.push(decoder.decode());
+        return chunks.join('');
+      } finally {
+        reader.releaseLock();
+      }
+    } catch (error) {
+      if (error instanceof RangeError) throw error;
+      throw incomplete();
+    }
+  }
+
+  async function decode(text) {
+    if (text.length > maxCodeLength) throw tooLarge();
+    let json = text.trim();
+    if (json.startsWith(partPrefix)) {
+      const batch = collectParts(json);
+      if (batch.parts.size < batch.total) throw new Error(progress(batch));
+      json = assembled(batch);
+    }
+    if (json.startsWith(prefix)) {
+      json = await unpack(json.slice(prefix.length));
+    } else if (json.startsWith('{')) {
+      if (new Blob([json]).size > maxBytes) throw tooLarge();
+      if (!json.endsWith('}')) throw incomplete();
+    } else {
+      throw new Error(t('请粘贴完整的 RallyDesk 比赛码或备份 JSON 原文。', 'Paste a complete RallyDesk match code or the text of a JSON backup.'));
+    }
+    return VB.parse(json);
+  }
+
+  function transferDialog(title, hint, fieldLabel) {
+    if (document.querySelector('.rd-transfer[open]')) return null;
+    const modal = document.createElement('dialog');
+    modal.className = 'rd-transfer';
+    modal.setAttribute('aria-labelledby', 'rd-transfer-title');
+    modal.innerHTML = `<div class="dialog-head"><h2 id="rd-transfer-title"></h2><button type="button" data-close>×</button></div>
+      <p class="rd-transfer-hint"></p>
+      <label class="rd-transfer-label"><span></span><textarea rows="4" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <div class="rd-transfer-actions"></div><p class="rd-transfer-status" role="status" aria-live="polite"></p>`;
+    modal.querySelector('h2').textContent = title;
+    modal.querySelector('.rd-transfer-hint').textContent = hint;
+    modal.querySelector('label span').textContent = fieldLabel;
+    const close = modal.querySelector('[data-close]');
+    close.setAttribute('aria-label', t('关闭', 'Close'));
+    close.onclick = () => modal.close();
+    modal.addEventListener('close', () => modal.remove(), {once: true});
+    document.body.append(modal);
+    return {modal, field: modal.querySelector('textarea'), actions: modal.querySelector('.rd-transfer-actions'), status: modal.querySelector('[role=status]')};
+  }
+
+  function button(actions, label, primary, onClick) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = primary ? 'btn primary' : 'btn';
+    el.textContent = label;
+    el.onclick = onClick;
+    actions.append(el);
+    return el;
+  }
+
+  function openPaste({onImport, title, submitLabel}) {
+    const view = transferDialog(title ?? t('粘贴比赛码', 'Paste a match code'),
+      t('在下方长按粘贴比赛码或备份 JSON 原文。分段消息可以逐条添加，也可以一起粘贴。', 'Press and hold to paste a match code or the text of a JSON backup. If it arrived in parts, add them one by one or paste them together.'),
+      t('比赛码或 JSON 原文', 'Match code or JSON text'));
+    if (!view) return;
+    const {modal, field, actions, status} = view;
+    field.placeholder = t('在此粘贴…', 'Paste here…');
+    field.autofocus = true;
+    const defaultLabel = submitLabel ?? t('读取比赛', 'Read match');
+    let collected;
+    const submit = button(actions, defaultLabel, true, async () => {
+      submit.disabled = true;
+      reset.disabled = true;
+      field.readOnly = true;
+      status.textContent = t('正在读取…', 'Reading…');
+      let state;
+      try {
+        let text = field.value.trim();
+        if (text.startsWith(partPrefix)) {
+          const batch = collectParts(text, collected);
+          if (batch.parts.size < batch.total) {
+            collected = batch;
+            field.value = '';
+            field.readOnly = false;
+            reset.hidden = false;
+            reset.disabled = false;
+            status.textContent = progress(batch);
+            field.focus();
+            return;
+          }
+          text = assembled(batch);
+        } else if (collected) {
+          throw new Error(t('正在接收分段。请继续粘贴剩余分段，或先清空已收分段再导入整条比赛码。', 'Parts are already collected. Paste the remaining parts, or clear them before importing a whole code.'));
+        }
+        state = await decode(text);
+      } catch (error) {
+        field.readOnly = false;
+        reset.disabled = false;
+        submit.disabled = !field.value.trim();
+        status.textContent = error.message;
+        return;
+      }
+      if (!modal.open) return;
+      modal.close();
+      onImport(state);
+    });
+    submit.disabled = true;
+    const reset = button(actions, t('清空已收分段', 'Clear collected parts'), false, () => {
+      collected = undefined;
+      field.value = '';
+      field.readOnly = false;
+      submit.disabled = true;
+      submit.textContent = defaultLabel;
+      status.textContent = '';
+      reset.hidden = true;
+      field.focus();
+    });
+    reset.hidden = true;
+    field.oninput = () => {
+      submit.disabled = !field.value.trim();
+      submit.textContent = field.value.trimStart().startsWith(partPrefix) ? t('添加分段', 'Add parts') : defaultLabel;
+      status.textContent = collected ? progress(collected) : '';
+    };
+    modal.showModal();
+  }
+
+  async function openShare(state, {title} = {}) {
+    const view = transferDialog(title ?? t('分享比赛码', 'Share a match code'),
+      t('把完整比赛码发给队友。对方打开 RallyDesk，在「数据管理」中粘贴即可读取。', 'Send the entire code to your teammate. They can paste it into Match data in RallyDesk.'),
+      t('发送给队友的文本', 'Text to send'));
+    if (!view) return;
+    const {modal, field, actions, status} = view;
+    field.readOnly = true;
+    status.textContent = t('正在生成比赛码…', 'Preparing the match code…');
+    modal.showModal();
+    let code, rawJson;
+    try {
+      rawJson = JSON.stringify(state);
+      code = await encodeJson(rawJson);
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    }
+    if (!modal.open) return;
+    const canSplit = code.startsWith(prefix) && code.length > 3000 && code.length - prefix.length <= partWidth * maxParts;
+    function setText(value) {
+      field.value = value;
+      status.textContent = value.length.toLocaleString() + t(' 个字符。', ' characters.');
+      if (value === code && canSplit) {
+        status.textContent += t(' 可选择「分段发送」，每段发一条聊天消息。', ' Use “Split into messages” to send one part per chat message.');
+      } else if (value.length > 4000) {
+        status.textContent += t(' 如果聊天软件截断了消息，请按局分享，或改用备份文件。', ' If the chat cuts off the message, share one set at a time or use a backup file.');
+      }
+    }
+    setText(code);
+    const copyLabel = t('复制文本', 'Copy text');
+    const copy = button(actions, copyLabel, true, async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+      } catch {
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { /* Manual copy is available below. */ }
+        if (!copied) {
+          status.textContent = t('已选中全部文本。请长按文本并选择「复制」。', 'All text is selected. Press and hold it, then choose Copy.');
+          return;
+        }
+      }
+      status.textContent = t('已复制，可以粘贴到聊天里。', 'Copied. Paste it into your chat.');
+    });
+    if (typeof navigator.share === 'function') {
+      button(actions, t('系统分享', 'Share…'), false, async () => {
+        try {
+          await navigator.share({text: field.value});
+        } catch (error) {
+          if (error.name !== 'AbortError') status.textContent = t('系统分享不可用，请复制文本发送。', 'Sharing is unavailable. Copy the text into your chat.');
+        }
+      });
+    }
+    if (code.startsWith(prefix)) {
+      const rawLabel = t('使用 JSON 原文', 'Use raw JSON');
+      let exitSplit, splitButton;
+      if (canSplit) {
+        const splitLabel = t('分段发送', 'Split into messages');
+        const controls = document.createElement('div');
+        controls.className = 'rd-transfer-parts';
+        controls.hidden = true;
+        actions.before(controls);
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', t('选择分段', 'Select a part'));
+        controls.append(select);
+        const next = button(controls, t('下一段', 'Next part'), false, () => {
+          select.selectedIndex++;
+          showPart();
+        });
+        let segments;
+        function showPart() {
+          field.value = segments[select.selectedIndex];
+          next.disabled = select.selectedIndex === segments.length - 1;
+          status.textContent = t('每段单独发一条消息，对方可按任意顺序粘贴。', 'Send each part in its own message. Your teammate can paste them in any order.');
+        }
+        select.onchange = showPart;
+        exitSplit = () => {
+          controls.hidden = true;
+          splitButton.textContent = splitLabel;
+          copy.textContent = copyLabel;
+        };
+        splitButton = button(actions, splitLabel, false, () => {
+          if (!controls.hidden) {
+            exitSplit();
+            setText(code);
+            return;
+          }
+          if (!segments) {
+            segments = split(code);
+            segments.forEach((_, i) => select.add(new Option(t('第 ' + (i + 1) + ' / ' + segments.length + ' 段', 'Part ' + (i + 1) + ' of ' + segments.length), String(i + 1))));
+          }
+          controls.hidden = false;
+          select.selectedIndex = 0;
+          splitButton.textContent = t('显示整条比赛码', 'Show whole code');
+          copy.textContent = t('复制本段', 'Copy this part');
+          showPart();
+        });
+      }
+      const toggle = button(actions, rawLabel, false, () => {
+        const showRaw = field.value !== rawJson;
+        if (splitButton) {
+          exitSplit();
+          splitButton.hidden = showRaw;
+        }
+        setText(showRaw ? rawJson : code);
+        toggle.textContent = showRaw ? t('使用压缩比赛码', 'Use compact code') : rawLabel;
+      });
+    }
+  }
+
+  globalThis.RDTransfer = Object.freeze({encode, decode, split, openShare, openPaste});
 })();
 </script><script>(() => {
   'use strict';
@@ -1573,8 +1987,9 @@
     dialog.className = 'vb-merge';
     dialog.setAttribute('aria-labelledby', 'vm-title');
     dialog.innerHTML = `<header><h2 id="vm-title">${t('合并为一场比赛', 'Merge sets into a match')}</h2><button class="vm-close" aria-label="${t('关闭', 'Close')}">×</button></header>
-      <div class="vm-files"><button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
-        <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple accept=".json,application/json"><p>${t('勾选各备份中的局，按实际顺序编号。进行中或平分的局也可加入，比分和逐分记录会保留。', 'Select sets from the backups and assign their match order. You can include sets in progress and tied sets with their scores and rally records.')}</p></div>
+      <div class="vm-files"><button class="btn" data-vm="paste">${t('粘贴比赛码', 'Paste match code')}</button>
+        <button class="btn" data-vm="choose">${t('添加 JSON 备份', 'Add JSON backups')}</button>
+        <button class="btn" data-vm="current">${t('加入当前记录', 'Add current match')}</button><input hidden type="file" multiple><p>${t('每次可粘贴一位记录员的比赛码，也可以添加备份文件。勾选要汇总的局，按实际顺序编号。进行中或平分的局也可加入。', 'Paste one scorekeeper’s match code at a time or add backup files. Select the sets and assign their match order. You can include sets in progress and tied sets.')}</p></div>
       <div class="vm-list"></div>
       <footer><div class="vm-tools"><p class="vm-status" role="status"></p><button class="btn" data-vm="number" hidden>${t('按列表顺序编号', 'Number in listed order')}</button></div>
         <label class="vm-cross-option"><input type="checkbox" data-vm="cross"><span>${t('核对跨队同一球员（双面间谍）', 'Review players who represented both teams')}
@@ -1592,6 +2007,7 @@
     get('.vm-confirm p').textContent = room ? t('确认后将用合并结果替换整个局域网房间的比赛。其他记录员也会看到新比赛。需要保留当前记录时，请先导出备份。', 'Opening the merged match will replace the shared room for all scorekeepers. Export a backup first if you want to keep the current match.') : t('确认后将用合并结果替换此浏览器的当前比赛。需要保留当前记录时，请先导出备份。', 'Opening the merged match will replace this browser’s current match. Export a backup first if you want to keep it.');
     const status = get('.vm-status');
     let currentAdded = false;
+    let pasteCount = 0;
     const groups = [];
     const rows = [];
     let busy = false;
@@ -1627,6 +2043,7 @@
       for (const action of ['download','open']) btn(action).disabled = busy || !picked.length || !!problem;
       btn('open').hidden = typeof onOpen !== 'function';
       btn('choose').disabled = busy;
+      btn('paste').disabled = busy;
       btn('current').hidden = !currentState;
       btn('current').disabled = busy || currentAdded;
       btn('number').hidden = !picked.length;
@@ -1723,6 +2140,18 @@
       if (button.classList.contains('vm-close')) {dialog.close();return;}
       const action = button.dataset.vm;
       if (action === 'choose') {fileInput.click();return;}
+      if (action === 'paste') {
+        RDTransfer.openPaste({
+          submitLabel:t('添加到待合并列表', 'Add to set list'),
+          onImport(state) {
+            resetConfirmation();
+            pasteCount++;
+            addSource(t('粘贴的记录 ' + pasteCount, 'Pasted match ' + pasteCount), state);
+            renderRows();
+          }
+        });
+        return;
+      }
       if (action === 'current' && currentState && !currentAdded) {
         resetConfirmation();
         addSource(t('当前记录', 'Current match'),VB.parse(JSON.stringify(currentState)));
@@ -2945,13 +3374,15 @@
     downloadCsv(rows,tr("RallyDesk-逐局球员统计.csv", "RallyDesk-player-stats-by-set.csv"));
   }
   function filenamePart(name){return name.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,45)}
+  function setBackup(set){
+    return {version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
+  }
   function exportSet(){
     const set=activeSet();
     if(!set)return;
-    const backup={version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
     const name=set.rosters.map(t=>filenamePart(t.name)).join('_');
     const number=state.sets.indexOf(set)+1;
-    download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),
+    download(new Blob([JSON.stringify(setBackup(set),null,2)],{type:'application/json'}),
       'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.json');
   }
   function exportStatsCsv(report, wholeMatch) {
@@ -3149,16 +3580,46 @@
     const d=dialog(title,'<p>'+esc(description)+'</p><div class="dialog-options"><button class="btn primary">'+esc(label)+'</button></div>');
     d.querySelector('.primary').onclick=()=>{d.close();action()};
   }
+  function confirmImport(imported){
+    const base=rev;
+    const teamNames=imported.teams.map(team=>team.name).join(' / ');
+    const scope=room
+      ? tr('确认后将替换整个联机房间的记录。','Continuing will replace the match for everyone in this room.')
+      : tr('确认后将替换此设备的当前记录。','Continuing will replace the current match on this device.');
+    const preview=tr('共 '+imported.teams.length+' 支队伍、'+imported.sets.length+' 局。','Teams: '+imported.teams.length+'. Sets: '+imported.sets.length+'.');
+    confirmAction(tr('导入比赛备份','Import match backup'),[teamNames,preview,scope].filter(Boolean).join(' '),
+      tr('导入并替换','Import and replace'),()=>enqueue(async()=>{
+        if(room) await replace(imported,base);
+        else {
+          if(base!==rev){
+            confirmImport(imported);
+            toast(tr('另一标签页更新了比赛，请再次核对后确认。','Another tab updated the match. Review it before confirming again.'));
+            return;
+          }
+          try { VB.save(imported); }
+          catch { throw new Error(tr('无法保存导入的数据，请检查浏览器存储空间。当前记录已保留。',
+            'The backup could not be saved. Check your browser storage. Your current match is intact.')); }
+          state=imported;persistenceError='';
+        }
+        selectSet(state.sets.at(-1)?.id);
+        toast(tr('已导入比赛备份。','Match backup imported.'));
+      }));
+  }
   function dataMenu(){
+    if(pending)return toast(tr('正在保存，请稍候。','Saving. Please wait.'));
     const standalone=document.documentElement.hasAttribute("data-standalone")||location.protocol==="file:"||!!room;
     const text=room
       ? tr("本场由局域网主机保存。比赛备份包含此房间的全部局。", "The host saves this match. A backup includes every set in this room.")
       : tr("比赛备份包含本机的全部局，也可以单独导出正在查看的一局。", "A backup includes all sets on this device. You can also export the current set on its own.");
+    const set=activeSet();
+    const transferOptions='<button class="btn primary" data-data="paste">'+icon('upload')+tr('粘贴比赛码','Paste match code')+'</button>'+
+      '<div class="data-share-options"><button class="btn" data-data="share-match">'+tr('分享整场比赛码','Share match code')+'</button>'+
+      (set?'<button class="btn" data-data="share-set">'+tr('分享本局比赛码','Share this set’s code')+'</button>':'')+'</div>';
     const options=[
+      '<button class="btn" data-data="merge">'+icon('archive')+tr("按局汇总整场比赛", "Merge sets into a match")+'</button>',
       '<button class="btn" data-data="backup">'+icon('download')+tr("导出比赛备份 · JSON", "Export match backup · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="export-set">'+icon('download')+tr("导出本局 · JSON", "Export this set · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="set-csv">'+icon('download')+tr("导出本局技术统计 · CSV", "Export this set’s stats · CSV")+'</button>',
-      '<button class="btn" data-data="merge">'+icon('archive')+tr("按局汇总整场比赛", "Merge sets into a match")+'</button>',
       '<button class="btn" data-data="import">'+icon('upload')+tr("导入比赛备份", "Import match backup")+'</button>',
       '<button class="btn" data-data="csv">'+icon('download')+tr("导出球员统计 · CSV", "Export player stats · CSV")+'</button>',
       !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
@@ -3166,12 +3627,15 @@
       !standalone && '<a class="btn" href="downloads/RallyDesk-LAN.zip" download>'+tr("下载局域网多人版", "Download LAN edition")+'</a>',
       state.sets.some(s=>s.demo) && '<button class="btn" data-data="fresh">'+tr("从空白名单开始正式记录", "Start with empty rosters")+'</button>'
     ].filter(Boolean).join('');
-    const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+options+
-      '</div><input type="file" accept=".json,application/json" hidden>');
+    const d=dialog(tr("数据管理", "Match data"),'<p>'+text+'</p><div class="dialog-options">'+transferOptions+options+
+      '</div><input type="file" hidden>');
     const file=d.querySelector('input');
     d.addEventListener('click',e=>{const action=e.target.closest('[data-data]')?.dataset.data;if(!action)return;
       if(action==='import'){file.click();return}
       d.close();
+      if(action==='paste')RDTransfer.openPaste({onImport:confirmImport,submitLabel:tr('预览比赛','Preview match')});
+      if(action==='share-match')RDTransfer.openShare(state,{title:tr('分享整场比赛码','Share match code')});
+      if(action==='share-set'&&set)RDTransfer.openShare(setBackup(set),{title:tr('分享本局比赛码','Share this set’s code')});
       if(action==='install')window.RDInstall.open();
       if(action==='export-set')exportSet();
       if(action==='set-csv')exportSetCsv();
@@ -3181,8 +3645,7 @@
       if(action==='fresh')confirmAction(tr("开始正式记录", "Start a new match"),tr("保存第一支新队伍时，将替换当前全部记录。如需保留，请先导出比赛备份。", "Saving the first new team replaces the current records. Export a backup first to keep them."),tr("填写第一支球队", "Enter first team"),()=>manage('teams',true));
     });
     file.onchange=async()=>{try{
-      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());const base=rev;d.close();
-      confirmAction(tr("导入比赛备份", "Import match backup"),tr('用备份中的 '+imported.teams.length+' 支队伍、'+imported.sets.length+' 局替换当前记录？', 'Replace the current match with the teams ('+imported.teams.length+') and sets ('+imported.sets.length+') in this backup?'),tr("导入并替换", "Import and replace"),()=>enqueue(async()=>{await replace(imported,base);selectSet(state.sets.at(-1)?.id);toast(tr("已导入比赛备份。", "Match backup imported."))}));
+      if(!file.files.length)return;const imported=VB.parse(await file.files[0].text());d.close();confirmImport(imported);
     }catch(e){d.close();toast(e.message)}};
   }
   function finish(){

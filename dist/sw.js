@@ -1,13 +1,13 @@
 'use strict';
 
 // package.py updates the release when the contents of the application change.
-const RELEASE = 'e128315f6a6b36ef';
+const RELEASE = 'aba88c3a378b1698';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'rallydesk-shell:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE = PREFIX + RELEASE;
 const ASSETS = [
   'index.html', 'manifest.webmanifest', 'style.css', 'matrix.css', 'player-chart.css', 'install.css',
-  'i18n.js', 'engine.js', 'game.js', 'merge-ui.js', 'setup.js', 'stats.js',
+  'i18n.js', 'engine.js', 'transfer.js', 'transfer.css', 'game.js', 'merge-ui.js', 'setup.js', 'stats.js',
   'player-chart.js', 'matrix.js', 'app.js', 'install.js',
   'app-icons/rallydesk.svg', 'app-icons/icon-192.png', 'app-icons/icon-512.png',
   'app-icons/maskable-512.png', 'app-icons/apple-touch-180.png'
