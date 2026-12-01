@@ -1,12 +1,16 @@
 # RallyDesk · 排球技术统计台
 
-RallyDesk 是给场边记录员用的中英双语排球记分台。每一分独立录入，两队球员上下排列。点接发队员的「到位」就同时记入一次一传，点攻手的「进攻得分」就同时记入一次进攻并判分。按 Enter 进入下一分，球队和个人数据随之累计。
+RallyDesk 是给场边记录员用的中英双语排球记分台。
+每一分独立录入，两队球员上下排列。部分数据统计之间已经实现联动，例如当发球得分时，会自动增加一次发球总数。
+建议使用鼠标操作，左键+1，右键-1.
+按 Enter 进入下一分，球队和个人数据随之累计。
 
 **[中文图解使用说明书](docs/user-guide.zh-CN.md) · [English user guide](docs/user-guide.en.md)**
 
 GitHub Pages 的生产入口是 `dist/index.html`。部署成功后，[在线记分台](https://djl2022.github.io/VolleyballRallydesk/) 默认使用中文，[English](https://djl2022.github.io/VolleyballRallydesk/?lang=en) 从英文界面开始。
 
 ## 网页版和比赛数据
+目前支持 json/txt/纯文本 形式分享数据。
 
 手机传整场数据时，在「数据管理」点 **导出整场 · TXT**，把下载的 `.txt` 文件发给队友。只交接正在查看的一局可选 **导出本局 · TXT**。接收人在 **导入 TXT / JSON 备份** 中选择文件，核对队伍和局数后确认。各人分局记录时，汇总人可在 **按局汇总整场比赛 → 添加 TXT / JSON 备份** 中混选两种文件，并直接下载合并 TXT。
 
