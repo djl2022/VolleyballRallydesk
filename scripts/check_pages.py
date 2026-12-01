@@ -67,7 +67,7 @@ def main():
         for page in pages:
             if archive.read(page) != (DIST / "downloads" / page).read_bytes():
                 raise ValueError(f"Stale LAN edition: {page}")
-        if archive.read("rallydesk_server.py") != (ROOT / "联机记分.py").read_bytes():
+        if archive.read("rallydesk_server.py") != (ROOT / "联机记分.py").read_text(encoding="utf-8").encode("utf-8"):
             raise ValueError("Stale LAN server")
     print(f"Verified {len(public)} public files and {len(cached)} offline assets under {BASE}")
 

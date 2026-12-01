@@ -2,7 +2,7 @@
 import hashlib
 import re
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent
 dist = root / "dist"
@@ -44,10 +44,11 @@ def inline_script(match):
 
 html = re.sub(r'<script src="([\w.-]+)"></script>', inline_script, html)
 page = downloads / "RallyDesk.html"
-page.write_text(html, encoding="utf-8")
+page.write_bytes(html.encode("utf-8"))
 english_page = downloads / "RallyDesk-EN.html"
-english_page.write_text(html.replace('<html lang="zh-CN" data-standalone>',
-                                     '<html lang="en" data-standalone data-default-lang="en">', 1), encoding="utf-8")
+english_html = html.replace('<html lang="zh-CN" data-standalone>',
+                            '<html lang="en" data-standalone data-default-lang="en">', 1)
+english_page.write_bytes(english_html.encode("utf-8"))
 
 instructions = """RallyDesk 排球技术台
 
@@ -118,14 +119,21 @@ python rallydesk_server.py
 :done
 pause
 """
-with ZipFile(downloads / "RallyDesk-LAN.zip", "w", ZIP_DEFLATED) as archive:
-    archive.write(page, page.name)
-    archive.write(english_page, english_page.name)
-    archive.write(root / "联机记分.py", "rallydesk_server.py")
-    archive.writestr("使用说明.txt", instructions.encode("utf-8-sig"))
-    archive.writestr("README-English.txt", english_instructions.encode("utf-8-sig"))
-    archive.writestr("启动联机.cmd", launcher.replace("\n", "\r\n").encode("ascii"))
-    english_launcher = launcher.replace("rallydesk_server.py", "rallydesk_server.py --lang en")
-    archive.writestr("Start LAN.cmd", english_launcher.replace("\n", "\r\n").encode("ascii"))
+english_launcher = launcher.replace("rallydesk_server.py", "rallydesk_server.py --lang en")
+members = {
+    page.name: page.read_bytes(),
+    english_page.name: english_page.read_bytes(),
+    "rallydesk_server.py": (root / "联机记分.py").read_text(encoding="utf-8").encode("utf-8"),
+    "使用说明.txt": instructions.encode("utf-8-sig"),
+    "README-English.txt": english_instructions.encode("utf-8-sig"),
+    "启动联机.cmd": launcher.replace("\n", "\r\n").encode("ascii"),
+    "Start LAN.cmd": english_launcher.replace("\n", "\r\n").encode("ascii"),
+}
+with ZipFile(downloads / "RallyDesk-LAN.zip", "w") as archive:
+    for name, content in members.items():
+        info = ZipInfo(name)  # A fixed timestamp keeps unchanged builds reproducible.
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, content, compress_type=ZIP_DEFLATED)
 
 version_web_cache()
