@@ -1,0 +1,61 @@
+.vpc-dialog {
+  --plot-a:#237654;--plot-b:#b76732;--plot-both:#6f55a2;--rank:27px;--identity:minmax(110px,28%);--value:66px;--gap:10px;
+  box-sizing:border-box;width:min(820px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;
+  border:1px solid #c5d3c8;border-radius:12px;padding:18px 20px;color:#1c3026;background:#fff;box-shadow:0 18px 60px #132f2440;
+}
+.vpc-dialog[open] {display:flex;flex-direction:column;overflow:hidden;}
+.vpc-dialog::backdrop {background:#12271fd1;}
+.vpc-head {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.vpc-head > div {min-width:0;overflow-wrap:anywhere;}
+.vpc-head h2 {margin:0;font-size:23px;line-height:1.2;color:#183b2c;}
+.vpc-head small {display:block;color:#567062;font-size:12px;margin-bottom:2px;}
+.vpc-head button,.vpc-controls select {border:1px solid #c7d5ca;border-radius:6px;background:#fff;color:#203c2d;line-height:1.3;font:inherit;}
+.vpc-head button {padding:7px 11px;flex:none;cursor:pointer;}
+.vpc-controls {display:flex;align-items:flex-end;gap:10px;margin:14px 0 9px;}
+.vpc-controls label {display:grid;min-width:0;gap:3px;color:#41584b;font-size:12px;}
+.vpc-controls select {max-width:100%;padding:6px 22px 6px 7px;font-size:14px;cursor:pointer;}
+.vpc-legend {display:flex;gap:4px 15px;flex-wrap:wrap;font-size:13px;}
+.vpc-legend span {display:inline-flex;align-items:center;gap:5px;max-width:100%;overflow-wrap:anywhere;}
+.vpc-dialog [data-side=a] {--team-ink:var(--plot-a);}
+.vpc-dialog [data-side=b] {--team-ink:var(--plot-b);}
+.vpc-dialog [data-side=both] {--team-ink:var(--plot-both);}
+.vpc-legend i {display:block;width:9px;height:9px;flex:none;border-radius:50%;background:var(--team-ink);}
+.vpc-caption {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:11px 0 4px;padding-top:9px;border-top:1px solid #dce4dc;}
+.vpc-readout {font-size:14px;color:#1f3f2e;}
+.vpc-formula {font-size:12px;color:#53675a;}
+.vpc-scroll {min-height:0;overflow:auto;padding-right:4px;scrollbar-gutter:stable;overscroll-behavior:contain;}
+.vpc-axis,.vpc-row {display:grid;grid-template-columns:var(--rank) var(--identity) minmax(0,1fr) var(--value);column-gap:var(--gap);align-items:center;}
+.vpc-axis[hidden] {display:none;}
+.vpc-axis {position:sticky;top:0;z-index:1;min-height:20px;background:#fff;}
+.vpc-axis div {position:relative;display:flex;justify-content:space-between;grid-column:3;color:#526859;font:11px/1.4 var(--mono,monospace);}
+.vpc-axis b {position:absolute;transform:translateX(-50%);font:inherit;}
+.vpc-axis i {font:inherit;}
+.vpc-axis-split {padding-bottom:16px;}
+.vpc-axis-split b {top:calc(100% + 1px);}
+.vpc-rows {margin:0;padding:0;list-style:none;}
+.vpc-row {min-height:36px;padding:5px 0;border-top:1px solid #e5ebe4;line-height:1.25;}
+.vpc-rank {text-align:center;font:12px/1.3 var(--mono,monospace);color:#617365;}
+.vpc-id {min-width:0;overflow-wrap:anywhere;}
+.vpc-id b {display:block;font-size:14px;}
+.vpc-id small {display:block;font-size:11px;color:#52695a;}
+.vpc-track {position:relative;min-width:0;height:14px;border-radius:3px;background:#f0f3ee;}
+.vpc-track::after {position:absolute;content:'';left:clamp(0px,var(--zero),calc(100% - 1px));top:-2px;bottom:-2px;border-left:1px solid #708477;}
+.vpc-bar {position:absolute;top:2px;bottom:2px;background:var(--team-ink);border-radius:2px;}
+.vpc-zero {position:absolute;z-index:1;top:5px;left:clamp(1px,var(--zero),calc(100% - 3px));width:4px;height:4px;border-radius:50%;background:var(--team-ink);}
+.vpc-value {text-align:right;white-space:nowrap;font:650 14px/1.3 var(--mono,monospace);color:#1e3627;}
+.vpc-dialog :focus-visible {outline:2px solid #957019;outline-offset:2px;}
+@media (max-width:550px) {
+  .vpc-dialog {--rank:17px;--identity:minmax(55px,27%);--value:51px;--gap:6px;width:calc(100% - 10px);max-height:calc(100dvh - 10px);padding:12px 10px;}
+  .vpc-head h2 {font-size:20px;}
+  .vpc-controls {margin:9px 0 7px;gap:7px;}
+  .vpc-controls select {padding-right:6px;}
+  .vpc-scroll {padding-right:1px;scrollbar-gutter:auto;}
+  .vpc-value {font-size:12px;}
+  .vpc-caption {margin-top:7px;padding-top:6px;}
+}
+@media (max-height:450px) {
+  .vpc-dialog {padding:8px 12px;}
+  .vpc-head small {display:none;}
+  .vpc-controls {margin:3px 0;}
+  .vpc-caption {margin:4px 0 0;padding-top:3px;}
+}

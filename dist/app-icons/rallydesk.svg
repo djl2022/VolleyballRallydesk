@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#225c46"/><stop offset="1" stop-color="#10392f"/>
+    </linearGradient>
+    <clipPath id="ball"><circle cx="256" cy="256" r="161"/></clipPath>
+  </defs>
+  <path fill="url(#green)" d="M0 0h512v512H0z"/>
+  <path d="M-9 122 122-9m268 530 131-131" stroke="#589077" stroke-width="4" opacity=".55"/>
+  <circle cx="265" cy="267" r="163" fill="#0d342b" opacity=".6"/>
+  <circle cx="256" cy="256" r="161" fill="#f8f3dd"/>
+  <g clip-path="url(#ball)">
+    <path fill="#e9ad65" d="M255 258c17-61 9-116-23-175 86-8 140 21 185 81-48 43-98 74-162 94Z"/>
+    <path fill="#c4d9b9" d="M255 258c-61 13-109 2-171-31-19 71 9 137 65 178 52-35 98-83 106-147Z"/>
+    <g stroke="#174a39" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+      <path id="seams" d="M256 257c20-61 6-121-24-173m51 24c25 44 34 83 30 126m36-107c14 30 20 55 21 78"/>
+      <use href="#seams" transform="rotate(120 256 257)"/>
+      <use href="#seams" transform="rotate(240 256 257)"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="161" stroke="#f8f3dd" stroke-width="7"/>
+</svg>

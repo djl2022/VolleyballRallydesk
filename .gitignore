@@ -1,0 +1,36 @@
+# Match records and private LAN room state
+RallyDesk-data.json
+.rallydesk-*
+RallyDesk-*.json
+RallyDesk-*.csv
+*_match.json
+*局_比赛.json
+match-data/
+
+# Local copies of earlier standalone editions
+/dist/downloads/RallyDesk[0-9]*.html
+
+# Local tooling and hosting metadata
+__pycache__/
+*.pyc
+/.openai/
+
+# Private configuration, signing material and local data exports
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.sqlite*
+*.db
+*.csv
+*.json
+*.bundle
+*.exe
+*.apk
+*.aab
+local.properties
+backups/

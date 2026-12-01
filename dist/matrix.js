@@ -15,6 +15,7 @@
     attack: ['回合继续时点总数；终结进攻直接点得分或失误。','For an attack that stays in play, add one attempt. For a rally-ending attack, select Kill or Error / blocked.'],
     ace: ['自动计入本次发球。','Includes this serve in the total.'],
     serveErr: ['自动计入本次发球。','Includes this serve in the total.'],
+    receiveErr: ['计入一传失误和一传总数。接过网后球还在打，请继续记录；发球直接得分时给发球队员记 ACE。','Counts a reception error and one reception. Keep scoring a live overpass. Record an ace for a serve that wins the rally directly.'],
     kill: ['同时增加一次进攻。','Also adds one attack attempt.'],
     attackErr: ['同时增加一次进攻。','Also adds one attack attempt.']
   };

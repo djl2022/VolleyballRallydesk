@@ -4,48 +4,47 @@
   const t = (zh, en) => globalThis.RDI18n?.text(zh, en) ?? zh;
 
   const normalize = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
-  const blankStats = () => Object.fromEntries(VB.stats.map(key => [key, 0]));
+  const blankStats = () => Object.fromEntries(VB.additiveStats.map(key => [key, 0]));
   function requireValue(value, message) {
     if (!value) throw new Error(message);
   }
 
   function inspect(state, setId) {
+    const result = {valid: false, reason: '', score: [0, 0], teamNames: [], played: 0, closed: false, hasDraft: false};
+    try { VB.validateState(state); } catch (error) { return {...result, reason: error.message}; }
     const set = state.sets.find(item => item.id === setId);
-    const result = {valid: false, reason: '', score: [0, 0], teamNames: [], played: 0};
     if (!set) return {...result, reason: t('找不到所选的局。', 'Selected set not found.')};
-    result.teamNames = set.rosters.map(team => team.name);
     const tail = set.points.at(-1);
-    const emptyTail = !tail.confirmed && !tail.winner &&
-      !Object.values(tail.counts).some(row => Object.values(row).some(Boolean));
-    const played = set.points.length - (emptyTail ? 1 : 0);
-    result.played = played;
-    result.score = VB.score(state, set, played - 1);
-    if (!played) return {...result, reason: t('本局没有已记录的分。', 'No rallies have been recorded in this set.')};
-    for (let index = 0; index < played; index++) {
-      const issues = VB.validatePoint(state, set, set.points[index]);
-      if (issues.length) return {...result, reason: t('第 ' + (index + 1) + ' 分：', 'Rally ' + (index + 1) + ' — ') + issues.join(' ')};
-    }
-    if (result.score[0] === result.score[1]) return {...result, reason: t('本局比分持平，尚未决出胜队。', 'The set score is tied. A set winner is required.')};
-    return {...result, valid: true};
+    const emptyTail = !tail.confirmed && !tail.winner && !Object.values(tail.counts).some(row => Object.values(row).some(Boolean));
+    return {...result, valid: true, teamNames: set.rosters.map(team => team.name), score: VB.score(state, set),
+      played: set.points.length - Number(emptyTail), closed: set.closed, hasDraft: set.points.some(point => !point.confirmed)};
   }
-
 
   function orderedEntries(entries) {
     requireValue(Array.isArray(entries) && entries.length, t('请至少选择一局。', 'Select at least one set.'));
     const result = [...entries].sort((a, b) => a.number - b.number);
-    const setIds = new Set();
+    const setIds = new Set(), validated = new Set();
     return result.map(({state, setId, number}, index) => {
       requireValue(Number.isSafeInteger(number) && number === index + 1, t('局号须从 1 开始连续排列，每局使用一个局号。', 'Assign consecutive set numbers starting at 1. Each number can be used once.'));
       requireValue(!setIds.has(setId), t('同一局记录被选中多次，请去掉重复项。', 'The same set was selected more than once. Remove the duplicate selection.'));
       setIds.add(setId);
-      const info = inspect(state, setId);
-      requireValue(info.valid, t('第 ' + number + ' 局：', 'Set ' + number + ' — ') + info.reason);
-      return {number, set: state.sets.find(set => set.id === setId), played: info.played};
+      if (!validated.has(state)) {
+        VB.validateState(state);
+        validated.add(state);
+      }
+      const set = state.sets.find(item => item.id === setId);
+      requireValue(set, t('找不到所选的局。', 'Selected set not found.'));
+      return {number, state, set};
     });
   }
 
   function setNumbers(records) {
     return [...new Set(records.map(record => record.number))].sort((a, b) => a - b);
+  }
+
+  function positionsInSetOrder(records) {
+    const sorted = [...records].sort((a, b) => a.number - b.number);
+    return [...new Set(sorted.map(row => row.pos))];
   }
 
   function targetKey(record, kind, scope) {
@@ -55,7 +54,7 @@
   function targetOption(target, player) {
     const {original} = target;
     const option = {value: target.value, label: original.label, setNumbers: setNumbers(target.members)};
-    if (player) return {...option, code: original.label, pos: original.pos};
+    if (player) return {...option, code: original.label, pos: original.pos, positions: positionsInSetOrder(target.members)};
     return {...option, teamName: original.label};
   }
 
@@ -108,14 +107,15 @@
       // cannot be an alias for them. Check all occurrences of a repeated alias.
       const eligible = targets.filter(target => group.every(row => !target.setIds.has(row.setId)));
       const options = eligible.map(target => targetOption(target, player));
+      const positions = player ? positionsInSetOrder(group) : [];
       if (player) options.push({value: 'new', label: t('作为新队员保留', 'Keep as a new player'), code: original.label,
-        pos: original.pos, setNumbers: setNumbers(group)});
+        pos: original.pos, positions, setNumbers: setNumbers(group)});
       const saved = choices?.[kind]?.[key];
       const selected = options.some(option => option.value === saved) ? saved : '';
       const sharedIds = eligible.filter(target => group.some(row => target.ids.has(row.id)));
       const occurrences = group.map(row => ({number: row.number, teamName: player ? row.sourceTeamName : row.label,
         code: player ? row.label : '', pos: row.pos || ''}));
-      issues.push({key, label: original.label, teamName, pos: original.pos || '', setNumbers: setNumbers(group), occurrences,
+      issues.push({key, label: original.label, teamName, pos: original.pos || '', positions, setNumbers: setNumbers(group), occurrences,
         options, selected, suggested: sharedIds.length === 1 ? sharedIds[0].value : '', newTarget: player ? key : ''});
       if (selected === 'new') createTarget(group);
       else if (selected) attach(eligible.find(target => target.value === selected), group);
@@ -128,12 +128,77 @@
     return (typeof custom === 'string' ? custom.trim() : '') || target.original.label.trim();
   }
 
+  function crossTeamPlan(sources, libraries, assignments, choices, result) {
+    const appearances = new Map(), sourceIds = new Map(), previous = new Map();
+    const ref = (team, player) => team + ':' + player;
+    for (const {state, set, number} of sources) {
+      for (const team of set.rosters) {
+        const {playerMap, side} = assignments.get(set.id).get(team.id);
+        for (const player of team.players) {
+          const id = playerMap.get(player.id).id;
+          if (!appearances.has(id)) appearances.set(id, []);
+          appearances.get(id).push({number, pos: player.pos});
+          const key = ref(team.id, player.id);
+          if (!sourceIds.has(key)) sourceIds.set(key, new Map());
+          sourceIds.get(key).set(id, side);
+        }
+      }
+      const game = state.game;
+      if (!game?.crossTeamLinks?.length || !game.setIds.includes(set.id)) continue;
+      for (const {a, b} of game.crossTeamLinks) {
+        const x = ref(game.teamIds[0], a), y = ref(game.teamIds[1], b);
+        previous.set(x + '/' + y, [x, y]);
+      }
+    }
+    result.crossTeamRosters = libraries.map(team => ({
+      ...team,
+      players: team.players.map(player => {
+        const records = appearances.get(player.id);
+        return {...player, setNumbers: setNumbers(records), positions: positionsInSetOrder(records)};
+      })
+    }));
+    const eligible = result.crossTeamRosters.map(team => new Set(team.players.map(p => p.id)));
+    if (choices.crossTeamLinks !== undefined) {
+      try {
+        VB.validateCrossTeamLinks(choices.crossTeamLinks, eligible);
+        result.crossTeamLinks = choices.crossTeamLinks.map(({a, b}) => ({a, b}));
+      } catch (error) {
+        result.errors.push(error.message);
+        result.ready = false;
+      }
+      return;
+    }
+
+    // Reuse only links explicitly saved in a selected source. Two backups can
+    // disagree, or a later alias decision can split an old roster identity.
+    const pairs = new Map(), aCounts = new Map(), bCounts = new Map();
+    for (const [x, y] of previous.values()) {
+      const left = sourceIds.get(x), right = sourceIds.get(y);
+      if (!left || !right) continue;
+      if (left.size !== 1 || right.size !== 1) { result.crossTeamNeedsReview = true; continue; }
+      const [[leftId, leftSide]] = left, [[rightId, rightSide]] = right;
+      if (leftSide === rightSide) { result.crossTeamNeedsReview = true; continue; }
+      const a = leftSide === 0 ? leftId : rightId, b = leftSide === 0 ? rightId : leftId;
+      if (pairs.has(a + ':' + b)) continue;
+      pairs.set(a + ':' + b, {a, b});
+      aCounts.set(a, (aCounts.get(a) || 0) + 1);
+      bCounts.set(b, (bCounts.get(b) || 0) + 1);
+    }
+    for (const pair of pairs.values()) {
+      if (aCounts.get(pair.a) === 1 && bCounts.get(pair.b) === 1) result.crossTeamLinks.push(pair);
+      else result.crossTeamNeedsReview = true;
+    }
+    if (result.crossTeamNeedsReview) result.crossTeamMessage = t('来源中的跨队对照不一致，请重新确认这些球员。',
+      'The source backups disagree on cross-team player links. Review these players before merging.');
+  }
+
   function plan(sources, choices) {
     const teamRows = sources.flatMap(({number, set}) => set.rosters.map(team => ({
       number, setId: set.id, id: team.id, label: team.name, team
     })));
     const teamPlan = matchLabels(teamRows, 'teams', '', '', choices);
-    const result = {teamIssues: teamPlan.issues, playerIssues: [], ready: false, errors: []};
+    const result = {teamIssues: teamPlan.issues, playerIssues: [], ready: false, errors: [],
+      crossTeamRosters: [], crossTeamLinks: [], crossTeamNeedsReview: false, crossTeamMessage: ''};
     const assignments = new Map(sources.map(({set}) => [set.id, new Map()]));
     const libraries = [];
     if (!teamPlan.ready) {
@@ -181,6 +246,7 @@
       });
     });
     result.ready = result.playerIssues.every(issue => issue.selected) && !result.errors.length;
+    if (result.ready) crossTeamPlan(sources, libraries, assignments, choices, result);
     return {result, assignments, libraries};
   }
 
@@ -189,7 +255,7 @@
   }
 
   function remap(source, teams) {
-    const {set, number, played} = source;
+    const {set, number} = source;
     const rosters = new Array(2);
     const playerIds = new Map();
     for (const roster of set.rosters) {
@@ -203,12 +269,19 @@
         })
       };
     }
-    const points = set.points.slice(0, played).map(point => {
+    const points = set.points.map(point => {
       const counts = {};
       for (const [id, row] of Object.entries(point.counts)) counts[playerIds.get(id)] = {...row};
-      return {...point, counts, winner: point.winner ? teams.get(point.winner).team.id : null, confirmed: true};
+      const remapped = {...point, counts, winner: point.winner ? teams.get(point.winner).team.id : null};
+      let historicalWinner = point.settledReceptionWinner;
+      if (!historicalWinner && source.state.scoringVersion !== 2) {
+        const inferred = VB.infer(source.state, set, point);
+        if (inferred.status === 'settled') historicalWinner = inferred.winner;
+      }
+      if (historicalWinner) remapped.settledReceptionWinner = teams.get(historicalWinner).team.id;
+      return remapped;
     });
-    return {...set, number, rosters, teamIds: rosters.map(team => team.id), points, closed: true};
+    return {...set, number, rosters, teamIds: rosters.map(team => team.id), points};
   }
 
   function signature(state, set) {
@@ -224,6 +297,7 @@
     const sources = orderedEntries(entries);
     const {result, libraries, assignments} = plan(sources, choices);
     requireValue(!result.errors.length, result.errors.join('\n'));
+    requireValue(!result.crossTeamNeedsReview, result.crossTeamMessage);
     requireValue(result.ready, t('请先核对不同备份中的队名和队员代号，再合并比赛。', 'Match the team names and player codes across the backups before merging the match.'));
     const state = VB.createState();
     state.teams = libraries;
@@ -237,14 +311,44 @@
           'Sets ' + seen.get(key) + ' and ' + set.number + ' have identical rally records. Check their source files.'));
       } else seen.set(key, set.number);
     }
-    state.game = {version: 1, setIds: state.sets.map(set => set.id), teamIds: libraries.map(team => team.id), warnings};
+    state.game = {version: 1, setIds: state.sets.map(set => set.id), teamIds: libraries.map(team => team.id),
+      crossTeamLinks: result.crossTeamLinks, warnings};
     // Parse also ensures that future changes to the native backup schema are
     // applied when we emit an independently writable, serializable game.
     return VB.parse(JSON.stringify(state));
   }
 
   function addStats(target, source) {
-    for (const key of VB.stats) target[key] += source[key] ?? 0;
+    for (const key of VB.additiveStats) target[key] += source[key] ?? 0;
+  }
+
+  function linkedSummaries(links, rosters, players, sets) {
+    const rosterMaps = rosters.map(team => new Map(team.players.map(player => [player.id, player])));
+    VB.validateCrossTeamLinks(links, rosterMaps);
+    return links.map(({a, b}) => {
+      const ids = [a, b];
+      const members = ids.map((id, side) => ({
+        ...rosterMaps[side].get(id), teamId: rosters[side].id, teamName: rosters[side].name, stats: players[id], setNumbers: []
+      }));
+      const stats = blankStats(), breakdown = [], positions = new Set();
+      for (const set of sets) {
+        const subset = blankStats(), setPositions = new Set();
+        members.forEach((member, side) => {
+          const player = set.rosters[side].players.find(p => p.id === member.id);
+          if (!player) return;
+          member.setNumbers.push(set.number);
+          setPositions.add(player.pos);
+          positions.add(player.pos);
+          addStats(subset, set.players[member.id]);
+        });
+        if (!setPositions.size) continue;
+        addStats(stats, subset);
+        VB.calculateRates(subset);
+        breakdown.push({id: set.id, number: set.number, positions: [...setPositions], stats: subset});
+      }
+      VB.calculateRates(stats);
+      return {members, positions: [...positions], stats, sets: breakdown};
+    });
   }
 
   function summary(state) {
@@ -266,20 +370,27 @@
       const winningSide = score[0] > score[1] ? 0 : 1;
       const winner = set.closed && score[0] !== score[1] ? teamIds[winningSide] : null;
       if (winner) wins[winningSide]++;
-      teamIds.forEach((id, side) => {
-        addStats(teams[id], totals.teams[id]);
-        const roster = set.rosters.find(t => t.id === id);
+      const setRosters = teamIds.map(id => {
+        const roster = set.rosters.find(team => team.id === id);
+        return {...roster, players: roster.players.map(p => ({...p, positions: [p.pos]}))};
+      });
+      setRosters.forEach((roster, side) => {
+        addStats(teams[roster.id], totals.teams[roster.id]);
         for (const p of roster.players) {
-          rosterMaps[side].set(p.id, {...p});
+          const positions = rosterMaps[side].get(p.id)?.positions ?? [];
+          if (!positions.includes(p.pos)) positions.push(p.pos);
+          rosterMaps[side].set(p.id, {...p, positions});
           players[p.id] ??= blankStats();
           addStats(players[p.id], totals.players[p.id]);
         }
       });
-      return {id: set.id, number: index + 1, score, winner};
+      return {id: set.id, number: index + 1, score, winner, closed: set.closed, teams: totals.teams, players: totals.players,
+        rosters: setRosters};
     });
     for (const row of [...Object.values(players), ...Object.values(teams)]) VB.calculateRates(row);
     const rosters = memberTeams.map((team, side) => ({id: team.id, name: team.name, players: [...rosterMaps[side].values()]}));
-    return {teamIds, sets, wins, teams, players, rosters};
+    const crossTeamPlayers = linkedSummaries(marker.crossTeamLinks ?? [], rosters, players, sets);
+    return {teamIds, sets, wins, teams, players, rosters, crossTeamPlayers};
   }
 
   globalThis.VolleyGame = Object.freeze({inspect, reconcile, merge, summary});

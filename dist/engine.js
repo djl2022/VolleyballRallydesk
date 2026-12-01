@@ -10,7 +10,8 @@
   ]);
   const positions = Object.freeze(['S', 'OH', 'OPP', 'MB', 'L', 'DS']);
   const storageKey = 'volley-desk.record.v1';
-  const emptyCounts = () => Object.fromEntries(stats.map(key => [key, 0]));
+  const additiveStats = Object.freeze([...stats, 'pointCredits', 'pointDebits']);
+  const emptyCounts = () => Object.fromEntries(additiveStats.map(key => [key, 0]));
   const copy = value => JSON.parse(JSON.stringify(value));
   const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const cleanText = value => typeof value === 'string' ? value.trim() : '';
@@ -31,7 +32,7 @@
   }
 
   function createState() {
-    return {version: 1, teams: [], sets: []};
+    return {version: 1, scoringVersion: 2, teams: [], sets: []};
   }
 
   function makePoint() {
@@ -85,6 +86,12 @@
     });
     const set = {id: id('set'), teamIds, rosters, points: [makePoint()], closed: false};
     state.sets.push(set);
+    const game = state.game;
+    if (game?.version === 1 && Array.isArray(game.setIds) && game.setIds.length &&
+        Array.isArray(game.teamIds) && game.teamIds.length === 2 && teamIds.every(teamId => game.teamIds.includes(teamId))) {
+      set.number = game.setIds.length + 1;
+      game.setIds.push(set.id);
+    }
     return set;
   }
 
@@ -231,6 +238,14 @@
     point.counts = counts;
   }
 
+  const directWin = row => Boolean(row.ace || row.kill || row.block);
+  const directLoss = row => Boolean(row.serveErr || row.attackErr || row.foul);
+
+  function receptionErrorWinner(set, point) {
+    const sides = set.rosters.map(team => team.players.some(p => point.counts[p.id]?.receiveErr));
+    return sides[0] === sides[1] ? null : set.teamIds[sides[0] ? 1 : 0];
+  }
+
   function infer(state, set, point) {
     if (set.teamIds.includes(point.winner)) return {winner: point.winner, status: 'manual'};
     const candidates = new Set();
@@ -238,12 +253,18 @@
       for (const player of team.players) {
         const row = point.counts[player.id];
         if (!row) continue;
-        if (row.ace || row.kill || row.block) candidates.add(team.id);
-        if (row.serveErr || row.receiveErr || row.attackErr || row.foul) candidates.add(set.teamIds[1 - side]);
+        if (directWin(row)) candidates.add(team.id);
+        if (directLoss(row)) candidates.add(set.teamIds[1 - side]);
       }
     });
     if (candidates.size === 1) return {winner: candidates.values().next().value, status: 'auto'};
-    return {winner: null, status: candidates.size ? 'conflict' : 'unknown'};
+    if (candidates.size) return {winner: null, status: 'conflict'};
+    if (point.confirmed && (point.settledReceptionWinner || state.scoringVersion !== 2)) {
+      const recorded = receptionErrorWinner(set, point);
+      const settled = point.settledReceptionWinner ?? recorded;
+      if (recorded && recorded === settled) return {winner: settled, status: 'settled'};
+    }
+    return {winner: null, status: 'unknown'};
   }
 
   function validatePoint(state, set, point) {
@@ -265,7 +286,13 @@
     }
     issues.push(...scopedIssues(set, point.counts));
     const result = infer(state, set, point);
-    if (result.status === 'unknown') issues.push(t('请记录得分或失误，也可以手动选择得分队。', 'Record a scoring action or error, or choose the point winner manually.'));
+    if (result.status === 'unknown') {
+      const receptionError = Object.values(point.counts).some(row => row.receiveErr);
+      issues.push(receptionError
+        ? t('一传失误本身不判分。请继续记录回合。若发球直接得分，请记 ACE，也可按裁判结果指定得分方。',
+          'A reception error alone does not award the point. Continue recording the rally, record an ace if the serve scored directly, or select the point winner for a referee’s decision.')
+        : t('请记录得分或失误，也可以手动选择得分队。', 'Record a scoring action or error, or choose the point winner manually.'));
+    }
     if (result.status === 'conflict') issues.push(t('两队都有得分信号，请核对记录或手动选择得分队。', 'Both teams have scoring actions. Review the entries or choose the point winner manually.'));
     return issues;
   }
@@ -315,9 +342,33 @@
   }
 
   function calculateRates(row) {
+    row.netPoints = row.pointCredits - row.pointDebits;
     row.success = row.attack ? row.kill / row.attack : null;
     row.efficiency = row.attack ? (row.kill - row.attackErr) / row.attack : null;
     row.positiveReceptionRate = row.receive ? (row.receiveGood + row.receivePerfect) / row.receive : null;
+    row.receiveEfficiency = row.receive ? (row.receiveGood + row.receivePerfect - row.receiveErr) / row.receive : null;
+  }
+
+  function directReceptionLoss(set, point, entries, membership) {
+    const receivers = entries.filter(([, row]) => row.receiveErr);
+    if (receivers.length !== 1) return null;
+    const receiver = receivers[0][0];
+    const opponent = set.teamIds.find(teamId => teamId !== membership[receiver]);
+    if (point.winner && point.winner !== opponent) return null;
+    let server = null, ace = false;
+    for (const [playerId, row] of entries) {
+      // A later attack, dig or block means the reception did not end play.
+      // Other terminal errors and conflicting pass grades also preclude attribution.
+      if (row.attack || row.kill || row.attackErr || row.dig || row.block || row.blockTouch ||
+          row.foul || row.serveErr || row.receiveHalf || row.receiveGood || row.receivePerfect ||
+          (row.receive && playerId !== receiver)) return null;
+      if (row.serve || row.ace) {
+        if (membership[playerId] !== opponent || (server && server !== playerId)) return null;
+        server = playerId;
+        if (row.ace) ace = true;
+      }
+    }
+    return ace || point.winner === opponent ? receiver : null;
   }
 
   function totals(state, set, endIndex = set.points.length - 1) {
@@ -332,11 +383,21 @@
       }
     }
     for (let i = 0; i <= endIndex && i < set.points.length; i++) {
-      for (const [playerId, row] of Object.entries(set.points[i].counts)) {
+      const point = set.points[i];
+      const entries = Object.entries(point.counts);
+      const {winner} = infer(state, set, point);
+      const receptionLoss = winner ? directReceptionLoss(set, point, entries, membership) : null;
+      for (const [playerId, row] of entries) {
         for (const [stat, value] of Object.entries(row)) {
           players[playerId][stat] += value;
           teams[membership[playerId]][stat] += value;
         }
+        const credit = Number(winner === membership[playerId] && directWin(row));
+        const debit = Number(Boolean(winner) && winner !== membership[playerId] && (directLoss(row) || playerId === receptionLoss));
+        players[playerId].pointCredits += credit;
+        players[playerId].pointDebits += debit;
+        teams[membership[playerId]].pointCredits += credit;
+        teams[membership[playerId]].pointDebits += debit;
       }
     }
     for (const row of [...Object.values(players), ...Object.values(teams)]) calculateRates(row);
@@ -357,10 +418,24 @@
     }
   }
 
-  function parse(json) {
-    let state;
-    try { state = JSON.parse(json); } catch { throw new Error(t('文件内容不是有效的 JSON。', 'This file does not contain valid JSON.')); }
+  function validateCrossTeamLinks(links, playerIds) {
+    check(Array.isArray(links), t('跨队球员对照格式无效。', 'Invalid cross-team player links.'));
+    const usedA = new Set(), usedB = new Set();
+    for (const pair of links) {
+      check(isRecord(pair) && isId(pair.a) && isId(pair.b) && pair.a !== pair.b &&
+        playerIds[0].has(pair.a) && playerIds[1].has(pair.b),
+      t('每组跨队对照须从双方名单各选一人。', 'Each cross-team link needs one player from each team.'));
+      check(!usedA.has(pair.a) && !usedB.has(pair.b),
+        t('同一球员只能出现在一组跨队对照中。', 'A player can only belong to one cross-team link.'));
+      usedA.add(pair.a);
+      usedB.add(pair.b);
+    }
+  }
+
+  function validateState(state) {
     check(isRecord(state) && state.version === 1 && Array.isArray(state.teams) && Array.isArray(state.sets), t('无法识别此比赛备份或版本。', 'Unrecognized match backup or backup version.'));
+    check(state.scoringVersion === undefined || state.scoringVersion === 1 || state.scoringVersion === 2,
+      t('无法识别此备份的判分规则版本。', 'Unsupported scoring rules version in this backup.'));
     const teamIds = new Set();
     const teamNames = new Set();
     const rosterPlayerIds = new Set();
@@ -396,6 +471,8 @@
         check(isRecord(point) && isId(point.id) && !pointIds.has(point.id) && typeof point.confirmed === 'boolean', t('逐分记录无效。', 'Invalid rally record.'));
         pointIds.add(point.id);
         check(point.winner === null || set.teamIds.includes(point.winner), t('得分队信息无效。', 'Invalid point winner.'));
+        check(point.settledReceptionWinner == null || (point.confirmed && set.teamIds.includes(point.settledReceptionWinner)),
+          t('历史一传判分记录无效。', 'Invalid historical reception award.'));
         check(isRecord(point.counts), t('缺少逐分计数。', 'Rally counts are missing.'));
         for (const [playerId, row] of Object.entries(point.counts)) {
           check(players.has(playerId) && isRecord(row), t('逐分记录中的队员无效。', 'A rally record contains an unknown player.'));
@@ -405,7 +482,45 @@
         }
       }
     }
+    const marker = state.game;
+    if (marker?.crossTeamLinks !== undefined) {
+      const validMatch = marker.version === 1 && Array.isArray(marker.teamIds) && marker.teamIds.length === 2 &&
+        new Set(marker.teamIds).size === 2 && marker.teamIds.every(id => teamIds.has(id)) &&
+        Array.isArray(marker.setIds) && marker.setIds.length && new Set(marker.setIds).size === marker.setIds.length &&
+        marker.setIds.every(id => setIds.has(id));
+      const invalidMatch = t('跨队对照所引用的比赛或局无效。', 'The cross-team links refer to an invalid match or set.');
+      check(validMatch, invalidMatch);
+      const selected = new Set(marker.setIds), members = [new Set(), new Set()];
+      for (const set of state.sets) {
+        if (!selected.has(set.id)) continue;
+        for (const roster of set.rosters) {
+          const side = marker.teamIds.indexOf(roster.id);
+          check(side >= 0, invalidMatch);
+          for (const p of roster.players) members[side].add(p.id);
+        }
+      }
+      validateCrossTeamLinks(marker.crossTeamLinks, members);
+    }
     return state;
+  }
+
+  function upgradeScoring(state) {
+    if (state.scoringVersion === 2) return state;
+    for (const set of state.sets) {
+      for (const point of set.points) {
+        if (!point.confirmed || point.winner || point.settledReceptionWinner != null) continue;
+        const result = infer(state, set, point);
+        if (result.status === 'settled') point.settledReceptionWinner = result.winner;
+      }
+    }
+    state.scoringVersion = 2;
+    return state;
+  }
+
+  function parse(json) {
+    let state;
+    try { state = JSON.parse(json); } catch { throw new Error(t('文件内容不是有效的 JSON。', 'This file does not contain valid JSON.')); }
+    return upgradeScoring(validateState(state));
   }
 
   function load() {
@@ -445,7 +560,7 @@
   }
 
   globalThis.VB = Object.freeze({
-    stats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer,
-    validatePoint, advance, finish, score, totals, calculateRates, demo, parse, save, load
+    stats, additiveStats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer, upgradeScoring,
+    validatePoint, validateState, validateCrossTeamLinks, advance, finish, score, totals, calculateRates, demo, parse, save, load
   });
 })();

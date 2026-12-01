@@ -1,0 +1,12 @@
+.rd-install [hidden] {display:none!important}
+.rd-install .dialog-head {gap:10px}
+.rd-install .dialog-head h2 {display:flex;align-items:center;gap:9px;margin:0}
+.rd-install .dialog-head h2::before {content:"";width:34px;height:34px;flex:none;border-radius:8px;background:#123e33 url(app-icons/icon-192.png) center/cover}
+.rd-install [data-offline-status] {display:inline-flex;align-items:center;gap:7px;color:#545f50}
+.rd-install [data-offline-status]::before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#a77b2b}
+.rd-install [data-offline-status="ready"] {color:#215b40}
+.rd-install [data-offline-status="ready"]::before {background:#2d8052}
+.rd-install [data-offline-status="error"] {color:#8c461e}
+.rd-install [data-install-browser] {background:#fff3d9;padding:6px 10px;border-radius:4px}
+.rd-install [data-install-steps] {color:#263f31}
+.rd-install .dialog-options:not(:has(button:not([hidden]))) {display:none}

@@ -32,7 +32,27 @@
     flag:'<path d="M5 21V3m0 1c6-4 9 4 15 0v10c-6 3-10-4-15 0"/>'
   };
   const icon = (k) => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[k]||"")+'</svg>';
-  const room = new URLSearchParams(location.search).get("room");
+  const params = new URLSearchParams(location.search);
+  const lanHost = document.documentElement.hasAttribute('data-lan-host');
+  const room = lanHost ? params.get('room') : null;
+  if (!lanHost && params.has('room')) {
+    // A shared room is served by the host computer. A static copy must never
+    // forward its room key or silently start a separate local match.
+    document.querySelectorAll('.topbar nav,.head-actions,[data-do="newset"],.workspace').forEach(el=>el.remove());
+    $('#brand-icon').innerHTML=icon('ball');
+    const board=$('#scoreboard');
+    function showLocalLink() {
+      const localUrl = new URL(location.href);
+      localUrl.searchParams.delete('room');
+      board.setAttribute('aria-label',tr('局域网记分房间','LAN scoring room'));
+      board.innerHTML='<p>'+tr('此页面提供单机记分。要多人同步记分，请连接主持人的局域网，并打开主持人分享的完整房间地址。',
+        'This page supports scoring on one device. To score together, join the host’s local network and open the complete room link shared by the host.')+'</p>'+
+        '<a class="btn" rel="noreferrer" href="'+esc(localUrl.href)+'">'+tr('打开单机版','Open single-device scoring')+'</a>';
+    }
+    window.addEventListener('rallydesk-language',showLocalLink);
+    showLocalLink();
+    return;
+  }
   let state, setId, pointId, undos=[], timer, rev=0, pending=0, chain=Promise.resolve(), busyDialog=false, networkDown=false, persistenceError="";
   const activeSet = () => state.sets.find(s=>s.id===setId);
   const activePoint = () => activeSet()?.points.find(p=>p.id===pointId);
@@ -71,6 +91,7 @@
     const idx=pointIndex(), inf=VB.infer(state,s,p);
     let status=correcting?tr("点选减 1；减去结果会同步扣减总数。", "Click to subtract one. Removing an outcome also removes its attempt."):tr("点结果自动计入总数。每分限一次发球、一次一传。", "Outcomes include the attempt. Each rally allows one serve and one reception.");
     if(inf.winner) status=(inf.status==="manual"?tr("手动判分 · ", "Awarded point · "):tr("本分得分 · ", "Point to · "))+s.rosters[s.teamIds.indexOf(inf.winner)].name;
+    if(inf.status==="settled") status=tr("历史已确认得分 · ", "Previously confirmed point · ")+s.rosters[s.teamIds.indexOf(inf.winner)].name;
     if(inf.status==="conflict") status=tr("得分记录冲突，请核对本分", "Conflicting point outcomes. Check this rally.");
     const nextLabel=closed(s)&&idx===s.points.length-1?tr("保存本分", "Save point"):p.confirmed?tr("保存并继续", "Save & continue"):tr("确认下一分", "Next point");
     $("#entry").innerHTML=
@@ -100,20 +121,26 @@
   function downloadCsv(rows,filename){
     const cell=v=>{
       let str=String(v);
-      if(/^[=+@\t\r-]/.test(str)&&!/^-[\d.]+%$/.test(str))str="'"+str;
+      if(typeof v !== "number" && /^[=+@\t\r-]/.test(str)&&!/^-[\d.]+%$/.test(str))str="'"+str;
       return '"'+str.replaceAll('"','""')+'"';
     };
     const contents=rows.map(row=>row.map(cell).join(',')).join('\r\n');
     download(new Blob(['\uFEFF'+contents],{type:'text/csv;charset=utf-8'}),filename);
   }
   function csvPercent(value){return value==null?'':(100*value).toFixed(2)+'%'}
+  function rateHeaders(){
+    return [tr('进攻成功率','Kill %'),tr('进攻效率','Attack efficiency'),
+      tr('一传到位率','Positive reception %'),tr('一传效率','Reception efficiency')];
+  }
+  function rateCells(stats){
+    return [stats.success,stats.efficiency,stats.positiveReceptionRate,stats.receiveEfficiency].map(csvPercent);
+  }
   function csv(){
     const cols=categories().flatMap(([cat,,metrics])=>metrics.map(([key,label])=>[key,cat+'·'+label]));
-    const rows=[[tr("局", "Set"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),...cols.map(c=>c[1]),tr("进攻成功率", "Kill %"),tr("进攻效率", "Attack efficiency"),tr("一传到位率", "Positive reception %")]];
+    const rows=[[tr("局", "Set"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),tr("净得分","Net points"),...cols.map(c=>c[1]),...rateHeaders()]];
     state.sets.forEach((s,i)=>{const totals=VB.totals(state,s);s.rosters.forEach(t=>t.players.forEach(p=>{
       const r=totals.players[p.id];
-      rows.push([i+1,t.name,p.code,p.pos,...cols.map(([k])=>r[k]),
-        csvPercent(r.success),csvPercent(r.efficiency),csvPercent(r.positiveReceptionRate)]);
+      rows.push([i+1,t.name,p.code,p.pos,r.netPoints,...cols.map(([k])=>r[k]),...rateCells(r)]);
     }))});
     downloadCsv(rows,tr("RallyDesk-逐局球员统计.csv", "RallyDesk-player-stats-by-set.csv"));
   }
@@ -121,27 +148,52 @@
   function exportSet(){
     const set=activeSet();
     if(!set)return;
-    const backup={version:1,teams:set.rosters,sets:[set]};
+    const backup={version:1,scoringVersion:state.scoringVersion,teams:set.rosters,sets:[set]};
     const name=set.rosters.map(t=>filenamePart(t.name)).join('_');
     const number=state.sets.indexOf(set)+1;
     download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),
       'RallyDesk-'+name+tr('-本地第'+number+'局-', '-set-'+number+'-')+set.id.slice(-6)+'.json');
   }
-  function exportGameCsv(summary) {
-    const [a,b]=summary.rosters;
-    const rows=[[tr("局号", "Set"),a.name,b.name],[tr("胜局数", "Sets won"),...summary.wins],
-      ...summary.sets.map(s=>[s.number,...s.score]),[]];
+  function exportStatsCsv(report, wholeMatch) {
+    const [a,b]=report.rosters;
+    const rows=[[tr("局号", "Set"),a.name,b.name,tr("状态","Status")]];
+    if (wholeMatch) rows.push([tr("胜局数", "Sets won"),...report.wins,'']);
+    for (const set of report.sets) {
+      rows.push([set.number,...set.score,set.closed ? tr('已结束','Finished') : tr('进行中','In progress')]);
+    }
+    rows.push([]);
     const cols=categories().flatMap(([group,,metrics])=>metrics.map(([key,label])=>[key,group+'·'+label]));
-    rows.push([tr("统计范围", "Scope"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),...cols.map(c=>c[1]),tr("进攻成功率", "Kill %"),tr("进攻效率", "Attack efficiency"),tr("一传到位率", "Positive reception %")]);
-    function addRow(scope,team,player,stats){
-      rows.push([scope,team.name,player?.code||'',player?.pos||'',...cols.map(([key])=>stats[key]),
-        csvPercent(stats.success),csvPercent(stats.efficiency),csvPercent(stats.positiveReceptionRate)]);
+    rows.push([tr("统计范围", "Scope"),tr("局号","Set"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),tr("净得分","Net points"),...cols.map(c=>c[1]),...rateHeaders()]);
+    function addRow(scope,setNo,team,code,pos,stats){
+      rows.push([scope,setNo,team,code,pos,stats.netPoints,...cols.map(([key])=>stats[key]),...rateCells(stats)]);
     }
-    for(const team of summary.rosters){
-      addRow(tr("整场球队", "Match team totals"),team,null,summary.teams[team.id]);
-      for(const player of team.players)addRow(tr("整场球员", "Match player totals"),team,player,summary.players[player.id]);
+    function rosterRows(data,setNo,teamScope,playerScope) {
+      for(const team of data.rosters) {
+        addRow(teamScope,setNo,team.name,'','',data.teams[team.id]);
+        for(const player of team.players)
+          addRow(playerScope,setNo,team.name,player.code,player.positions?.join(' / ') || player.pos,data.players[player.id]);
+      }
     }
-    downloadCsv(rows,'RallyDesk-'+filenamePart(a.name)+'_'+filenamePart(b.name)+tr("-整场统计.csv", "-match-stats.csv"));
+    for(const set of report.sets)
+      rosterRows(set,set.number,tr('分局球队','Set team totals'),tr('分局球员','Set player totals'));
+    if(wholeMatch) {
+      rosterRows(report,'',tr('整场球队','Match team totals'),tr('整场球员','Match player totals'));
+      for(const {members,positions,stats} of report.crossTeamPlayers) {
+        const names=key=>members.map(m=>m[key]).join(' / ');
+        addRow(tr('双面间谍','Players on both teams'),'',names('teamName'),names('code'),positions.join(' / '),stats);
+      }
+    }
+    const suffix=wholeMatch ? tr('整场统计','match-stats') : setLabel(report.sets[0].number);
+    downloadCsv(rows,'RallyDesk-'+filenamePart(a.name)+'_'+filenamePart(b.name)+'-'+suffix+'.csv');
+  }
+  function exportSetCsv() {
+    const set=activeSet();
+    if(!set)return;
+    const localNo=state.sets.indexOf(set)+1;
+    const matchNo=(state.game?.setIds?.indexOf(set.id) ?? -1)+1;
+    const data={...VB.totals(state,set),rosters:set.rosters,number:matchNo || localNo,
+      score:VB.score(state,set),closed:closed(set)};
+    exportStatsCsv({rosters:set.rosters,sets:[data]},false);
   }
   function showGameReport(){
     const summary=VolleyGame.summary(state);
@@ -149,12 +201,32 @@
     const [a,b]=summary.rosters;
     const teams='<div class="game-match"><strong>'+esc(a.name)+'</strong><div><small>'+tr("局分", "Sets won")+'</small><b>'+
       summary.wins.join(' : ')+'</b></div><strong>'+esc(b.name)+'</strong></div>';
-    const scores=summary.sets.map(s=>'<button class="game-set" data-jump="'+esc(s.id)+'" title="'+tr("查看本局逐分记录", "View this set’s rallies")+'"><small>'+setLabel(s.number)+'</small><strong>'+s.score.join(' : ')+'</strong></button>').join('');
-    const d=dialog(tr("整场统计", "Match report"),teams+'<div class="game-scorelist">'+scores+
-      '</div><div class="game-export"><button class="btn" data-game-csv>'+icon('download')+
-      tr("导出整场统计 · CSV", "Export match stats · CSV")+'</button></div>'+window.renderGameStats(summary));
+    const scores=summary.sets.map(s=>'<button class="game-set" data-jump="'+esc(s.id)+'" title="'+tr("查看本局逐分记录", "View this set’s rallies")+'"><small>'+setLabel(s.number)+(s.closed?'':' · '+tr('进行中','In progress'))+'</small><strong>'+s.score.join(' : ')+'</strong></button>').join('');
+    const scoreStrip='<div class="game-report-tools">'+teams+
+      '<div class="game-scorelist" role="group" aria-label="'+tr('各局比分','Set scores')+'">'+scores+'</div>'+
+      '<button class="btn" data-game-csv>'+icon('download')+tr("导出整场统计 · CSV", "Export match stats · CSV")+'</button></div>';
+    const d=dialog(tr("整场统计", "Match report"),scoreStrip+window.renderGameStats(summary));
     d.classList.add('game-report-dialog');
-    d.querySelector('[data-game-csv]').onclick=()=>exportGameCsv(summary);
+    d.querySelector('.dialog-head h2').id='game-report-title';
+    d.setAttribute('aria-labelledby','game-report-title');
+    d.addEventListener('click',e=>{
+      const trigger=e.target.closest('[data-player-chart]');
+      if(trigger) window.VBPlayerChart.open(summary,trigger.dataset.playerChart,trigger,'match');
+    });
+    d.querySelector('[data-game-csv]').onclick=()=>exportStatsCsv(summary,true);
+    d.querySelector('[data-edit-cross-team]').onclick=()=>{
+      const base=rev;
+      const original=state.game;
+      VBMergeUI.editCrossTeamLinks(summary,original.crossTeamLinks || [],async links=>{
+        if (rev!==base || state.game!==original)
+          throw new Error(tr('比赛记录已更新，请重新打开整场统计。','The match changed. Reopen the match report.'));
+        const next=clone(state);
+        next.game.crossTeamLinks=links;
+        await replace(VB.parse(JSON.stringify(next)),base);
+        renderDesk();
+        showGameReport();
+      });
+    };
     for(const button of d.querySelectorAll('[data-jump]')){
       button.onclick=()=>{d.close();selectSet(button.dataset.jump);renderDesk()};
     }
@@ -169,7 +241,8 @@
         if(base!==rev){base=rev;throw new Error(tr("另一标签页刚更新了记录，请重新确认后打开。", "Another tab updated the match. Review the changes and confirm again."))}
         VB.save(merged);state=merged;persistenceError='';
       }
-      selectSet(merged.sets[0].id);renderDesk();
+      const ongoing=merged.sets.filter(set=>!closed(set)).at(-1);
+      selectSet((ongoing || merged.sets[0]).id);renderDesk();
       setTimeout(showGameReport,0);
     }});
   }
@@ -189,7 +262,7 @@
     }
   }
   async function request(op){
-    const response=await fetch('/api/state?room='+encodeURIComponent(room)+'&lang='+RDI18n.language,{
+    const response=await fetch('api/state?room='+encodeURIComponent(room)+'&lang='+RDI18n.language,{
       method:op?'POST':'GET',cache:'no-store',headers:op?{'Content-Type':'application/json'}:undefined,
       body:op?JSON.stringify(op):undefined,signal:AbortSignal.timeout(10000)
     });
@@ -267,9 +340,9 @@
   }
   function assign(){
     const s=activeSet(),p=activePoint(), base=rev;
-    const d=dialog(tr("指定本分得分方", "Award the point"),'<p>'+tr("发球、进攻、拦网得分和对方的失误或犯规会自动判分。裁判另有判定时，可在这里指定。", "Aces, kills, stuff blocks, opponent errors and faults award the point automatically. Select a team for a referee’s decision.")+'</p><div class="dialog-options">'+s.rosters.map(t=>'<button class="btn" data-pick="'+esc(t.id)+'">'+esc(t.name)+'</button>').join('')+'<button class="btn" data-pick="">'+tr("恢复自动判分", "Use automatic scoring")+'</button></div>');
+    const d=dialog(tr("指定本分得分方", "Award the point"),'<p>'+tr("一传失误后球仍可继续。发球直接得分请记 ACE；若一传直接丢分且只记了接发者的失误，可在这里把分判给发球队。", "A reception error can stay in play. Record an ace when a serve directly wins the rally. If only the terminal reception error was recorded, award the point to the serving team here.")+'</p><div class="dialog-options">'+s.rosters.map(t=>'<button class="btn" data-pick="'+esc(t.id)+'">'+esc(t.name)+'</button>').join('')+'<button class="btn" data-pick="">'+tr("恢复自动判分", "Use automatic scoring")+'</button></div>');
     d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;d.close();enqueue(async()=>{
-      const next=clone(state),point=next.sets.find(t=>t.id===s.id)?.points.find(t=>t.id===p.id);if(!point)throw new Error(tr("这一分已变更，请重新选择。", "This point has changed. Select it again."));point.winner=b.dataset.pick||null;await replace(next,base);
+      const next=clone(state),point=next.sets.find(t=>t.id===s.id)?.points.find(t=>t.id===p.id);if(!point)throw new Error(tr("这一分已变更，请重新选择。", "This point has changed. Select it again."));point.winner=b.dataset.pick||null;delete point.settledReceptionWinner;await replace(next,base);
     })});
   }
   function confirmAction(title,description,label,action){
@@ -284,9 +357,11 @@
     const options=[
       '<button class="btn" data-data="backup">'+icon('download')+tr("导出比赛备份 · JSON", "Export match backup · JSON")+'</button>',
       activeSet() && '<button class="btn" data-data="export-set">'+icon('download')+tr("导出本局 · JSON", "Export this set · JSON")+'</button>',
+      activeSet() && '<button class="btn" data-data="set-csv">'+icon('download')+tr("导出本局技术统计 · CSV", "Export this set’s stats · CSV")+'</button>',
       '<button class="btn" data-data="merge">'+icon('archive')+tr("按局汇总整场比赛", "Merge sets into a match")+'</button>',
       '<button class="btn" data-data="import">'+icon('upload')+tr("导入比赛备份", "Import match backup")+'</button>',
       '<button class="btn" data-data="csv">'+icon('download')+tr("导出球员统计 · CSV", "Export player stats · CSV")+'</button>',
+      !standalone && window.RDInstall && '<button class="btn" type="button" data-data="install">'+icon('download')+esc(window.RDInstall.label())+'</button>',
       !standalone && '<a class="btn" href="downloads/'+tr('RallyDesk.html', 'RallyDesk-EN.html')+'" download>'+tr("下载离线单文件", "Download offline edition")+'</a>',
       !standalone && '<a class="btn" href="downloads/RallyDesk-LAN.zip" download>'+tr("下载局域网多人版", "Download LAN edition")+'</a>',
       state.sets.some(s=>s.demo) && '<button class="btn" data-data="fresh">'+tr("从空白名单开始正式记录", "Start with empty rosters")+'</button>'
@@ -297,7 +372,9 @@
     d.addEventListener('click',e=>{const action=e.target.closest('[data-data]')?.dataset.data;if(!action)return;
       if(action==='import'){file.click();return}
       d.close();
+      if(action==='install')window.RDInstall.open();
       if(action==='export-set')exportSet();
+      if(action==='set-csv')exportSetCsv();
       if(action==='merge')openMerge();
       if(action==='backup')download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),tr("RallyDesk-比赛备份.json", "RallyDesk-match-backup.json"));
       if(action==='csv')csv();
@@ -321,6 +398,17 @@
   });
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!state||!b||b.closest('dialog'))return;
+    if(b.hasAttribute('data-player-chart')) {
+      const set=activeSet();
+      if(!set)return;
+      const match=state.game?.crossTeamLinks?.length && state.game.setIds.includes(set.id) ? VolleyGame.summary(state) : null;
+      const matchIndex=state.game?.setIds?.indexOf(set.id) ?? -1;
+      const report=match?.sets.find(row=>row.id===set.id) || {...VB.totals(state,set),rosters:set.rosters,
+        number:(matchIndex>=0 ? matchIndex : state.sets.indexOf(set))+1,score:VB.score(state,set)};
+      if(match) report.crossTeamPlayers=window.VBPlayerChart.linksForSet(match,set.id);
+      window.VBPlayerChart.open(report,b.dataset.playerChart,b,'set');
+      return;
+    }
     if(b.dataset.point){pointId=b.dataset.point;undos=[];correcting=false;renderDesk();return}
     if(b.dataset.player){adjust(b.dataset.player,b.dataset.key,correcting?-1:1);return}
     switch(b.dataset.do){

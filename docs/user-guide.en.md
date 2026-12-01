@@ -37,34 +37,43 @@ Check **Point winner** and the scoreboard, then press **Enter** or choose **Next
 
 | When the play is… | What to click |
 | --- | --- |
-| An ace or service error | Choose **Serve → Ace** or **Error**. The serve is included. An ace can be confirmed on its own. A service error ends the rally with no reception. |
+| An ace or service error | Choose **Serve → Ace** for an ace. If the serve goes into the net or lands out, choose **Serve → Error**. The opponent gets the point immediately and there is no reception to enter. Both outcomes include the serve. |
 | A regular serve | Record the server’s **Total** and the opponent’s reception before confirming. Choose **Error**, **Poor**, **Good** or **Perfect** for the pass. Each outcome includes the reception. |
 | An attack that scores, goes out, hits the net or is blocked for a point | Choose **Attack → Kill** or **Error / blocked**. Each adds one attack attempt. Use **Attack → Total** for each separate attack that stays in play. |
 | A block | Choose **Block → Point** for a stuff block. Choose **Touch** when the block keeps the rally alive. |
 | A net touch or other fault | Choose **Faults → Fault** on the offending player’s row. The opponent gets the point. |
 
-Across both teams, each rally allows one serve and one reception. If you entered a bare serve or reception first, you can add the outcome on that same player’s row. Recording an ace and the opponent’s reception error still awards only one point. For a referee’s decision, choose **Award point**, then the team. **Use automatic scoring** returns that rally to the winner inferred from its entries.
+Across both teams, each rally allows one serve and one reception. If you entered a bare serve or reception first, you can add the outcome on that same player’s row.
+
+**After a reception error, follow the rally.** Suppose Orange 12 mishandles a serve and a teammate saves the ball. Click **Reception → Error** for 12. The point stays pending. If Orange 07 then scores a kill, click **Attack → Kill** for 07. Orange wins the point and 12 keeps the reception error without losing a net point. If Blue actually serves an ace, **Serve → Ace** can settle the rally on its own. When the scorer can also identify the receiver whose error directly lost the point, record that error too. The scoreboard advances once. If the reception error is the only outcome you recorded and it directly ended the rally, choose **Award point** and select the opponent. **Use automatic scoring** returns the rally to the winner inferred from its entries.
 
 ## Fix a count and finish the set
 
 - **Undo** reverses your last available click, including its linked attempt. To subtract a specific count, right-click its cell. On a touchscreen, choose **Correct −1**, tap the cell, then choose **Exit −1 mode**. Subtracting an outcome also subtracts one attempt.
 - To change a serve or reception attributed to the wrong player, remove the original entry first. If it has a recorded outcome, subtract that outcome. Then enter the correct player and result.
-- Under **Point history**, choose the set and rally to correct. Its entry grid reopens, and the score progression and totals update as you edit. An unresolved rally needs a scoring action, an error or a manual point winner.
+- Under **Point history**, choose the set and rally to correct. Its entry grid reopens, and the score progression and totals update as you edit. A lone reception error leaves the point pending until you record the rally-ending play or manually award the point.
 - After the final rally, choose **Finish set** and confirm. The trailing blank entry is removed. You can still review and correct a finished set. Choose **New set** for the next one.
 
 ## Read and export the statistics
 
-Look below the entry grid for **Team totals**, **Attack performance** and **Player attack and reception**. The set totals include the current entries.
+Look below the entry grid for **Team totals**, **Attack performance** and **Player statistics**. Each player has separate **Kills** and **Attack attempts** columns. The **Block points** column counts blocks that immediately win the rally. **Digs** shows how many opponents’ attacks the player kept in play, and **Aces** shows how many points they won directly on serve. Six good or perfect passes out of eight receptions give 8 under **Total receptions** and 75% under **Positive reception %**. The set view includes the current rally. The match report totals the sets in the merged match.
+
+**Highest across both teams (ties included)** compares all players from both teams, one column at a time. A diamond and a tinted background mark every player tied for the lead. In the screenshot, Luca and Nova each served one ace. Everyone else served none, so both players’ **Aces** cells are marked. A count column with all zeros has no mark. Percentage rankings include everyone with at least one relevant attempt, even at 0% or with negative attack efficiency. If the only two attackers have efficiencies of −25% and −50%, the mark goes to −25%. Players with no attempts show a dash and are excluded from that percentage ranking.
 
 - **Attack success** is kills divided by all attack attempts.
 - **Attack efficiency** is kills minus attack errors and attacks blocked for a point, divided by all attack attempts. A blocked ball that stays in play is a continuing attack.
-- **Positive reception %** is good plus perfect passes, divided by all receptions. A dash means there were no attempts for that percentage.
+- **Positive reception %** is good plus perfect passes, divided by all receptions.
+- **Reception efficiency** is (good passes + perfect passes − reception errors) divided by all receptions, shown as a percentage. With three good passes, two perfect passes, one error and two poor passes, positive reception is 5 ÷ 8 = 62.5% and reception efficiency is (5 − 1) ÷ 8 = 50%. An error counts for reception efficiency even if a teammate saves the ball. Both percentages show a dash when the player has no receptions.
 
 For example, four kills and two attack errors on ten attempts give 40% attack success and 20% efficiency. Select the info icon next to **Attack performance** to see the formulas and sources.
 
-![Set statistics showing the teams’ results and each player’s attack success, attack efficiency and positive reception percentage](images/stats-en.png)
+**Net points**, beside the player’s name, equals kills plus block points plus aces, minus points the player directly lost. Debits include service errors, attacks hit out or into the net or blocked for a point, faults that cost a point and receptions that directly lose the rally. Two kills, one ace and one serve out give 2 net points. A mishandled serve that a teammate saves leaves that total at 2. The comparison includes players with at least one point won or lost, so a zero or negative total can lead the column.
 
-Use **Match data → Export player stats · CSV** for a spreadsheet with one row per player per set. Use a JSON backup to resume scoring or transfer the rally history.
+Each rally can add or subtract at most one net point per player, based on the actual winner and the direct scoring or losing play. For example, a winning block gives the blocker one net point and costs the blocked attacker one when you record both actions. A referee-awarded point with no individual action counts toward the team’s score alone. Older backups keep confirmed points that were originally awarded from a reception error alone, without assigning a personal debit from that record.
+
+![Set statistics with net points next to player names, followed by attack, reception, block, dig and ace figures. Diamonds mark the highest values.](images/stats-en.png)
+
+Use **Match data → Export player stats · CSV** for a spreadsheet with net points, skill counts and percentages for each player in each set. Use a JSON backup to resume scoring or transfer the rally history.
 
 ## Score together in a LAN room
 
@@ -79,13 +88,31 @@ If a teammate cannot open the room, check that the host is running, both devices
 
 1. Each scorer finishes their set and opens **Match data**. **Export this set · JSON** sends just the selected set. **Export match backup · JSON** includes every set on that device or in that room. One scorer can contribute several sets.
 2. On the collecting device, choose **Match data → Merge sets into a match → Add JSON backups**. Use **Add current match** to include local records too. Select the sets from the same matchup, then assign **Match set no.** in actual playing order, starting at 1 with no gaps or repeats. Use **Number in listed order** if the displayed order is already correct.
-3. Check the final scores. A set needs recorded rallies, valid entries and a winner. You can select a set still open in a backup if play actually finished. An empty trailing rally is ignored. Two copies of a set with the same ID cannot both be included.
+3. Check the score and status for each set. You can include a new set at 0–0, a tied set, or a set with a rally still being entered. Open sets can resume after merging. Only finished sets with a winner count toward sets won. Choose one copy of each set.
 4. Choose **Download merged JSON** to save a separate file, or **Open merged match** to view the report on this device. If names or player codes differ, the desk asks you to **Match team names** first and **Match player codes** next. Match the two teams even if one scorer listed them in reverse. Link each alias to the right player on that team, or choose **Keep as a new player**. For example, if `07` and `Alex` are the same athlete, link them and set their final code if desired. Opponents with the same code remain separate.
 5. After matching aliases, choose **Confirm and download** or **Continue to open match**. To open the result, review the replacement prompt before choosing **Replace and open match**. In a LAN room this replaces the shared match for everyone. The **Match report** shows sets won, scores by set and match totals. **View this set’s rallies** opens a set for review. **Export match stats · CSV** exports the match report.
 
 ![English set merger showing source backups, set scores and match set numbers](images/merge-en.png)
 
+On a desktop, the **Match report** shows **Team summary** on the left and **Player statistics** grouped by team on the right. The positions beside each player’s code come from that team’s set rosters. In the example below, Sea Breeze wins 2–1. The **Block points** row on the left shows eight for Sea Breeze and twelve for Embers. Read the **Block points** column on the right to see who scored them. On a narrow phone screen, scroll down from the team totals to the player tables.
+
+![Match statistics comparing Sea Breeze and Embers totals on the left, with player statistics grouped by team on the right](images/match-report-en.png)
+
+**Click a metric heading to compare players.** Choose **Reception efficiency** or another heading in **Player statistics** to open its chart. On a narrow screen, choose **Player comparison**, then select the **Statistic**. A set’s player table opens a chart for that set. The default order is **High to low**, so **Service errors** puts players with the most errors first. Players with no relevant attempts show a dash for that percentage and appear last in either order. Choose **Back to stats** to return to the table.
+
+The match chart combines roster entries confirmed under **Edit player links** into one row. In the chart below, Jay also played as J07. Across 11 receptions, Jay had five good passes, two perfect passes and one error, giving a combined reception efficiency of 6 ÷ 11 ≈ 54.55%. Other players keep separate rows, even when opponents share a jersey number. Under each player’s name, positions are listed by team in the order they first appeared on its set rosters. Jay played OH and MB for Sea Breeze and S for Embers.
+
+![Match reception efficiency chart with player values, rostered positions and team affiliation, including one linked player who represented both teams](images/match-chart-en.png)
+
 Merging works on whole sets. To have two people record different skills within the same rally, use a shared LAN room during play.
+
+**Per-set CSV.** The match CSV lists each set’s score and status, then net points, skill counts and percentages for each team and player in that set, followed by match totals. For one set alone, open it and choose **Match data → Export this set’s stats · CSV**.
+
+**Players on both teams.** If one person plays for Blue as 07 and for Orange as Alex, select **Review players who represented both teams** during the merge or **Edit player links** at the bottom of the match report. Pair the two roster entries. Each set still credits the team the player represented. The report and CSV combine that person’s totals at the end. Two kills on two attempts for Blue and two on eight attempts for Orange give four kills on ten attempts overall (40%). A full JSON backup preserves the links.
+
+**Combined net points** adds the points the player won for either team, then subtracts the points they directly lost for either team. In the screenshot, three kills and one attack error give the linked player 2 combined net points.
+
+![Linked roster entries showing combined net points, attack percentages and positive reception percentage](images/cross-team-en.png)
 
 ## Back up or restore your work
 

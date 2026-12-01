@@ -43,6 +43,7 @@ EN_MESSAGES = {
     "队员代号或位置无效。": "Invalid player code or position.",
     "队伍中有重复队员。": "The roster contains duplicate players.",
     "比赛记录版本无效。": "Unsupported match data version.",
+    "判分规则版本无效。": "Unsupported scoring rules version.",
     "比赛记录无效。": "Invalid match data.",
     "队伍或队员标识重复。": "A team or player ID is already in use.",
     "局信息无效。": "Invalid set details.",
@@ -176,6 +177,8 @@ def validate_team(team):
 def validate_state(state):
     require(isinstance(state, dict) and type(state.get("version")) is int and state["version"] == 1,
             "比赛记录版本无效。")
+    rule_version = state.get("scoringVersion", 1)
+    require(type(rule_version) is int and rule_version in (1, 2), "判分规则版本无效。")
     require(isinstance(state.get("teams"), list) and isinstance(state.get("sets"), list), "比赛记录无效。")
     team_ids = set()
     team_names = set()
@@ -211,11 +214,33 @@ def validate_state(state):
                     and type(point.get("confirmed")) is bool, "逐分记录无效。")
             point_ids.add(point["id"])
             require("winner" in point and (point["winner"] is None or point["winner"] in sides), "得分队无效。")
+            settled = point.get("settledReceptionWinner")
+            require(settled is None or (point["confirmed"] and settled in sides), "得分队无效。")
             rows = point.get("counts")
             require(isinstance(rows, dict), "缺少逐分计数。")
             for player, row in rows.items():
                 require(player in players and isinstance(row, dict), "逐分队员信息无效。")
                 require(all(key in STATS and is_count(value) for key, value in row.items()), "计数无效。")
+
+
+def upgrade_scoring_rules(state):
+    """Keep already-confirmed legacy scores when a reception error was the only outcome."""
+    if state.get("scoringVersion") == 2:
+        return False
+    outcomes = ("ace", "kill", "block", "serveErr", "attackErr", "foul")
+    for game in state["sets"]:
+        for point in game["points"]:
+            if not point["confirmed"] or point["winner"] or point.get("settledReceptionWinner"):
+                continue
+            counts = point["counts"]
+            if any(row.get(field) for row in counts.values() for field in outcomes):
+                continue
+            receivers = [side for side, team in enumerate(game["rosters"])
+                         if any(counts.get(p["id"], {}).get("receiveErr") for p in team["players"])]
+            if len(receivers) == 1:
+                point["settledReceptionWinner"] = game["teamIds"][1 - receivers[0]]
+    state["scoringVersion"] = 2
+    return True
 
 
 ATTEMPTS = {
@@ -355,6 +380,9 @@ class Room:
                 validate_state(data["state"])
             self.token = data["room"]
             self.rev, self.state = data["rev"], data["state"]
+            if self.state is not None and upgrade_scoring_rules(self.state):
+                self.rev += 1
+                self.persist(self.rev, self.state)
         else:
             self.token = secrets.token_urlsafe(32)
             self.rev, self.state = 0, None
@@ -395,6 +423,7 @@ class Room:
                         raise Conflict("其他记录员已更新数据，请核对最新记录。")
                     next_state = command.get("state")
                     validate_state(next_state)
+                    upgrade_scoring_rules(next_state)
                 elif command.get("op") == "bump":
                     next_state = copy.deepcopy(self.state)
                     receipt = apply_bump(next_state, command)
@@ -537,7 +566,9 @@ def main(language=None):
     parser.add_argument("--bind", default="0.0.0.0", help=text("监听地址（默认局域网，127.0.0.1 仅本机）"))
     parser.add_argument("--no-browser", action="store_true", help=text("仅打印房间链接"))
     args = parser.parse_args()
-    page = (ROOT / "RallyDesk.html").read_bytes()
+    # Only the running LAN server enables room API requests. The downloadable
+    # standalone HTML and the static site use local storage.
+    page = (ROOT / "RallyDesk.html").read_bytes().replace(b"<html ", b"<html data-lan-host ", 1)
     with exclusive_host(ROOT), ThreadingHTTPServer((args.bind, args.port), Handler) as server:
         server.language = language
         server.page = page
