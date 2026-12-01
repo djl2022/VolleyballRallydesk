@@ -6,7 +6,7 @@
 AppId={{A7E81BE2-F8BC-4FE8-85D3-EF03727C9517}
 AppName=RallyDesk
 AppVersion=1.2.0
-AppPublisher=Jiale Dai
+AppContact=daijl22@mails.tsinghua.edu.cn
 DefaultDirName={localappdata}\Programs\RallyDesk
 DefaultGroupName=RallyDesk
 DisableProgramGroupPage=yes

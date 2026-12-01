@@ -91,7 +91,7 @@ CSV 逐局、逐球员列出全部 15 项统计，以及进攻成功率、进攻
 进行中、平分和未录完最后一分的局也可以导入或合并后继续记录。整场统计 CSV 包含逐局球队、逐局球员和整场合计。「数据管理 → 导出本局技术统计 · CSV」可只导出当前局。球员换边时，在整场报告底部用「设置跨队球员」对应两边的代号；「双面间谍」按两边合计次数计算个人效率。
 """
 english_instructions = """RallyDesk · Volleyball Stats
-© 2026 Jiale Dai · daijiale2022@gmail.com
+© 2026 daijl22@mails.tsinghua.edu.cn
 
 Score offline
 Open RallyDesk-EN.html in a browser. Use the demo to try the controls. For a new match, open Match data and select Start with empty rosters. Add your teams, then choose New set.

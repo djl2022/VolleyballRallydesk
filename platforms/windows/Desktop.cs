@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("RallyDesk")]
 [assembly: AssemblyProduct("RallyDesk")]
-[assembly: AssemblyCompany("Jiale Dai")]
+[assembly: AssemblyCopyright("© 2026 daijl22@mails.tsinghua.edu.cn")]
 [assembly: AssemblyVersion("1.2.0.0")]
 [assembly: AssemblyFileVersion("1.2.0.0")]
 

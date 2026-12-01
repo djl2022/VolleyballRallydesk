@@ -95,6 +95,6 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 python package.py
 ```
 
-## 作者 / Author
+## 联系方式 / Contact
 
-© 2026 Jiale Dai · [daijiale2022@gmail.com](mailto:daijiale2022@gmail.com)
+© 2026 [daijl22@mails.tsinghua.edu.cn](mailto:daijl22@mails.tsinghua.edu.cn)
