@@ -21,6 +21,8 @@ The position codes are **S** for setter, **OH** for outside hitter, **OPP** for 
 
 For each set choose the team serving first, then assign six starters per team. P1 is right back, P2–P4 run across the front from right to left, P5 is left back and P6 is middle back. You may designate a libero from the remaining roster. The same player serves again if the serving team wins. When the receiving team wins it rotates, moving its previous P2 to P1 to serve.
 
+Rows stay in starting lineup order throughout the set. On a side-out the **Serve** marker moves to the new server’s row. A substitute takes the outgoing player’s row.
+
 Between rallies, choose **Substitute** on the outgoing player's row. The replacement inherits that slot in the service order. Use the same control to bring the designated libero into the back row. When the libero would move to the front row or serve, the original player returns automatically. The set statistics include starters and everyone who entered, even with zero touches. For older sets without a lineup, the report can identify players only by their recorded actions.
 
 ![English team management screen showing player codes and positions](images/roster-en.png)

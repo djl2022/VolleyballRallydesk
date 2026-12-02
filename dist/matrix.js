@@ -83,13 +83,17 @@
     }
     const groups = set.rosters.map((team, i) => {
       const side = court?.sides[i];
-      const players = side ? side.positions.map(id => team.players.find(p => p.id === id)) : team.players;
-      const size = side ? t('场上 ' + players.length + ' 人',players.length + ' on court') :
-        players.length + t(' 人',players.length === 1 ? ' player' : ' players');
+      const rows = side ? side.positions.map((_, rowIndex) => {
+        const zone = (side.firstRowZone + rowIndex) % side.positions.length;
+        const player = team.players.find(p => p.id === side.positions[zone]);
+        return row(team, player, zone, side.libero);
+      }) : team.players.map(player => row(team, player));
+      const size = side ? t('场上 ' + rows.length + ' 人',rows.length + ' on court') :
+        rows.length + t(' 人',rows.length === 1 ? ' player' : ' players');
       return '<tbody class="' + (i ? 'team-b' : 'team-a') + '"><tr class="team-band"><th colspan="' + (cols.length + (court ? 2 : 1)) +
       '" scope="rowgroup"><span class="team-stripe"></span>' + esc(team.name) +
       '<small>TEAM ' + (i ? 'B' : 'A') + '</small><span class="roster-size">' + size +
-      '</span></th></tr>' + players.map((player, zone) => row(team, player, zone,side?.libero)).join('') + '</tbody>';
+      '</span></th></tr>' + rows.join('') + '</tbody>';
     }).join('');
     return '<table class="rally-sheet" aria-label="' + t('本分双方球员的全部技术计数','Rally statistics for every player on both teams') + '">' +
       '<colgroup><col class="athlete-col"><col span="' + cols.length + '">' + (court ? '<col class="sub-col">' : '') + '</colgroup>' +

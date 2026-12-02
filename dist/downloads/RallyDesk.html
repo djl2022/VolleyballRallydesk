@@ -56,7 +56,8 @@
 .rally-sheet {width:100%;table-layout:fixed;text-align:center;border-spacing:0;overflow-wrap:anywhere}
 .rally-sheet .athlete-col {width:clamp(84px,8.6vw,149px)}
 .rally-sheet .sub-col {width:clamp(42px,3.5vw,56px)}
-.rotation-slot {display:inline-block;padding:1px 3px;font:600 11px/1.2 var(--mono);color:#596f61;border-radius:3px}
+.rotation-slot {display:inline-block;box-sizing:content-box;inline-size:calc(4ch + 2em);white-space:nowrap;padding:1px 3px;font:600 11px/1.2 var(--mono);color:#596f61;border-radius:3px}
+:lang(en) .rotation-slot {inline-size:9ch}
 .rotation-slot.serving {background:#d7eadc;color:#0c533d}
 .sub-player {width:100%;padding:4px 1px;color:#12654c;background:#f5f9f3;border:1px solid #c9dbcc;border-radius:4px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;touch-action:manipulation}
 .sub-player:hover:enabled {background:#e0eee0;border-color:#a2c2aa}
@@ -996,7 +997,7 @@
       '每队须选择六名不同的首发队员。', 'Select six different starters from each team.');
       check(side.libero == null || (roster.has(side.libero) && !side.positions.includes(side.libero)),
         '自由人应从本队首发六人以外选择。', 'Choose the designated libero from outside the starting six.');
-      return {positions: [...side.positions], libero: side.libero ?? null, covered: null};
+      return {positions: [...side.positions], firstRowZone: 0, libero: side.libero ?? null, covered: null};
     });
     return {sides, servingTeamId: config.firstServe, serverId: sides[set.teamIds.indexOf(config.firstServe)].positions[0]};
   }
@@ -1036,6 +1037,8 @@
     const side = line.sides[set.teamIds.indexOf(winner)];
     // P2 moves to P1 and P1 moves to P6 when the receivers gain the serve.
     side.positions.push(side.positions.shift());
+    // Keep the score sheet's first starting slot anchored to the same row.
+    side.firstRowZone = (side.firstRowZone + side.positions.length - 1) % side.positions.length;
     const liberoSlot = side.positions.indexOf(side.libero);
     if (liberoSlot >= 0 && liberoSlot <= 3) {
       side.positions[liberoSlot] = side.covered;
@@ -3801,13 +3804,17 @@
     }
     const groups = set.rosters.map((team, i) => {
       const side = court?.sides[i];
-      const players = side ? side.positions.map(id => team.players.find(p => p.id === id)) : team.players;
-      const size = side ? t('场上 ' + players.length + ' 人',players.length + ' on court') :
-        players.length + t(' 人',players.length === 1 ? ' player' : ' players');
+      const rows = side ? side.positions.map((_, rowIndex) => {
+        const zone = (side.firstRowZone + rowIndex) % side.positions.length;
+        const player = team.players.find(p => p.id === side.positions[zone]);
+        return row(team, player, zone, side.libero);
+      }) : team.players.map(player => row(team, player));
+      const size = side ? t('场上 ' + rows.length + ' 人',rows.length + ' on court') :
+        rows.length + t(' 人',rows.length === 1 ? ' player' : ' players');
       return '<tbody class="' + (i ? 'team-b' : 'team-a') + '"><tr class="team-band"><th colspan="' + (cols.length + (court ? 2 : 1)) +
       '" scope="rowgroup"><span class="team-stripe"></span>' + esc(team.name) +
       '<small>TEAM ' + (i ? 'B' : 'A') + '</small><span class="roster-size">' + size +
-      '</span></th></tr>' + players.map((player, zone) => row(team, player, zone,side?.libero)).join('') + '</tbody>';
+      '</span></th></tr>' + rows.join('') + '</tbody>';
     }).join('');
     return '<table class="rally-sheet" aria-label="' + t('本分双方球员的全部技术计数','Rally statistics for every player on both teams') + '">' +
       '<colgroup><col class="athlete-col"><col span="' + cols.length + '">' + (court ? '<col class="sub-col">' : '') + '</colgroup>' +

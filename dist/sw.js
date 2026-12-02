@@ -1,7 +1,7 @@
 'use strict';
 
 // package.py updates the release when the contents of the application change.
-const RELEASE = '5dac636c0788f689';
+const RELEASE = '0d7975305bb62f18';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'rallydesk-shell:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE = PREFIX + RELEASE;

@@ -3,6 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../dist/engine.js');
 require('../dist/rotation.js');
+globalThis.window = {RDI18n: {text: (_zh, en) => en}};
+require('../dist/matrix.js');
 
 function fixture() {
   const state = VB.createState();
@@ -153,4 +155,75 @@ test('manual legacy sets retain manual counts and participant evidence', () => {
   assert.deepEqual(Rotation.eligible(state, set, 0, a[7]), []);
   Rotation.undo(state, set, 0, receipt);
   assert.deepEqual(set.points[0].counts, {});
+});
+
+function sheetRows(state, set, index = set.points.length - 1) {
+  const html = window.renderRallySheet({
+    state, set, point: set.points[index], categories: [['Serve', 'serve', [['ace', 'Ace']]]],
+    correcting: false, esc: String, icon: () => ''
+  });
+  return Array.from(html.matchAll(/<tr class="athlete-row">([\s\S]*?)<\/tr>/g), ([, row]) => {
+    const button = row.match(/<button [^>]*data-key="ace"[^>]*>/)[0];
+    const id = button.match(/data-player="([^"]+)"/)[1];
+    const code = row.match(/class="athlete-id">([^<]+)</)[1];
+    const slot = row.match(/class="rotation-slot( serving)?">([IV]+)(?: · Serve)?</);
+    assert.equal(code, set.rosters.flatMap(team => team.players).find(player => player.id === id).code);
+    if (slot) {
+      assert.equal(!button.includes('disabled'), Boolean(slot[1]));
+      assert.equal(row.match(/data-sub-out="([^"]+)"/)[1], id);
+    }
+    return {id, zone: slot?.[2], server: Boolean(slot?.[1])};
+  });
+}
+
+test('rally sheet keeps selected lineup rows fixed as service changes, including substitutions and libero returns', () => {
+  const {state, set, a, b, hit, advance, sub} = fixture();
+  const north = [a[3], a[1], a[5], a[4], a[0], a[2]];
+  const south = [b[4], b[2], b[0], b[3], b[5], b[1]];
+  Rotation.configure(set, {firstServe: set.teamIds[0], sides: [
+    {positions: north, libero: a[6]}, {positions: south, libero: b[6]}
+  ]});
+  function checkSheet(northRows, southRows, server, index) {
+    const rows = sheetRows(state, set, index);
+    assert.deepEqual(rows.map(row => row.id), [...northRows, ...southRows]);
+    assert.deepEqual(rows.filter(row => row.server).map(row => [row.id, row.zone]), [[server, 'I']]);
+    return rows;
+  }
+  checkSheet(north, south, north[0]);
+  sub(south[4], b[6]);
+  const withLibero = [...south];
+  withLibero[4] = b[6];
+  checkSheet(north, withLibero, north[0]);
+  hit(north[0], 'serveErr');
+  advance();
+  const afterSideOut = checkSheet(north, south, south[1]);
+  assert.equal(afterSideOut[6].zone, 'VI');
+  sub(south[1], b[7]);
+  const withSub = [...south];
+  withSub[1] = b[7];
+  checkSheet(north, withSub, b[7]);
+  hit(b[7], 'ace');
+  advance();
+  checkSheet(north, withSub, b[7]);
+  hit(b[7], 'serveErr');
+  advance();
+  checkSheet(north, withSub, north[1]);
+  for (let next = 2; next <= 6; next++) {
+    hit(north[next - 1], 'serveErr');
+    advance();
+    checkSheet(north, withSub, withSub[next % 6]);
+    hit(withSub[next % 6], 'serveErr');
+    advance();
+    checkSheet(north, withSub, north[next % 6]);
+  }
+  checkSheet(north, withLibero, north[0], 0);
+  checkSheet(north, withSub, b[7], 1);
+});
+
+test('manual sets keep their full roster order and have no automatic server marker', () => {
+  const {state, set, a, b} = fixture();
+  delete set.rotation;
+  const rows = sheetRows(state, set);
+  assert.deepEqual(rows.map(row => row.id), [...a, ...b]);
+  assert.ok(rows.every(row => !row.server && row.zone === undefined));
 });

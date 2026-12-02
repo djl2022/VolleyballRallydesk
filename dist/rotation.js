@@ -19,7 +19,7 @@
       '每队须选择六名不同的首发队员。', 'Select six different starters from each team.');
       check(side.libero == null || (roster.has(side.libero) && !side.positions.includes(side.libero)),
         '自由人应从本队首发六人以外选择。', 'Choose the designated libero from outside the starting six.');
-      return {positions: [...side.positions], libero: side.libero ?? null, covered: null};
+      return {positions: [...side.positions], firstRowZone: 0, libero: side.libero ?? null, covered: null};
     });
     return {sides, servingTeamId: config.firstServe, serverId: sides[set.teamIds.indexOf(config.firstServe)].positions[0]};
   }
@@ -59,6 +59,8 @@
     const side = line.sides[set.teamIds.indexOf(winner)];
     // P2 moves to P1 and P1 moves to P6 when the receivers gain the serve.
     side.positions.push(side.positions.shift());
+    // Keep the score sheet's first starting slot anchored to the same row.
+    side.firstRowZone = (side.firstRowZone + side.positions.length - 1) % side.positions.length;
     const liberoSlot = side.positions.indexOf(side.libero);
     if (liberoSlot >= 0 && liberoSlot <= 3) {
       side.positions[liberoSlot] = side.covered;
