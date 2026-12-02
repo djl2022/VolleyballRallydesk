@@ -306,6 +306,7 @@
   }
 
   function advance(state, set, index) {
+    if (set.rotation) Rotation.sync(state, set);
     const point = checkedPoint(state, set, index);
     point.confirmed = true;
     if (index + 1 < set.points.length) return index + 1;
@@ -316,6 +317,7 @@
 
   function finish(state, set) {
     // Validate the entire set before modifying it, including earlier edited rallies.
+    if (set.rotation) Rotation.sync(state, set);
     const last = set.points.at(-1);
     const hasCounts = Object.values(last.counts).some(row => Object.values(row).some(Boolean));
     const emptyTail = !last.confirmed && !hasCounts && !last.winner;
@@ -333,6 +335,7 @@
 
   function reopen(state, set) {
     check(set && state.sets.includes(set), t('找不到这一局。', 'Set not found.'));
+    if (set.rotation) Rotation.sync(state, set);
     if ((set.closed || set.finished) && set.points.at(-1).confirmed) {
       set.points.push(makePoint());
     }
@@ -381,11 +384,30 @@
     return ace || point.winner === opponent ? receiver : null;
   }
 
+  function recordedParticipants(set, endIndex = set.points.length - 1) {
+    const ids = new Set();
+    for (let i = 0; i <= endIndex && i < set.points.length; i++) {
+      for (const [id, row] of Object.entries(set.points[i].counts)) {
+        if (Object.values(row).some(value => value > 0)) ids.add(id);
+      }
+    }
+    return ids;
+  }
+
+  function playedRosters(set, endIndex = set.points.length - 1) {
+    const played = set.rotation ? Rotation.participants(set, endIndex) : recordedParticipants(set, endIndex);
+    return set.rosters.map((team, side) => {
+      const libero = set.rotation?.sides[side].libero;
+      return {...team, players: team.players.filter(player => played.has(player.id))
+        .map(player => player.id === libero ? {...player, pos: 'L'} : player)};
+    });
+  }
+
   function totals(state, set, endIndex = set.points.length - 1) {
     const players = {};
     const teams = {};
     const membership = {};
-    for (const team of set.rosters) {
+    for (const team of playedRosters(set, endIndex)) {
       teams[team.id] = emptyCounts();
       for (const player of team.players) {
         players[player.id] = emptyCounts();
@@ -398,6 +420,8 @@
       const {winner} = infer(state, set, point);
       const receptionLoss = winner ? directReceptionLoss(set, point, entries, membership) : null;
       for (const [playerId, row] of entries) {
+        // Backups may retain an empty row after a statistic is corrected to zero.
+        if (!Object.hasOwn(players, playerId)) continue;
         for (const [stat, value] of Object.entries(row)) {
           players[playerId][stat] += value;
           teams[membership[playerId]][stat] += value;
@@ -491,6 +515,10 @@
           }
         }
       }
+      if (set.rotation !== undefined || set.points.some(point => point.substitutions !== undefined)) {
+        check(globalThis.Rotation, t('当前程序无法读取轮次记录，请使用新版 RallyDesk。', 'Open rotation records in an updated version of RallyDesk.'));
+        Rotation.validate(state, set);
+      }
     }
     const marker = state.game;
     if (marker?.crossTeamLinks !== undefined) {
@@ -579,6 +607,6 @@
 
   globalThis.VB = Object.freeze({
     stats, additiveStats, positions, createState, addTeam, updateTeam, addSet, bump, adjust, undo, infer, upgradeScoring,
-    validatePoint, validateState, validateCrossTeamLinks, advance, finish, reopen, score, totals, calculateRates, demo, parse, save, load
+    validatePoint, validateState, validateCrossTeamLinks, advance, finish, reopen, score, totals, playedRosters, recordedParticipants, calculateRates, demo, parse, save, load
   });
 })();

@@ -51,6 +51,19 @@
     .vs-select-label { display:flex; gap:7px; align-items:center; }
     .vs-swatch { width:10px; height:10px; border-radius:3px; background:#337c60; }
     .vs-swatch.vs-away { background:#c67f4d; }
+    .vs-matchup,.vs-lineups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .vs-matchup .vs-field,.vs-lineups .vs-field { margin:0; }
+    .vs-rotation-mode { display:flex; align-items:center; gap:7px; margin:16px 0 6px; font-size:14px; font-weight:650; }
+    .vs-rotation-mode input { accent-color:#126751; }
+    .vs-lineups { margin:14px 0; }
+    .vs-lineup { min-width:0; margin:0; padding:10px; border:1px solid #d1dfd2; border-radius:8px; }
+    .vs-lineup legend { padding:0 5px; overflow-wrap:anywhere; color:#175d47; font-weight:650; }
+    .vs-lineup:last-child legend { color:#95502a; }
+    .vs-lineup .vs-field { grid-template-columns:2.4em minmax(0,1fr); align-items:center; gap:5px; margin:4px 0; }
+    .vs-lineup .vs-select { padding-top:5px; padding-bottom:5px; }
+    .vs-lineup .vs-libero { padding-top:8px; margin-top:8px; border-top:1px solid #dce3db; }
+    .vs-sub-summary { margin:0 0 14px; color:#365341; overflow-wrap:anywhere; }
+    @media(max-width:440px){ .vs-lineups { grid-template-columns:1fr; } }
     @media(max-width:550px){
       .vs-columns { display:block; }
       .vs-nav { display:flex; overflow-x:auto; align-items:center; gap:3px; border:0; border-bottom:1px solid #dce3db; padding:8px 12px; }
@@ -254,16 +267,79 @@
     render();
   }
 
-  function openSet(state,onSave, previous=[], firstInNewMatch=false) {
-    const view = modal(firstInNewMatch ? t('新比赛 · 第 1 局', 'New match · Set 1') : t('新建局', 'New set'),true);
+  const zones = ['I','II','III','IV','V','VI'];
+  const playerName = p => p.code + ' · ' + p.pos;
+
+  function startingSide(team, saved) {
+    const ids = new Set(team.players.map(p => p.id));
+    const previousLibero = ids.has(saved?.libero) ? saved.libero : null;
+    const positions = zones.map((_, i) => ids.has(saved?.positions?.[i]) ? saved.positions[i] : null);
+    const regulars = team.players.filter(p => p.pos !== 'L');
+    const candidates = [...regulars, ...team.players.filter(p => p.pos === 'L')]
+      .map(p => p.id).filter(id => id !== previousLibero && !positions.includes(id));
+    for (let i = 0; i < positions.length; i++) {
+      if (!positions[i]) positions[i] = candidates.shift() || previousLibero;
+    }
+    const libero = saved ? previousLibero :
+      team.players.find(p => p.pos === 'L' && !positions.includes(p.id))?.id;
+    return {positions, libero:positions.includes(libero) ? null : libero || null};
+  }
+
+  function lineupCard(team, side) {
+    const card = el('fieldset','vs-lineup');
+    card.append(el('legend','',team.name));
+    const selects = [];
+    function field(label, description, name, isLibero) {
+      const wrap = el('label','vs-field' + (isLibero ? ' vs-libero' : ''),label);
+      const select = el('select','vs-select');
+      select.name = name;
+      select.setAttribute('aria-label',team.name + ' · ' + description);
+      wrap.append(select);
+      card.append(wrap);
+      return select;
+    }
+    zones.forEach((zone, i) => {
+      const select = field(zone, t(zone + ' 号位', 'Position ' + zone), 'zone-' + (i + 1));
+      select.addEventListener('change', () => {
+        const oldIndex = side.positions.indexOf(select.value);
+        if (oldIndex >= 0) side.positions[oldIndex] = side.positions[i];
+        side.positions[i] = select.value;
+        refresh();
+      });
+      selects.push(select);
+    });
+    const libero = field('L',t('自由人','Libero'),'libero',true);
+    libero.addEventListener('change', () => { side.libero = libero.value || null; refresh(); });
+    function refresh() {
+      selects.forEach((select, i) => {
+        select.replaceChildren();
+        team.players.filter(p => p.id !== side.libero).forEach(p => select.add(new Option(playerName(p), p.id)));
+        select.value = side.positions[i];
+      });
+      libero.replaceChildren(new Option(t('无自由人','No libero'),''));
+      team.players.filter(p => !side.positions.includes(p.id)).forEach(p => libero.add(new Option(playerName(p),p.id)));
+      libero.value = side.libero || '';
+    }
+    refresh();
+    return card;
+  }
+
+  function openSet(state,onSave, previous=[], firstInNewMatch=false, saved={}) {
+    const view = modal(firstInNewMatch ? t('新比赛 · 第 1 局', 'New match · Set 1') : t('新建局', 'New set'));
     const choices = [];
+    const drafts = saved.drafts || new Map();
+    let firstServe = saved.firstServe || '';
+    let useRotation = saved.useRotation ?? true;
     const ready = state.teams.length >= 2;
     function openRoster() {
       const current = choices.map(s=>s.value);
       view.close();
-      openTeams(state,onSave,()=>openSet(state,onSave,current,firstInNewMatch));
+      openTeams(state,onSave,()=>openSet(state,onSave,current,firstInNewMatch,{drafts,firstServe,useRotation}));
     }
     if (ready) {
+      const matchup = el('div','vs-matchup');
+      const lineup = el('div');
+      view.body.append(matchup,lineup);
       for (let i=0; i<2; i++) {
         const field = el('label','vs-field');
         const title = el('span','vs-select-label',i ? t('B 方球队', 'Team B') : t('A 方球队', 'Team A'));
@@ -272,17 +348,67 @@
         for (const team of state.teams) select.add(new Option(team.name, team.id));
         select.value = state.teams.some(t=>t.id===previous[i]) ? previous[i] : state.teams[i].id;
         const note = el('span','vs-note');
-        const updateNote = () => {
+        const update = () => {
           const count = state.teams.find(team=>team.id===select.value).players.length;
           note.textContent = t('本局名单 · ' + count + ' 名球员', count + (count === 1 ? ' player' : ' players') + ' on this roster');
         };
-        updateNote();
-        select.addEventListener('change', updateNote);
-        field.append(title,select,note); view.body.append(field); choices.push(select);
+        update();
+        select.addEventListener('change', () => { update(); drawLineup(); });
+        field.append(title,select,note); matchup.append(field); choices.push(select);
       }
+      const teams = () => choices.map(choice => state.teams.find(team => team.id === choice.value));
+      const canRotate = pair => pair[0].id !== pair[1].id && pair.every(team => team.players.length >= 6);
+      function drawLineup() {
+        lineup.replaceChildren();
+        const pair = teams();
+        if (pair[0].id === pair[1].id) {
+          lineup.append(el('p','vs-note',t('请选择两支不同的队伍。','Select two different teams.')));
+          return;
+        }
+        if (!canRotate(pair)) {
+          lineup.append(el('p','vs-note',t('有球队不足六人，本局使用手动发球记录。双方名单各有六人后即可设置轮次。','This set uses manual serve entry because a team has fewer than six players. Add players to set a six-player rotation.')));
+          return;
+        }
+        const label = el('label','vs-rotation-mode');
+        const check = el('input');
+        check.type = 'checkbox'; check.checked = useRotation;
+        check.addEventListener('change', () => { useRotation = check.checked; drawLineup(); lineup.querySelector('input')?.focus(); });
+        label.append(check, t('启用六人轮转和自动发球','Use six-player rotations and automatic serves'));
+        lineup.append(label);
+        if (!useRotation) return;
+        lineup.append(el('p','vs-note',t('按 I–VI 号位选择首发。选中另一号位的队员会交换两人的位置。自由人可在开球前用「换人」上场。','Select the starters in positions I–VI. Choosing another starter swaps their positions. Use Substitute before a serve to bring on the libero.')));
+        const cards = el('div','vs-lineups');
+        for (const team of pair) {
+          const priorSet = [...state.sets].reverse().find(set => set.rotation && set.teamIds.includes(team.id));
+          const last = priorSet?.rotation.sides[priorSet.teamIds.indexOf(team.id)];
+          const side = startingSide(team, drafts.get(team.id) || last);
+          drafts.set(team.id, side);
+          cards.append(lineupCard(team, side));
+        }
+        const serve = el('select','vs-select');
+        serve.name = 'first-serve';
+        pair.forEach(team => serve.add(new Option(team.name, team.id)));
+        if (!pair.some(team => team.id === firstServe)) firstServe = pair[0].id;
+        serve.value = firstServe;
+        serve.addEventListener('change', () => { firstServe = serve.value; });
+        const field = el('label','vs-field',t('先发球队 · I 号位发球','First serving team · position I serves'));
+        field.append(serve);
+        lineup.append(cards,field);
+      }
+      drawLineup();
       view.footer.append(button(t('管理球队', 'Manage teams'),openRoster,'vs-button vs-quiet vs-left'),button(t('取消', 'Cancel'),view.close),button(firstInNewMatch ? t('下一步', 'Next') : t('开始本局', 'Start set'),()=>{
         let set;
-        try { set = VB.addSet(state, choices[0].value, choices[1].value); }
+        try {
+          const draft = {...state,sets:[...state.sets]};
+          if (state.game) draft.game = {...state.game,setIds:[...state.game.setIds]};
+          const pair = teams();
+          set = VB.addSet(draft, pair[0].id, pair[1].id);
+          if (useRotation && canRotate(pair)) {
+            Rotation.configure(set,{firstServe,sides:pair.map(team => drafts.get(team.id))});
+          }
+          state.sets = draft.sets;
+          if (draft.game) state.game = draft.game;
+        }
         catch (error) { view.showError(error.message); return; }
         view.close(); onSave({type:'set',setId:set.id});
       },'vs-button vs-primary'));
@@ -292,5 +418,47 @@
     }
   }
 
-  window.VolleySetup = {openTeams,openSet,modal,button};
+  function openSubstitution({state,set,point,playerId,onSave}) {
+    const index = set.points.findIndex(p => p.id === point.id);
+    const team = set.rosters.find(team => team.players.some(p => p.id === playerId));
+    if (!team || index < 0 || !set.rotation) return;
+    const options = Rotation.eligible(state,set,index,playerId);
+    const outgoing = team.players.find(p => p.id === playerId);
+    const view = modal(t('换人','Substitute'),true);
+    view.body.append(el('p','vs-sub-summary',t('第 ' + (index + 1) + ' 分 · ', 'Rally ' + (index + 1) + ' · ') +
+      team.name + ' · ' + t('换下 ','Out: ') + playerName(outgoing)));
+    const cancel = button(t('取消','Cancel'),view.close);
+    view.footer.append(cancel);
+    if (!options.length) {
+      view.body.append(el('p','vs-note',t('当前没有可换入的队员。请在新一分开始、录入技术动作前换人。','No player is available for this substitution. Make changes at the start of a rally, before entering statistics.')));
+      return;
+    }
+    const side = set.rotation.sides[set.rosters.indexOf(team)];
+    const field = el('label','vs-field',t('换上队员','Player coming on'));
+    const select = el('select','vs-select');
+    for (const p of team.players.filter(p => options.includes(p.id))) {
+      const label = p.id === side.libero ? p.code + ' · ' + t('本局自由人','Set libero') : playerName(p);
+      select.add(new Option(label,p.id));
+    }
+    field.append(select); view.body.append(field);
+    let saving = false;
+    const dialog = view.body.closest('dialog');
+    dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+    const confirm = button(t('确认换人','Confirm substitution'),async () => {
+      if (saving) return;
+      saving = true;
+      const controls = dialog.querySelectorAll('button,select');
+      controls.forEach(control => { control.disabled = true; });
+      try { await onSave(select.value); view.close(); }
+      catch (error) {
+        saving = false;
+        controls.forEach(control => { control.disabled = false; });
+        view.showError(error.message || t('换人未能保存，请重试。','Could not save this substitution. Try again.'));
+      }
+    },'vs-button vs-primary');
+    view.footer.append(confirm);
+    select.focus();
+  }
+
+  window.VolleySetup = {openTeams,openSet,openSubstitution,modal,button};
 })();

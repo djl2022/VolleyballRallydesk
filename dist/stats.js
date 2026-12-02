@@ -488,6 +488,6 @@
     </section>`;
   }
   window.renderStats = (state, set, point) =>
-    renderTotals(set.rosters, VB.totals(state,set), ['本局','Set'], renderPoint(set, VB.infer(state,set,point)));
+    renderTotals(VB.playedRosters(set), VB.totals(state,set), ['本局','Set'], renderPoint(set, VB.infer(state,set,point)));
   window.renderGameStats = renderGameStats;
 })();

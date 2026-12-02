@@ -101,7 +101,7 @@
       '<button class="simple fix '+(correcting?'on':'')+'" data-do="correct" aria-pressed="'+correcting+'">'+(correcting?tr("退出减一", "Exit −1 mode"):tr("修正 −1", "Correct −1"))+'</button>'+
       '<button class="btn primary" data-do="next">'+nextLabel+' <kbd>Enter ↵</kbd></button></div></div>'+
       '<div class="sheet-status"><span>'+esc(status)+'</span><button class="simple" data-do="winner">'+tr("指定得分方", "Award point")+'</button></div>'+
-      window.renderRallySheet({set:s,point:p,categories:categories(),correcting,esc,icon});
+      window.renderRallySheet({state,set:s,point:p,index:idx,categories:categories(),correcting,esc,icon});
   }
   function render(){
     $("#game-report").hidden = state?.game?.version !== 1;
@@ -138,7 +138,7 @@
   function csv(){
     const cols=categories().flatMap(([cat,,metrics])=>metrics.map(([key,label])=>[key,cat+'·'+label]));
     const rows=[[tr("局", "Set"),tr("队伍", "Team"),tr("球员", "Player"),tr("位置", "Position"),tr("净得分","Net points"),...cols.map(c=>c[1]),...rateHeaders()]];
-    state.sets.forEach((s,i)=>{const totals=VB.totals(state,s);s.rosters.forEach(t=>t.players.forEach(p=>{
+    state.sets.forEach((s,i)=>{const totals=VB.totals(state,s);VB.playedRosters(s).forEach(t=>t.players.forEach(p=>{
       const r=totals.players[p.id];
       rows.push([i+1,t.name,p.code,p.pos,r.netPoints,...cols.map(([k])=>r[k]),...rateCells(r)]);
     }))});
@@ -193,9 +193,9 @@
     if(!set)return;
     const localNo=state.sets.indexOf(set)+1;
     const matchNo=(state.game?.setIds?.indexOf(set.id) ?? -1)+1;
-    const data={...VB.totals(state,set),rosters:set.rosters,number:matchNo || localNo,
+    const data={...VB.totals(state,set),rosters:VB.playedRosters(set),number:matchNo || localNo,
       score:VB.score(state,set),closed:closed(set)};
-    exportStatsCsv({rosters:set.rosters,sets:[data]},false);
+    exportStatsCsv({rosters:data.rosters,sets:[data]},false);
   }
   function showGameReport(){
     const summary=VolleyGame.summary(state);
@@ -274,7 +274,12 @@
       body:op?JSON.stringify(op):undefined,signal:AbortSignal.timeout(10000)
     });
     const snap=await response.json();networkDown=false;
-    if(!response.ok){if(snap.state)adopt(snap);throw new Error(snap.error||tr("无法连接到此记分房间。", "Unable to connect to this scoring room."))}
+    if(!response.ok){
+      if(snap.state)adopt(snap);
+      const error=new Error(snap.error||tr("无法连接到此记分房间。", "Unable to connect to this scoring room."));
+      error.status=response.status;
+      throw error;
+    }
     return snap;
   }
   function enqueue(task){
@@ -285,13 +290,35 @@
     if(room){const snap=await request({op:'replace',rev:base,state:next});adopt(snap,false)}
     else{state=next;persist()}
   }
+  async function editRotationPoint(op, change) {
+    // A concurrent LAN edit may touch another player in the same rally. Replay
+    // the click against the returned snapshot only while its court is unchanged.
+    for (let attempt=0; ; attempt++) {
+      const next=clone(state), set=next.sets.find(item=>item.id===op.setId);
+      const index=set?.points.findIndex(point=>point.id===op.pointId) ?? -1;
+      if (!set?.rotation || index<0 || set.points[index].confirmed!==op.confirmed ||
+          Rotation.court(next,set,index).serverId!==op.serverId)
+        throw new Error(tr('这分的轮次或状态已改变，请核对后再记。','The rotation or rally status changed. Check the rally before editing.'));
+      const result=change(next,set,index);
+      try {
+        await saveMatchChange(next,rev);
+        return result;
+      } catch (error) {
+        if (!room || error.status!==409 || attempt>=2) throw error;
+      }
+    }
+  }
   function adjust(pl,key,delta){
     const s=activeSet(),p=activePoint();if(!s||!p)return;
     if(!pending&&delta<0&&!(p.counts[pl]?.[key]>0)){toast(tr("这一项已经是 0。", "This count is already zero."));return}
     const op={op:'bump',setId:s.id,pointId:p.id,playerId:pl,key,delta,confirmed:p.confirmed};
+    if(s.rotation)op.serverId=Rotation.court(state,s,pointIndex()).serverId;
     enqueue(async()=>{
       let edit;
-      if(room){
+      if(s.rotation){
+        const receipt=await editRotationPoint(op,(next,set,index)=>Rotation.adjust(next,set,index,pl,key,delta));
+        edit={receipt,rotation:op};
+      }else if(room){
         const snapshot=await request(op);
         adopt(snapshot,false);
         edit={undoToken:snapshot.undoToken};
@@ -309,7 +336,9 @@
     const edit=undos.at(-1),s=activeSet(),p=activePoint();
     if(!edit||!s||!p||pending)return;
     enqueue(async()=>{
-      if(room){
+      if(edit.rotation){
+        await editRotationPoint(edit.rotation,(next,set,index)=>Rotation.undo(next,set,index,edit.receipt));
+      }else if(room){
         const snapshot=await request({op:'undo',setId:s.id,pointId:p.id,confirmed:p.confirmed,undoToken:edit.undoToken});
         adopt(snapshot,false);
       }else{
@@ -368,11 +397,30 @@
       }
     });
   }
+  function substitute(playerId){
+    const set=activeSet(), point=activePoint(), base=rev;
+    if(!set?.rotation||!point||pending)return;
+    VolleySetup.openSubstitution({state,set,point,playerId,onSave:async incomingId=>{
+      pending++;saved();
+      try {
+        const next=clone(state), draft=next.sets.find(item=>item.id===set.id);
+        const index=draft?.points.findIndex(item=>item.id===point.id) ?? -1;
+        if(index<0)throw new Error(tr('这一分已变更，请重新选择。','This point changed. Select it again.'));
+        Rotation.substitute(next,draft,index,playerId,incomingId);
+        await saveMatchChange(next,base);
+        undos=[];
+      } finally {pending--;renderDesk()}
+    }});
+  }
   function assign(){
     const s=activeSet(),p=activePoint(), base=rev;
     const d=dialog(tr("指定本分得分方", "Award the point"),'<p>'+tr("一传失误后球仍可继续。发球直接得分请记 ACE；若一传直接丢分且只记了接发者的失误，可在这里把分判给发球队。", "A reception error can stay in play. Record an ace when a serve directly wins the rally. If only the terminal reception error was recorded, award the point to the serving team here.")+'</p><div class="dialog-options">'+s.rosters.map(t=>'<button class="btn" data-pick="'+esc(t.id)+'">'+esc(t.name)+'</button>').join('')+'<button class="btn" data-pick="">'+tr("恢复自动判分", "Use automatic scoring")+'</button></div>');
     d.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;d.close();enqueue(async()=>{
-      const next=clone(state),point=next.sets.find(t=>t.id===s.id)?.points.find(t=>t.id===p.id);if(!point)throw new Error(tr("这一分已变更，请重新选择。", "This point has changed. Select it again."));point.winner=b.dataset.pick||null;delete point.settledReceptionWinner;await replace(next,base);
+      const next=clone(state),set=next.sets.find(t=>t.id===s.id),point=set?.points.find(t=>t.id===p.id);
+      if(!point)throw new Error(tr("这一分已变更，请重新选择。", "This point has changed. Select it again."));
+      point.winner=b.dataset.pick||null;delete point.settledReceptionWinner;
+      if(set.rotation)Rotation.sync(next,set);
+      await saveMatchChange(next,base);
     })});
   }
   function confirmAction(title,description,label,action){
@@ -495,13 +543,14 @@
       if(!set)return;
       const match=state.game?.crossTeamLinks?.length && state.game.setIds.includes(set.id) ? VolleyGame.summary(state) : null;
       const matchIndex=state.game?.setIds?.indexOf(set.id) ?? -1;
-      const report=match?.sets.find(row=>row.id===set.id) || {...VB.totals(state,set),rosters:set.rosters,
+      const report=match?.sets.find(row=>row.id===set.id) || {...VB.totals(state,set),rosters:VB.playedRosters(set),
         number:(matchIndex>=0 ? matchIndex : state.sets.indexOf(set))+1,score:VB.score(state,set)};
       if(match) report.crossTeamPlayers=window.VBPlayerChart.linksForSet(match,set.id);
       window.VBPlayerChart.open(report,b.dataset.playerChart,b,'set');
       return;
     }
     if(b.dataset.point){pointId=b.dataset.point;undos=[];correcting=false;renderDesk();return}
+    if(b.dataset.subOut){substitute(b.dataset.subOut);return}
     if(b.dataset.player){adjust(b.dataset.player,b.dataset.key,correcting?-1:1);return}
     switch(b.dataset.do){
       case 'undo':undoLast();break;

@@ -42,7 +42,9 @@ GitHub Pages 只托管静态文件。多人同时编辑同一分需要主持人�
 
 ## 在场边记一分
 
-例如 A 队普通发球，B 队接发到位，随后 B 队扣球得分。在对应球员行依次点 **A 发球队员的「发球 · 总数」→ B 接球队员的「一传 · 到位」→ B 攻手的「进攻 · 得分」**，再按 **Enter**。这会产生一次发球、一次到位一传、一次进攻和 B 队的一分。误点可以右键减一，触屏可用「修正 −1」。
+建队时填全体球员。开局时选先发球队，并为双方指定 1 至 6 号位的首发和可选自由人。记分台会标出本分发球员，普通发球自动计一次。例如 A 队发球，B 队接发到位后扣球得分，只需点 **B 接球队员的「一传 · 到位」→ B 攻手的「进攻 · 得分」**，再按 **Enter**。B 队获得发球权，原 2 号位转到 1 号位发球。
+
+两分之间，点下场球员行末的「换人」选择替补或自由人。球员统计列出首发和已经上过场的替补，未设轮次的旧局按已记录的技术动作识别球员。
 
 每分两队合计最多一次发球和一次一传，同一分可以记录多次进攻、起球和拦回。普通发球漏记对方一传时，确认本分会提示补录。左侧可回看和修改历史分，下方可查球队和个人表现。
 
@@ -68,6 +70,8 @@ For a file handoff on a phone, choose **Match data → Export match · TXT** or 
 To hand off a match by phone, open **Match data → Share match code** or **Share this set’s code** and send the text in chat. The recipient can use **Paste match code** to preview and restore the match, or add each scorer’s code under **Merge sets into a match**.
 
 RallyDesk records volleyball statistics one rally at a time. Both rosters stay on screen. Download the [English offline edition](dist/downloads/RallyDesk-EN.html) using **Download raw file**, then open the saved HTML in your browser. Choose **New match** at the top to use existing rosters or enter new ones. Select the two teams, choose **Next**, back up the previous match if needed and confirm **Start new match**. Use **New set** for another set in the same match. To keep scoring a finished set, select it in Point history and choose **Resume set**.
+
+Choose the first serving team and six starters in court positions 1–6 per side, with an optional libero. A regular serve is counted automatically. On a side-out the receiving team rotates and its previous P2 serves. Use **Substitute** on the outgoing player's row between rallies. The player table includes the starters and substitutes who entered. For older sets it uses recorded actions as evidence of participation.
 
 Click a player's stat to add one, right-click to subtract one, and press **Enter** to confirm the point. You can switch between English and Chinese while keeping your place. The [illustrated user guide](docs/user-guide.en.md) covers scoring, corrections, player percentages, backups and merging sets from separate devices.
 

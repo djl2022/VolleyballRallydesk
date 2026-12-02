@@ -34,6 +34,8 @@ RESERVED_IDS = {
 
 
 EN_MESSAGES = {
+    "本局轮次或换人记录无效。": "The set contains an invalid rotation or substitution.",
+    "请刷新到支持轮次的记分页面后再录入。": "Reload the rotation-aware scoring desk before recording this rally.",
     "界面语言": "Interface language",
     "此文件夹内已有联机记分窗口在运行。": "A RallyDesk host is already running in this folder.",
     "JSON 含有无效数值。": "The JSON contains an invalid number.",
@@ -174,6 +176,34 @@ def validate_team(team):
     return ids
 
 
+def validate_lineup(game):
+    rotation = game.get("rotation")
+    error = "本局轮次或换人记录无效。"
+    if rotation is None:
+        require(not any(point.get("substitutions") for point in game["points"]), error)
+        return
+    require(isinstance(rotation, dict) and rotation.get("firstServe") in game["teamIds"], error)
+    sides = rotation.get("sides")
+    require(isinstance(sides, list) and len(sides) == 2, error)
+    rosters = [{p["id"] for p in team["players"]} for team in game["rosters"]]
+    for side, roster in zip(sides, rosters):
+        require(isinstance(side, dict), error)
+        positions = side.get("positions")
+        require(isinstance(positions, list) and len(positions) == 6
+                and all(is_id(pid) and pid in roster for pid in positions)
+                and len(set(positions)) == 6, error)
+        libero = side.get("libero")
+        require(libero is None or (is_id(libero) and libero in roster and libero not in positions), error)
+    for point in game["points"]:
+        subs = point.get("substitutions", [])
+        require(isinstance(subs, list), error)
+        for sub in subs:
+            require(isinstance(sub, dict) and type(sub.get("side")) is int and sub["side"] in (0, 1), error)
+            roster = rosters[sub["side"]]
+            require(all(is_id(sub.get(k)) and sub[k] in roster for k in ("in", "out"))
+                    and sub["in"] != sub["out"], error)
+
+
 def validate_state(state):
     require(isinstance(state, dict) and type(state.get("version")) is int and state["version"] == 1,
             "比赛记录版本无效。")
@@ -221,6 +251,7 @@ def validate_state(state):
             for player, row in rows.items():
                 require(player in players and isinstance(row, dict), "逐分队员信息无效。")
                 require(all(key in STATS and is_count(value) for key, value in row.items()), "计数无效。")
+        validate_lineup(game)
 
 
 def upgrade_scoring_rules(state):
@@ -316,6 +347,8 @@ def apply_bump(state, command):
     require(is_id(player) and isinstance(stat, str) and stat in STATS
             and type(delta) is int and delta in (-1, 1), "点选指令无效。")
     game, point = find_point(state, command)
+    if game.get("rotation"):
+        raise Conflict("请刷新到支持轮次的记分页面后再录入。")
     if not any(p["id"] == player for team in game["rosters"] for p in team["players"]):
         raise Conflict("这名队员没有参加本局。")
     fields = GROUPS.get(stat, (stat,))

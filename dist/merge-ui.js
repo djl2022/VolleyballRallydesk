@@ -292,7 +292,7 @@
   }
 
   function editCrossTeamLinks(summary, links, onSave) {
-    crossTeamDialog({rosters:summary.rosters, links:links || [], onSave, submitLabel:t('保存对照', 'Save links')});
+    crossTeamDialog({rosters:summary.linkRosters, links:links || [], onSave, submitLabel:t('保存对照', 'Save links')});
   }
 
   function open({currentState, onOpen, room = false} = {}) {

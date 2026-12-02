@@ -23,7 +23,10 @@
     return hints[key] ? t(...hints[key]) : (key.startsWith('receive')
       ? t('自动计入本次一传，四档择一。','Includes this reception in the total. Choose one of the four pass ratings.') : '');
   }
-  window.renderRallySheet = function ({set, point, categories, correcting, esc, icon}) {
+  const zones = ['I','II','III','IV','V','VI'];
+  window.renderRallySheet = function ({state, set, point, index = set.points.findIndex(p => p.id === point.id), categories, correcting, esc, icon}) {
+    const court = set.rotation ? Rotation.court(state,set,index) : null;
+    const currentRally = !set.closed && !point.confirmed && index === set.points.length - 1;
     const cols = categories.flatMap(([group, , metrics]) =>
       metrics.map(([key, title], i) => ({group, key, title, first: i === 0}))
     );
@@ -36,32 +39,62 @@
       (key === 'attackErr' ? t('失误/<wbr><span class="keep-word">被拦死</span>','Error /<wbr> blocked') : t(...short[key])) + '</th>'
     ).join('');
 
-    function row(team, player) {
+    function row(team, player, zone, liberoId) {
+      const server = court?.serverId === player.id;
       const cells = cols.map(({key, group, first, title}) => {
-        const n = point.counts[player.id]?.[key] || 0;
+        const recorded = point.counts[player.id]?.[key] || 0;
+        const n = key === 'serve' && server ? Math.max(1, recorded) : recorded;
+        const autoServe = court && key === 'serve';
+        const otherServer = court && !server && (key === 'ace' || key === 'serveErr');
+        const servingSidePass = court && court.servingTeamId === team.id && key.startsWith('receive');
+        const locked = autoServe || otherServer || servingSidePass;
         const label = group + ' · ' + t(...short[key]);
-        const classes = ['matrix-count', n ? 'has-count' : '', correcting ? 'minus' : ''].join(' ');
-        const action = correcting ? t('点选减一，最低为零','Click to subtract one, down to zero') :
+        const classes = ['matrix-count', n ? 'has-count' : '', correcting ? 'minus' : '', locked ? 'rotation-locked' : ''].join(' ');
+        const action = autoServe ? t('按轮次自动计入发球','Serve counted automatically from the rotation') :
+          otherServer ? t('此项由本分发球队员记录','Only the current server can record this result') :
+          servingSidePass ? t('本分由对方接发球','The other team receives this serve') :
+          correcting ? t('点选减一，最低为零','Click to subtract one, down to zero') :
           t('左键加一，右键减一，最低为零','Click to add one. Right-click to subtract one, down to zero');
         const description = [team.name, player.code, label, n, action].join(' ');
         return '<td class="' + (first ? 'boundary' : '') + '">' +
           '<span class="card-metric">' + esc(label) + '</span>' +
-          '<button class="' + classes + '" data-player="' + esc(player.id) + '" data-key="' + key +
+          '<button ' + (locked ? 'disabled ' : '') + 'class="' + classes + '" data-player="' + esc(player.id) + '" data-key="' + key +
           '" aria-label="' + esc(description) + '" title="' + esc(team.name + ' · ' + player.code + ' · ' + title + ' · ' + action + t('。','. ') + hint(key)) + '">' +
-          n + '<span aria-hidden="true">' + (correcting ? '−' : '+') + '</span></button></td>';
+          n + (locked ? '' : '<span aria-hidden="true">' + (correcting ? '−' : '+') + '</span>') + '</button></td>';
       }).join('');
+      let substitution = '';
+      let rotationLabel = '';
+      if (court) {
+        const available = currentRally && Rotation.eligible(state,set,index,player.id,court).length > 0;
+        const action = available ? t('换下 ', 'Substitute for ') + player.code :
+          t('本分当前没有可用的换人。换人须在录入动作前完成。','No substitution available. Make substitutions before recording a rally action.');
+        substitution = '<td class="sub-cell boundary"><button type="button" class="sub-player" data-sub-out="' +
+          esc(player.id) + '" title="' + esc(action) + '" aria-label="' + esc(action) + '"' +
+          (available ? '' : ' disabled') + '>' + t('换人','Sub') + '</button></td>';
+        rotationLabel = '<span class="rotation-slot' + (server ? ' serving' : '') + '">' +
+          zones[zone] + (server ? ' · ' + t('发球','Serve') : '') + '</span>';
+      }
+      const role = player.id === liberoId
+        ? '<span class="role" title="' + t('本局自由人','Set libero') + '">L</span>'
+        : '<span class="role">' + esc(player.pos) + '</span>';
       return '<tr class="athlete-row"><th scope="row"><span class="athlete-id">' +
-        esc(player.code) + '</span><span class="role">' + esc(player.pos) + '</span></th>' + cells + '</tr>';
+        esc(player.code) + '</span>' + role + rotationLabel +
+        '</th>' + cells + substitution + '</tr>';
     }
-    const groups = set.rosters.map((team, i) =>
-      '<tbody class="' + (i ? 'team-b' : 'team-a') + '"><tr class="team-band"><th colspan="' + (cols.length + 1) +
+    const groups = set.rosters.map((team, i) => {
+      const side = court?.sides[i];
+      const players = side ? side.positions.map(id => team.players.find(p => p.id === id)) : team.players;
+      const size = side ? t('场上 ' + players.length + ' 人',players.length + ' on court') :
+        players.length + t(' 人',players.length === 1 ? ' player' : ' players');
+      return '<tbody class="' + (i ? 'team-b' : 'team-a') + '"><tr class="team-band"><th colspan="' + (cols.length + (court ? 2 : 1)) +
       '" scope="rowgroup"><span class="team-stripe"></span>' + esc(team.name) +
-      '<small>TEAM ' + (i ? 'B' : 'A') + '</small><span class="roster-size">' + team.players.length +
-      t(' 人',team.players.length === 1 ? ' player' : ' players') + '</span></th></tr>' + team.players.map(player => row(team, player)).join('') + '</tbody>'
-    ).join('');
+      '<small>TEAM ' + (i ? 'B' : 'A') + '</small><span class="roster-size">' + size +
+      '</span></th></tr>' + players.map((player, zone) => row(team, player, zone,side?.libero)).join('') + '</tbody>';
+    }).join('');
     return '<table class="rally-sheet" aria-label="' + t('本分双方球员的全部技术计数','Rally statistics for every player on both teams') + '">' +
-      '<colgroup><col class="athlete-col"><col span="' + cols.length + '"></colgroup>' +
+      '<colgroup><col class="athlete-col"><col span="' + cols.length + '">' + (court ? '<col class="sub-col">' : '') + '</colgroup>' +
       '<thead><tr class="group-names"><th rowspan="2" scope="col">' + t('球员 / 位置','Player / position') + '</th>' + columnGroups +
+      (court ? '<th rowspan="2" scope="col">' + t('换人','Sub') + '</th>' : '') +
       '</tr><tr class="metric-names">' + columnNames + '</tr></thead>' + groups + '</table>';
   };
 })();

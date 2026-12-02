@@ -59,7 +59,8 @@ instructions = """RallyDesk 排球技术台
 两队上下排列，15 项技术计数全部可见。计数格左键加 1，右键减 1，最低为 0。右键减一也可撤销。
 每个有效回合，双方合计最多一次发球、一次一传。点 ACE 或发球失误会自动记一次发球；若同一球员已有单独的发球总数，直接补上结果即可。
 一传在失误、不到位、到位、完美到位四档中择一，自动记一次一传。旧备份中的半到位归入不到位。
-普通发球须在确认本分前给对方记一次一传。可以先记发球，也可以先记一传。ACE 可直接确认，发球失误时不能记一传。
+设置轮次时选择先发球队、双方六名首发及可选自由人。普通发球会自动归到当前发球员，接发队得分后轮转。普通发球须在确认本分前给对方记一次一传。ACE 可直接确认，发球失误时不能记一传。
+在下一分录入前，点下场球员行末的「换人」选择上场者。统计包括首发和实际换上场的球员。未记录轮次的旧局根据已有技术动作识别上场球员。
 一传失误只记录一传质量。接过网后还能继续打时，照常录入后续动作。发球下网或出界仍判接发队得分。球员姓名后的「净得分」为本人直接得分减直接失分。
 进攻得分或失误／被拦死会自动增加一次进攻。进攻被防起或拦回后继续打，单点进攻总数。同一分可以有多次进攻。
 右键减去结果会一并减去对应的一次尝试。要撤回刚才整个操作，点「撤销一次」。
@@ -96,6 +97,7 @@ english_instructions = """RallyDesk · Volleyball Stats
 Score offline
 Open RallyDesk-EN.html in a browser. Use the demo to try the controls. Select New match at the top, use existing rosters or enter new ones, choose the teams, then select Next. Back up the previous match if needed and confirm Start new match. Select New set to add a set. Choose Resume set in Point history to keep scoring a finished set.
 Click a cell to add one. Right-click to subtract one, or use Correct −1 on a touchscreen. Recording an outcome also counts the attempt. Each rally allows one serve and one reception. A regular serve requires an opposing reception. An ace can be recorded on its own. A service error ends the rally.
+Choose the first serving team, six starting positions for each team and optionally a libero. A regular serve counts automatically for the server. The receiving team rotates when it wins the rally. Between rallies choose Substitute on the outgoing player's row. Reports list the starters and players who entered. For older sets without rotations, participation is determined from recorded actions.
 Press Enter to confirm a point. Point history lets you review or correct earlier rallies. Player statistics includes attack and reception figures, block points, digs and aces. The set and match reports highlight each metric’s leaders across both teams, including ties. Positive reception percentage counts good and perfect passes out of all receptions.
 Use the language button to switch between English and Chinese while keeping your place in the same match.
 Net points is the first figure after each player's name and equals direct points won minus direct points lost. A reception error can remain in play. If the ball is overpassed and play continues, keep recording the rally.

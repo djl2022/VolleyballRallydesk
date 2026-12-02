@@ -132,12 +132,15 @@
     const appearances = new Map(), sourceIds = new Map(), previous = new Map();
     const ref = (team, player) => team + ':' + player;
     for (const {state, set, number} of sources) {
+      const played = new Map(VB.playedRosters(set).flatMap(team => team.players.map(p => [p.id, p.pos])));
       for (const team of set.rosters) {
         const {playerMap, side} = assignments.get(set.id).get(team.id);
         for (const player of team.players) {
           const id = playerMap.get(player.id).id;
-          if (!appearances.has(id)) appearances.set(id, []);
-          appearances.get(id).push({number, pos: player.pos});
+          if (played.has(player.id)) {
+            if (!appearances.has(id)) appearances.set(id, []);
+            appearances.get(id).push({number, pos: played.get(player.id)});
+          }
           const key = ref(team.id, player.id);
           if (!sourceIds.has(key)) sourceIds.set(key, new Map());
           sourceIds.get(key).set(id, side);
@@ -153,7 +156,7 @@
     result.crossTeamRosters = libraries.map(team => ({
       ...team,
       players: team.players.map(player => {
-        const records = appearances.get(player.id);
+        const records = appearances.get(player.id) || [];
         return {...player, setNumbers: setNumbers(records), positions: positionsInSetOrder(records)};
       })
     }));
@@ -273,6 +276,12 @@
       const counts = {};
       for (const [id, row] of Object.entries(point.counts)) counts[playerIds.get(id)] = {...row};
       const remapped = {...point, counts, winner: point.winner ? teams.get(point.winner).team.id : null};
+      if (point.substitutions) {
+        remapped.substitutions = point.substitutions.map(change => ({
+          ...change, side: teams.get(set.teamIds[change.side]).side,
+          out: playerIds.get(change.out), in: playerIds.get(change.in)
+        }));
+      }
       let historicalWinner = point.settledReceptionWinner;
       if (!historicalWinner && source.state.scoringVersion !== 2) {
         const inferred = VB.infer(source.state, set, point);
@@ -281,16 +290,31 @@
       if (historicalWinner) remapped.settledReceptionWinner = teams.get(historicalWinner).team.id;
       return remapped;
     });
-    return {...set, number, rosters, teamIds: rosters.map(team => team.id), points};
+    const merged = {...set, number, rosters, teamIds: rosters.map(team => team.id), points};
+    if (set.rotation) {
+      const sides = new Array(2);
+      set.rotation.sides.forEach((lineup, index) => {
+        sides[teams.get(set.teamIds[index]).side] = {
+          ...lineup, positions: lineup.positions.map(id => playerIds.get(id)),
+          libero: lineup.libero ? playerIds.get(lineup.libero) : null
+        };
+      });
+      merged.rotation = {...set.rotation, firstServe: teams.get(set.rotation.firstServe).team.id, sides};
+    }
+    return merged;
   }
 
   function signature(state, set) {
-    return JSON.stringify(set.points.map(point => {
+    const rallies = set.points.map(point => {
       const rows = Object.keys(point.counts).sort().map(id => [
         id, ...VB.stats.map(key => point.counts[id][key] ?? 0)
       ]).filter(row => row.slice(1).some(Boolean));
-      return [VB.infer(state, set, point).winner, rows];
-    }));
+      const substitutions = (point.substitutions ?? []).map(({side, out, in: entering}) => [side, out, entering]);
+      return [VB.infer(state, set, point).winner, rows, substitutions];
+    });
+    const lineup = set.rotation ? [set.rotation.firstServe,
+      ...set.rotation.sides.map(side => [side.positions, side.libero ?? null])] : null;
+    return JSON.stringify([lineup, rallies]);
   }
 
   function merge(entries, choices = {}) {
@@ -324,8 +348,7 @@
 
   function linkedSummaries(links, rosters, players, sets) {
     const rosterMaps = rosters.map(team => new Map(team.players.map(player => [player.id, player])));
-    VB.validateCrossTeamLinks(links, rosterMaps);
-    return links.map(({a, b}) => {
+    return links.filter(({a, b}) => rosterMaps[0].has(a) && rosterMaps[1].has(b)).map(({a, b}) => {
       const ids = [a, b];
       const members = ids.map((id, side) => ({
         ...rosterMaps[side].get(id), teamId: rosters[side].id, teamName: rosters[side].name, stats: players[id], setNumbers: []
@@ -370,8 +393,9 @@
       const winningSide = score[0] > score[1] ? 0 : 1;
       const winner = set.closed && score[0] !== score[1] ? teamIds[winningSide] : null;
       if (winner) wins[winningSide]++;
+      const played = VB.playedRosters(set);
       const setRosters = teamIds.map(id => {
-        const roster = set.rosters.find(team => team.id === id);
+        const roster = played.find(team => team.id === id);
         return {...roster, players: roster.players.map(p => ({...p, positions: [p.pos]}))};
       });
       setRosters.forEach((roster, side) => {
@@ -389,8 +413,18 @@
     });
     for (const row of [...Object.values(players), ...Object.values(teams)]) VB.calculateRates(row);
     const rosters = memberTeams.map((team, side) => ({id: team.id, name: team.name, players: [...rosterMaps[side].values()]}));
+    // A link can be saved before a substitute debuts. Keep all roster identities
+    // available in the editor, but report a dual-team player only after appearing for both.
+    const linkRosters = rosters.map((team, side) => {
+      const members = new Map();
+      for (const set of games) {
+        const roster = set.rosters.find(roster => roster.id === team.id);
+        for (const player of roster.players) members.set(player.id, rosterMaps[side].get(player.id) ?? player);
+      }
+      return {...team, players: [...members.values()]};
+    });
     const crossTeamPlayers = linkedSummaries(marker.crossTeamLinks ?? [], rosters, players, sets);
-    return {teamIds, sets, wins, teams, players, rosters, crossTeamPlayers};
+    return {teamIds, sets, wins, teams, players, rosters, linkRosters, crossTeamPlayers};
   }
 
   globalThis.VolleyGame = Object.freeze({inspect, reconcile, merge, summary});

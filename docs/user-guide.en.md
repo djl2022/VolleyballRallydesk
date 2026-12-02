@@ -19,15 +19,19 @@ For several people scoring the **same rally**, use the [shared LAN room](#score-
 
 The position codes are **S** for setter, **OH** for outside hitter, **OPP** for opposite, **MB** for middle blocker, **L** for libero and **DS** for defensive specialist. Edits under **Teams** apply to newly created sets. Each existing set keeps the roster it started with.
 
+For each set choose the team serving first, then assign six starters per team. P1 is right back, P2–P4 run across the front from right to left, P5 is left back and P6 is middle back. You may designate a libero from the remaining roster. The same player serves again if the serving team wins. When the receiving team wins it rotates, moving its previous P2 to P1 to serve.
+
+Between rallies, choose **Substitute** on the outgoing player's row. The replacement inherits that slot in the service order. Use the same control to bring the designated libero into the back row. When the libero would move to the front row or serve, the original player returns automatically. The set statistics include starters and everyone who entered, even with zero touches. For older sets without a lineup, the report can identify players only by their recorded actions.
+
 ![English team management screen showing player codes and positions](images/roster-en.png)
 
 ## Record one rally
 
-Each row belongs to a player. Each click adds one to the cell for the **current rally**. Suppose Blue 07 serves to Orange 12, Orange attacks, Blue digs, then Blue wins the rally on a counterattack. These five clicks capture the play.
+Each row belongs to a player. Each click adds one to the cell for the **current rally**. Suppose Blue 07 serves to Orange 12, Orange attacks, Blue digs, then Blue wins the rally on a counterattack. With rotations enabled, these four clicks capture the play.
 
 | Player | Click | What RallyDesk records |
 | --- | --- | --- |
-| Blue 07 | **Serve → Total** | One serve in play |
+| Blue 07 | Automatic | One serve in play |
 | Orange 12 | **Reception → Good** | One good pass and one reception |
 | Orange 11 | **Attack → Total** | One attack that Blue keeps in play |
 | Blue 04 | **Defense → Dig** | One dig |
@@ -38,7 +42,7 @@ Check **Point winner** and the scoreboard, then press **Enter** or choose **Next
 | When the play is… | What to click |
 | --- | --- |
 | An ace or service error | Choose **Serve → Ace** for an ace. If the serve goes into the net or lands out, choose **Serve → Error**. The opponent gets the point immediately and there is no reception to enter. Both outcomes include the serve. |
-| A regular serve | Record the server’s **Total** and the opponent’s reception before confirming. Choose **Error**, **Poor**, **Good** or **Perfect** for the pass. Each outcome includes the reception. |
+| A regular serve | With rotations enabled, enter the opponent’s reception before confirming. In a manually scored set also enter the server’s **Total**. Choose **Error**, **Poor**, **Good** or **Perfect** for the pass. Each outcome includes the reception. |
 | An attack that scores, goes out, hits the net or is blocked for a point | Choose **Attack → Kill** or **Error / blocked**. Each adds one attack attempt. Use **Attack → Total** for each separate attack that stays in play. |
 | A block | Choose **Block → Point** for a stuff block. Choose **Touch** when the block keeps the rally alive. |
 | A net touch or other fault | Choose **Faults → Fault** on the offending player’s row. The opponent gets the point. |
